@@ -9,7 +9,6 @@ import {
     WaveBackupScheduleCardWidget,
     WaveBackupsCardWidget
 } from '@widgets/wave-settings/wave-backups-card.widget'
-import { WaveDataCardWidget } from '@widgets/wave-settings/wave-data-card.widget'
 import { WaveSessionCardWidget } from '@widgets/wave-settings/wave-session-card.widget'
 import { WaveEnvNote } from '@widgets/wave-settings/wave-settings-parts'
 import waveClasses from '@widgets/wave-settings/wave-settings.module.css'
@@ -150,11 +149,9 @@ export function WaveSettingsPage() {
         {
             key: 'system',
             label: wt('System'),
-            description: wt('Data storage, links, queues and experimental features'),
-            envKeys: ['SERVICE_CLEAN_USAGE_HISTORY', 'SHORT_UUID_METHOD', 'METRICS_USER'],
+            description: wt('Server tools and experimental features'),
             Icon: TbServerCog,
             rows: [
-                { cards: [<WaveDataCardWidget items={env.items} key={`dt${envVersion}`} />] },
                 {
                     template: 'minmax(0, 1fr) minmax(0, 1fr)',
                     cards: [
@@ -186,13 +183,13 @@ export function WaveSettingsPage() {
                             onClick={() => select(section.key)}
                             type="button"
                         >
-                            <section.Icon size={16} />
+                            <section.Icon size={18} />
                             <span>{section.label}</span>
                         </button>
                     ))}
                     <div className={waveClasses.railDivider} />
                     <button className={waveClasses.railItem} onClick={openSetup} type="button">
-                        <TbWand className={waveClasses.setupGlyph} size={16} />
+                        <TbWand className={waveClasses.setupGlyph} size={18} />
                         <span>{wt('First setup')}</span>
                     </button>
                 </nav>

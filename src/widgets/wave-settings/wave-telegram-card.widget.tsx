@@ -1,18 +1,20 @@
 import {
-    Accordion,
+    Badge,
     Button,
     Checkbox,
     Group,
+    Modal,
     PasswordInput,
     SimpleGrid,
     Stack,
     Switch,
     Text,
-    TextInput
+    TextInput,
+    UnstyledButton
 } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
-import { TbBrandTelegram, TbSend } from 'react-icons/tb'
+import { TbBrandTelegram, TbChevronRight, TbSend } from 'react-icons/tb'
 
 import {
     TWaveEnvItems,
@@ -25,6 +27,7 @@ import { SettingsCardShared } from '@shared/ui/settings-card'
 
 import { useApplyWaveEnv } from './wave-apply'
 import { WaveColumn, WaveColumns, WaveRow } from './wave-settings-parts'
+import classes from './wave-settings.module.css'
 import {
     joinTelegramTarget,
     splitTelegramTarget,
@@ -43,6 +46,11 @@ interface IForm {
     token: string
     topic: string
 }
+
+type TWaveTelegramCategoryItem = (typeof WAVE_TELEGRAM_CATEGORIES)[number]
+
+const isCustomApiRoot = (value: string) =>
+    value.trim() !== '' && value.trim().replace(/\/+$/, '') !== 'https://api.telegram.org'
 
 function fromItems(items: TWaveEnvItems): IForm {
     const targets = WAVE_TELEGRAM_CATEGORIES.map((category) => waveEnvValue(items, category.env))
@@ -85,11 +93,35 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
     const { apply, busy } = useApplyWaveEnv()
     const { mutate: sendTest, isPending: testing } = useTestWaveTelegram()
 
+    const [opened, setOpened] = useState<'proxy' | null | TWaveTelegramCategory>(null)
+    const openedCategory = WAVE_TELEGRAM_CATEGORIES.find((category) => category.key === opened)
+
     const tokenSaved = items.TELEGRAM_BOT_TOKEN?.hasValue ?? false
     const proxySaved = items.TELEGRAM_BOT_PROXY?.hasValue ?? false
     const off = !form.enabled
     const dirty = JSON.stringify(form) !== JSON.stringify(initial)
     const set = (patch: Partial<IForm>) => setForm((prev) => ({ ...prev, ...patch }))
+    const setOverride = (key: TWaveTelegramCategory, patch: Partial<{ chat: string; topic: string }>) =>
+        setForm((prev) => ({
+            ...prev,
+            overrides: { ...prev.overrides, [key]: { ...prev.overrides[key], ...patch } }
+        }))
+    const toggleEvent = (event: string, checked: boolean) =>
+        setForm((prev) => ({
+            ...prev,
+            disabledEvents: checked
+                ? prev.disabledEvents.filter((x) => x !== event)
+                : [...prev.disabledEvents, event]
+        }))
+    const setAllEvents = (category: TWaveTelegramCategoryItem, checked: boolean) => {
+        const events: string[] = category.events.map(([event]) => event)
+        setForm((prev) => ({
+            ...prev,
+            disabledEvents: checked
+                ? prev.disabledEvents.filter((x) => !events.includes(x))
+                : [...new Set([...prev.disabledEvents, ...events])]
+        }))
+    }
 
     const save = () => {
         const main = joinTelegramTarget(form.chat, form.topic)
@@ -218,163 +250,196 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
                     </WaveColumn>
 
                     <WaveColumn title={wt('What to send')}>
-                        {WAVE_TELEGRAM_CATEGORIES.map((category) => (
-                            <WaveRow
-                                control={
-                                    <Switch
-                                        checked={form.send[category.key]}
-                                        color="teal.8"
-                                        disabled={off}
-                                        onChange={(e) => {
-                                            const checked = e.currentTarget.checked
-                                            setForm((prev) => ({
-                                                ...prev,
-                                                send: { ...prev.send, [category.key]: checked }
-                                            }))
-                                        }}
-                                        size="md"
-                                    />
-                                }
-                                description={wt(category.hint)}
-                                key={category.key}
-                                title={wt(category.label)}
-                            />
-                        ))}
+                        {WAVE_TELEGRAM_CATEGORIES.map((category) => {
+                            const on = form.send[category.key]
+                            const enabledCount = category.events.filter(
+                                ([event]) => !form.disabledEvents.includes(event)
+                            ).length
+                            const ownChat = form.overrides[category.key].chat !== ''
+                            return (
+                                <WaveRow
+                                    control={
+                                        <Group gap="sm" wrap="nowrap">
+                                            {on && !off && (
+                                                <Button
+                                                    color="gray"
+                                                    onClick={() => setOpened(category.key)}
+                                                    rightSection={<TbChevronRight size={14} />}
+                                                    size="compact-sm"
+                                                    variant="default"
+                                                >
+                                                    {`${enabledCount} ${wt('of')} ${category.events.length} · ${wt(ownChat ? 'own chat' : 'main chat')}`}
+                                                </Button>
+                                            )}
+                                            <Switch
+                                                checked={on}
+                                                color="teal.8"
+                                                disabled={off}
+                                                onChange={(e) => {
+                                                    const checked = e.currentTarget.checked
+                                                    setForm((prev) => ({
+                                                        ...prev,
+                                                        send: { ...prev.send, [category.key]: checked }
+                                                    }))
+                                                }}
+                                                size="md"
+                                            />
+                                        </Group>
+                                    }
+                                    description={wt(category.hint)}
+                                    key={category.key}
+                                    title={wt(category.label)}
+                                />
+                            )
+                        })}
                     </WaveColumn>
                 </WaveColumns>
 
-                <SimpleGrid cols={{ base: 1, md: 3 }} mt="xl" spacing="md">
-                    <Accordion variant="contained">
-                        <Accordion.Item value="events">
-                            <Accordion.Control disabled={off}>
-                                <Text size="sm">{wt('Choose individual events')}</Text>
-                            </Accordion.Control>
-                            <Accordion.Panel>
-                                <Stack gap="md">
-                                    {WAVE_TELEGRAM_CATEGORIES.map((category) => (
-                                        <Stack gap={6} key={category.key}>
-                                            <Text c="dimmed" fw={600} size="xs">
-                                                {wt(category.label)}
-                                            </Text>
-                                            {category.events.map(([event, label]) => (
-                                                <Checkbox
-                                                    checked={!form.disabledEvents.includes(event)}
-                                                    disabled={!form.send[category.key]}
-                                                    key={event}
-                                                    label={wt(label)}
-                                                    onChange={(e) => {
-                                                        const checked = e.currentTarget.checked
-                                                        setForm((prev) => ({
-                                                            ...prev,
-                                                            disabledEvents: checked
-                                                                ? prev.disabledEvents.filter(
-                                                                      (x) => x !== event
-                                                                  )
-                                                                : [...prev.disabledEvents, event]
-                                                        }))
-                                                    }}
-                                                    size="sm"
-                                                />
-                                            ))}
-                                        </Stack>
-                                    ))}
-                                </Stack>
-                            </Accordion.Panel>
-                        </Accordion.Item>
-                    </Accordion>
+                <UnstyledButton
+                    className={classes.linkRow}
+                    disabled={off}
+                    mt="xl"
+                    onClick={() => setOpened('proxy')}
+                >
+                    <div>
+                        <Text c="white" size="sm">
+                            {wt('If Telegram is blocked on the server')}
+                        </Text>
+                        <Text c="dimmed" size="xs">
+                            {wt('Proxy or your own Bot API server — usually not needed')}
+                        </Text>
+                    </div>
+                    <Group gap="sm" wrap="nowrap">
+                        {(proxySaved || form.proxy || isCustomApiRoot(form.apiRoot)) && (
+                            <Badge color="teal" variant="light">
+                                {wt('Configured')}
+                            </Badge>
+                        )}
+                        <TbChevronRight color="var(--mantine-color-dimmed)" size={16} />
+                    </Group>
+                </UnstyledButton>
 
-                    <Accordion variant="contained">
-                        <Accordion.Item value="chats">
-                            <Accordion.Control disabled={off}>
-                                <Text size="sm">{wt('Different chats for different events')}</Text>
-                            </Accordion.Control>
-                            <Accordion.Panel>
-                                <Stack gap="xs">
-                                    <Text c="dimmed" size="xs">
-                                        {wt('Leave empty to send to the main chat')}
-                                    </Text>
-                                    {WAVE_TELEGRAM_CATEGORIES.map((category) => (
-                                        <Stack gap={4} key={category.key}>
-                                            <Text size="sm">{wt(category.label)}</Text>
-                                            <Group gap="xs" wrap="nowrap">
-                                                <TextInput
-                                                    onChange={(e) => {
-                                                        const chat = e.currentTarget.value
-                                                        setForm((prev) => ({
-                                                            ...prev,
-                                                            overrides: {
-                                                                ...prev.overrides,
-                                                                [category.key]: {
-                                                                    ...prev.overrides[category.key],
-                                                                    chat
-                                                                }
-                                                            }
-                                                        }))
-                                                    }}
-                                                    placeholder={wt('Chat ID')}
-                                                    size="xs"
-                                                    style={{ flex: 1 }}
-                                                    value={form.overrides[category.key].chat}
-                                                />
-                                                <TextInput
-                                                    onChange={(e) => {
-                                                        const topic = e.currentTarget.value
-                                                        setForm((prev) => ({
-                                                            ...prev,
-                                                            overrides: {
-                                                                ...prev.overrides,
-                                                                [category.key]: {
-                                                                    ...prev.overrides[category.key],
-                                                                    topic
-                                                                }
-                                                            }
-                                                        }))
-                                                    }}
-                                                    placeholder={wt('Topic')}
-                                                    size="xs"
-                                                    value={form.overrides[category.key].topic}
-                                                    w={90}
-                                                />
-                                            </Group>
-                                        </Stack>
-                                    ))}
-                                </Stack>
-                            </Accordion.Panel>
-                        </Accordion.Item>
-                    </Accordion>
+                <Modal
+                    centered
+                    onClose={() => setOpened(null)}
+                    opened={opened !== null}
+                    size={opened === 'proxy' ? 'md' : 'xl'}
+                    title={
+                        opened === 'proxy' ? (
+                            <Text fw={600}>{wt('If Telegram is blocked on the server')}</Text>
+                        ) : openedCategory ? (
+                            <Stack gap={0}>
+                                <Text fw={600}>{wt(openedCategory.label)}</Text>
+                                <Text c="dimmed" size="xs">
+                                    {wt(openedCategory.hint)}
+                                </Text>
+                            </Stack>
+                        ) : null
+                    }
+                >
+                    {opened === 'proxy' && (
+                        <Stack gap="sm">
+                            <PasswordInput
+                                description={wt('Messages go to Telegram through it')}
+                                label={wt('Proxy (optional)')}
+                                onChange={(e) => set({ proxy: e.currentTarget.value })}
+                                placeholder={
+                                    proxySaved
+                                        ? wt('Saved — enter a new one to replace')
+                                        : 'socks5://user:pass@host:1080'
+                                }
+                                value={form.proxy}
+                            />
+                            <TextInput
+                                description={wt(
+                                    'Your own Bot API server instead of api.telegram.org'
+                                )}
+                                label={wt('Bot API address (optional)')}
+                                onChange={(e) => set({ apiRoot: e.currentTarget.value })}
+                                placeholder="https://api.telegram.org"
+                                value={form.apiRoot}
+                            />
+                        </Stack>
+                    )}
 
-                    <Accordion variant="contained">
-                        <Accordion.Item value="advanced">
-                            <Accordion.Control disabled={off}>
-                                <Text size="sm">{wt('If Telegram is blocked on the server')}</Text>
-                            </Accordion.Control>
-                            <Accordion.Panel>
-                                <Stack gap="sm">
-                                    <PasswordInput
-                                        description={wt('Messages go to Telegram through it')}
-                                        label={wt('Proxy (optional)')}
-                                        onChange={(e) => set({ proxy: e.currentTarget.value })}
-                                        placeholder={
-                                            proxySaved
-                                                ? wt('Saved — enter a new one to replace')
-                                                : 'socks5://user:pass@host:1080'
-                                        }
-                                        value={form.proxy}
+                    {openedCategory && (
+                        <Stack gap="md">
+                            <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                                <TextInput
+                                    description={wt('Leave empty to send to the main chat')}
+                                    label={wt('Chat for this section')}
+                                    onChange={(e) =>
+                                        setOverride(openedCategory.key, {
+                                            chat: e.currentTarget.value
+                                        })
+                                    }
+                                    placeholder={form.chat || wt('Main chat')}
+                                    value={form.overrides[openedCategory.key].chat}
+                                />
+                                <TextInput
+                                    description={wt('Only for groups with topics')}
+                                    label={wt('Topic')}
+                                    onChange={(e) =>
+                                        setOverride(openedCategory.key, {
+                                            topic: e.currentTarget.value
+                                        })
+                                    }
+                                    placeholder={wt('optional')}
+                                    value={form.overrides[openedCategory.key].topic}
+                                />
+                            </SimpleGrid>
+
+                            <Group justify="space-between">
+                                <Text c="dimmed" size="sm">
+                                    {wt('Events')}
+                                </Text>
+                                {openedCategory.events.length > 1 && (
+                                    <Group gap="xs">
+                                        <Button
+                                            onClick={() => setAllEvents(openedCategory, true)}
+                                            size="compact-xs"
+                                            variant="subtle"
+                                        >
+                                            {wt('All')}
+                                        </Button>
+                                        <Button
+                                            color="gray"
+                                            onClick={() => setAllEvents(openedCategory, false)}
+                                            size="compact-xs"
+                                            variant="subtle"
+                                        >
+                                            {wt('None')}
+                                        </Button>
+                                    </Group>
+                                )}
+                            </Group>
+                            <SimpleGrid
+                                cols={{ base: 1, sm: openedCategory.events.length > 1 ? 3 : 1 }}
+                                spacing="xs"
+                                verticalSpacing="xs"
+                            >
+                                {openedCategory.events.map(([event, label]) => (
+                                    <Checkbox
+                                        checked={!form.disabledEvents.includes(event)}
+                                        key={event}
+                                        label={wt(label)}
+                                        onChange={(e) => toggleEvent(event, e.currentTarget.checked)}
+                                        size="sm"
                                     />
-                                    <TextInput
-                                        description={wt(
-                                            'Your own Bot API server instead of api.telegram.org'
-                                        )}
-                                        label={wt('Bot API address (optional)')}
-                                        onChange={(e) => set({ apiRoot: e.currentTarget.value })}
-                                        placeholder="https://api.telegram.org"
-                                        value={form.apiRoot}
-                                    />
-                                </Stack>
-                            </Accordion.Panel>
-                        </Accordion.Item>
-                    </Accordion>
-                </SimpleGrid>
+                                ))}
+                            </SimpleGrid>
+                        </Stack>
+                    )}
+
+                    <Group justify="space-between" mt="xl">
+                        <Text c="dimmed" size="xs">
+                            {wt('To apply, press «Save» on the card')}
+                        </Text>
+                        <Button color="teal" onClick={() => setOpened(null)} variant="soft">
+                            {wt('Done')}
+                        </Button>
+                    </Group>
+                </Modal>
             </SettingsCardShared.Content>
             <SettingsCardShared.Bottom>
                 <Group justify="space-between" mt="sm">

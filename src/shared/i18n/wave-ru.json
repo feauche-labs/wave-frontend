@@ -1368,5 +1368,15 @@
   "Password changed": "Пароль изменён",
   "Apply and go to the panel": "Применить и перейти в панель",
   "audit: Changed the login or password": "Смена логина или пароля",
-  "audit: Finished the first setup": "Первая настройка пройдена"
+  "audit: Finished the first setup": "Первая настройка пройдена",
+  "None": "Ничего",
+  "Configured": "Настроено",
+  "Main chat": "Основной чат",
+  "main chat": "основной чат",
+  "own chat": "свой чат",
+  "Chat for this section": "Чат этого раздела",
+  "Server tools and experimental features": "Инструменты сервера и экспериментальные функции",
+  "Proxy or your own Bot API server — usually not needed": "Прокси или свой сервер Bot API — обычно не нужно",
+  "To apply, press «Save» on the card": "Чтобы применить, нажмите «Сохранить» в карточке",
+  "Events": "События"
 }
