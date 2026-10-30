@@ -1,0 +1,58 @@
+name: Release
+
+# Как у vpn-bot: каждый пуш в main → release-please готовит PR «подготовить релиз»;
+# PR влит → релиз vX.Y.Z с архивом remnawave-frontend.zip (его вклеивает в образ wave-backend).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release Please
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  bundle:
+    name: Build and attach frontend
+    needs: release
+    if: ${{ needs.release.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.release.outputs.tag_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Build
+        run: |
+          npm ci
+          npm run start:build
+      - name: Attach archive to release
+        # Имя архива — как у Remnawave: Dockerfile бэкенда распаковывает именно его.
+        run: |
+          zip -qr remnawave-frontend.zip ./dist
+          gh release upload "${{ needs.release.outputs.tag_name }}" remnawave-frontend.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
