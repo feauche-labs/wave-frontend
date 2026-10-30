@@ -20,7 +20,7 @@
     "tools": "Инструменты",
     "srh-inspector": "Инспектор SRH",
     "response-rules": "Правила ответов",
-    "remnawave-settings": "Настройки Remnawave",
+    "remnawave-settings": "Настройки Wave",
     "node-plugins": "Плагины",
     "quick-open": "Быстрый переход",
     "tb-reports": "Отчёты Torrent Blocker",
@@ -295,7 +295,7 @@
       "subscription-qr-code": "QR-код подписки",
       "edit-user-headline": "Изменить пользователя",
       "subscription-url-description-line-1": "Домен и путь берутся из переменной .env:",
-      "subscription-url-description-line-2": "Чтобы изменить, поправьте .env и перезапустите Remnawave командой:",
+      "subscription-url-description-line-2": "Чтобы изменить, поправьте .env и перезапустите Wave командой:",
       "management": "Управление",
       "danger-zone": "Опасная зона",
       "detailed-info": "Подробности",
@@ -332,9 +332,9 @@
     "single-domain": "Один домен",
     "default-mode-for-one-domain": "Режим по умолчанию для одного домена",
     "multi-domain": "Несколько доменов",
-    "multi-domain-description": "Несколько доменов через запятую. Remnawave будет выбирать один из них случайным образом.",
+    "multi-domain-description": "Несколько доменов через запятую. Wave будет выбирать один из них случайным образом.",
     "wildcard-domain": "Wildcard-домен",
-    "wildcard-domain-description": "Wildcard-шаблон для поддоменов. Remnawave подставит вместо * случайную строку.",
+    "wildcard-domain-description": "Wildcard-шаблон для поддоменов. Wave подставит вместо * случайную строку.",
     "override-sni-from-address": "Брать SNI из адреса",
     "override-sni-from-address-description": "Подставляет в SNI значение поля «Адрес». Особенно полезно для конфигураций с несколькими доменами или wildcard-доменом.",
     "shuffled-hosts-hover-card": "Перемешанные хосты встанут в начало списка и будут отсортированы случайным образом.",
@@ -351,7 +351,7 @@
     "keep-sni-blank": "Оставить SNI пустым",
     "keep-sni-blank-description": "Иногда SNI нужно оставить пустым. Эта опция принудительно очищает его. У неё наивысший приоритет, поэтому она сработает, даже если SNI уже задан.",
     "exclude-from-subscription-type": "Исключить из типа подписки",
-    "hidden-host-description": "По умолчанию Remnawave не включает скрытые хосты в подписку. Скрытые хосты работают с Mihomo, Xray-Json Advanced и Raw.",
+    "hidden-host-description": "По умолчанию Wave не включает скрытые хосты в подписку. Скрытые хосты работают с Mihomo, Xray-Json Advanced и Raw.",
     "server-description-1": "В поддерживаемых клиентах название протокола (например, vless) заменится на указанное здесь описание.",
     "server-description-2": "Эту возможность поддерживают не все клиенты. Подробности — в документации приложений из списка ниже.",
     "supported-clients": "Поддерживаемые клиенты",
@@ -394,7 +394,7 @@
     "notify-percent": "Уведомлять при %",
     "e-g-50": "напр. 50",
     "consumption-m-line-1": "Применяет выбранный множитель к трафику пользователя (1.0 = обычный, 0.5 = половина, 2.0 = двойной).",
-    "consumption-m-line-2": "Проще говоря: если лимит трафика пользователя 1 ГиБ, а множитель 2.0, реально он потратит только 0.5 ГиБ, но Remnawave покажет расход в 1 ГиБ и пользователь уйдёт в LIMITED.",
+    "consumption-m-line-2": "Проще говоря: если лимит трафика пользователя 1 ГиБ, а множитель 2.0, реально он потратит только 0.5 ГиБ, но Wave покажет расход в 1 ГиБ и пользователь уйдёт в LIMITED.",
     "node-vitals": "Основное",
     "consumption": "Расход",
     "core-configuration": "Конфигурация ядра",
@@ -405,15 +405,15 @@
     "page": {
       "online-stats": "Статистика онлайна",
       "bandwidth": "Трафик",
-      "remnawave-usage": "Нагрузка Remnawave",
+      "remnawave-usage": "Нагрузка Wave",
       "process-details": "Подробности процесса"
     },
     "runtime-info": {
       "title": "Гид по метрикам рантайма",
       "subtitle": "Что на самом деле означает каждое число на карточке процесса",
-      "intro": "Каждая карточка показывает живой срез одного <highlight>процесса Remnawave</highlight>. Этот гид объясняет, что измеряет каждая метрика и когда стоит беспокоиться.",
+      "intro": "Каждая карточка показывает живой срез одного <highlight>процесса Wave</highlight>. Этот гид объясняет, что измеряет каждая метрика и когда стоит беспокоиться.",
       "instance-types-title": "Типы процессов",
-      "instance-types-description": "Remnawave разделён на несколько специализированных процессов. У каждого своя задача, своя память и свой event loop.",
+      "instance-types-description": "Wave разделён на несколько специализированных процессов. У каждого своя задача, своя память и свой event loop.",
       "api-description": "Обрабатывает все HTTP-запросы от дашборда и эндпоинтов подписки. Это <highlight>основной процесс, с которым работают пользователи</highlight> — практически каждый запрос панели и подписки обслуживается здесь.",
       "scheduler-description": "<highlight>Диспетчер по расписанию</highlight>. Сам он ничего не выполняет — в назначенный момент просто кладёт задачу в очередь, откуда её заберёт <highlight>Processor</highlight>.",
       "processor-description": "Собственно <highlight>воркер</highlight>. Разбирает очередь и делает тяжёлую работу: <highlight>проверки состояния нод</highlight>, <highlight>агрегацию трафика</highlight> по пользователям и нодам и другие долгие задачи, которые нельзя вешать на API.",
@@ -592,8 +592,8 @@
     "widget": {
       "requirements": "Требования",
       "warning-activity": "IP-адрес показывается, пока <highlight>Xray Core</highlight> считает <highlight>соединение открытым</highlight>. Из-за этого часть показанных адресов может быть уже отключена. Отслеживайте последнюю активность конкретного IP по иконке <highlight>часов</highlight>.",
-      "warning-version": "Remnawave Node версии <highlight>{{version}}</highlight> или выше",
-      "warning-docker": "Добавьте следующее в <highlight>docker-compose.yml</highlight> ноды Remnawave (/opt/remnanode)",
+      "warning-version": "Wave Node версии <highlight>{{version}}</highlight> или выше",
+      "warning-docker": "Добавьте следующее в <highlight>docker-compose.yml</highlight> ноды Wave (/opt/remnanode)",
       "warning-patience": "Сбор данных может занять время, не закрывайте это окно!",
       "warning-n-plus-one": "<highlight>Обратите внимание</highlight>: запрос делает <highlight>N+1</highlight> обращений к gRPC API <highlight>Xray Core</highlight>, потому что метода для пакетной выдачи там нет. <highlight>N</highlight> — число пользователей, которые сейчас онлайн на этой ноде.",
       "fetching": "Собираем активные сессии...",
@@ -781,10 +781,10 @@
       "widget": {
         "please-select-a-provider-and-billing-node": "Выберите провайдера и биллинговую ноду",
         "next-billing-at": "Следующее списание",
-        "next-billing-at-description": "Дата и время следующего списания по этой ноде. Remnawave напомнит о нём заранее.",
+        "next-billing-at-description": "Дата и время следующего списания по этой ноде. Wave напомнит о нём заранее.",
         "existing": "Существующая",
         "custom": "Своя",
-        "custom-name-description": "Укажите своё название, если нода не управляется Remnawave."
+        "custom-name-description": "Укажите своё название, если нода не управляется Wave."
       }
     }
   },
@@ -902,7 +902,7 @@
   "disclaimer-overlay": {
     "title": "Отказ от ответственности",
     "subtitle": "Прочитайте это, прежде чем продолжить.",
-    "intro": "Remnawave — это <highlight>открытый, self-hosted</highlight> инструмент для проксирования и управления пользователями. Он предоставляется <warning>«как есть», без каких-либо гарантий</warning>, явных или подразумеваемых.",
+    "intro": "Wave — это <highlight>открытый, self-hosted</highlight> инструмент для проксирования и управления пользователями. Он предоставляется <warning>«как есть», без каких-либо гарантий</warning>, явных или подразумеваемых.",
     "responsibility": "Вы <highlight>несёте полную ответственность</highlight> за то, как разворачиваете и используете эту программу.",
     "compliance": "Вы обязаны соблюдать <highlight>все законы и нормы</highlight>, действующие в вашей юрисдикции.",
     "liability": "Разработчики и контрибьюторы <warning>не несут ответственности</warning> за неправомерное использование, ущерб или потерю данных.",
@@ -957,7 +957,7 @@
       "disable-node": "Выключить ноду",
       "config-profile-or-inbounds-is-missing": "Не задан профиль или инбаунды",
       "xray-core-version": "Версия Xray Core",
-      "remnawave-node-version": "Версия ноды, @remnawave/node"
+      "remnawave-node-version": "Версия ноды Wave"
     }
   },
   "config-profiles": {
@@ -1081,7 +1081,7 @@
   },
   "create-node-step-1-connection": {
     "copy-the": "Скопируйте содержимое",
-    "content-for-the-remnawave-node-below": "для ноды Remnawave ниже.",
+    "content-for-the-remnawave-node-below": "для ноды Wave ниже.",
     "learn-more": "Подробнее.",
     "domain-or-ip": "Домен или IP",
     "additional-options": "Дополнительные настройки"
@@ -1089,7 +1089,7 @@
   "create-node-step-3-status": {
     "establishing-mtls-connection": "Устанавливаем mTLS-соединение...",
     "xray-core-is-up-and-running": "Xray Core запущен и работает!",
-    "remnawave-will-try-to-reconnect-shortly": "Remnawave скоро попробует переподключиться...",
+    "remnawave-will-try-to-reconnect-shortly": "Wave скоро попробует переподключиться...",
     "no-errors-so-far": "Ошибок пока нет"
   },
   "external-squad-card": {
@@ -1183,24 +1183,6 @@
         "label": "Client secret",
         "description": "Client secret провайдера OAuth2",
         "placeholder": "Введите client secret"
-      },
-      "plainDomain": {
-        "label": "Домен",
-        "description": "Домен для PocketID (напр. example.com)",
-        "placeholder": "example.com"
-      },
-      "allowedEmails": {
-        "label": "Разрешённые email",
-        "description": "Список разрешённых адресов электронной почты.",
-        "placeholder": "Введите email"
-      },
-      "realm": {
-        "label": "Realm",
-        "description": "Название realm в Keycloak"
-      },
-      "keycloakDomain": {
-        "label": "Домен Keycloak",
-        "description": "Домен сервера Keycloak без протокола (напр. keycloak.docs.rw)"
       }
     }
   },
@@ -1215,7 +1197,7 @@
   },
   "branding-settings-card": {
     "widget": {
-      "customize-your-remnawave-instance": "Настройка внешнего вида Remnawave",
+      "customize-your-remnawave-instance": "Настройка внешнего вида Wave",
       "branding-settings": "Настройки брендинга",
       "the-title-that-will-be-displayed-on-login-page": "Заголовок, который будет показан на странице входа",
       "brand-name": "Название бренда",
@@ -1361,7 +1343,7 @@
       "open-svg-library": "Открыть библиотеку SVG",
       "installation-guides-design": "Оформление инструкций по установке"
     },
-    "subpage-config-saved-line-1": "Чтобы изменения применились, перезапустите docker-контейнер Remnawave Subscription-page.",
+    "subpage-config-saved-line-1": "Чтобы изменения применились, перезапустите docker-контейнер Wave Subscription-page.",
     "subpage-config-saved-line-2": "Например, можно выполнить в терминале такую команду:"
   },
   "app-editor-drawer-content": {
@@ -1435,7 +1417,7 @@
     "tab": {
       "widget": {
         "subscription-page-config": "Конфигурация страницы подписки",
-        "subscription-page-config-description": "Для этого внешнего сквада можно переопределить конфигурацию страницы подписки (Remnawave Subscription Page).",
+        "subscription-page-config-description": "Для этого внешнего сквада можно переопределить конфигурацию страницы подписки (Wave Subscription Page).",
         "subpage-config": "Конфигурация страницы",
         "select-config": "Выберите конфигурацию..."
       }
@@ -1671,20 +1653,6 @@
       "providers": "Провайдеры"
     }
   },
-  "prime-modal": {
-    "shared": {
-      "description": "Поддержите проект и станьте частью его ближнего круга — ближе к команде, роадмапу и самой работе.",
-      "priority-support-title": "Приоритетная поддержка",
-      "priority-support-description": "Без очереди — на ваши вопросы отвечает команда и отвечает первыми.",
-      "private-community-title": "Закрытое сообщество",
-      "private-community-description": "Закрытый круг участников Prime.",
-      "shape-the-roadmap-title": "Влияйте на роадмап",
-      "shape-the-roadmap-description": "Голосуйте за то, что будет сделано дальше, и задавайте направление проекта.",
-      "direct-developer-access-title": "Прямой доступ к разработчику",
-      "direct-developer-access-description": "Прямая линия с разработчиком — без тикетов и посредников.",
-      "join-button": "Вступить в RW Prime"
-    }
-  },
   "hosts-datatable": {
     "widget": {
       "reset-sort": "Сбросить сортировку"
@@ -1817,7 +1785,7 @@
     "failed-description": "Ноде не удалось выполнить GeoCheck.",
     "view-image": "Отчёт",
     "no-image": "В отчёте нет изображения, откройте JSON",
-    "requires-node-version": "Требуется Remnawave Node {{version}} или новее"
+    "requires-node-version": "Требуется Wave Node {{version}} или новее"
   },
   "quick-open": {
     "page": {
@@ -1902,5 +1870,51 @@
     "connections-title": "Сохранённые подключения",
     "connections-empty": "Сохранённых подключений пока нет",
     "connections-current": "Текущее"
+  },
+  "recap": {
+    "title": "Итоги",
+    "sections": {
+      "title": "Разделы",
+      "stats": "Ноды и трафик",
+      "month": "Этот месяц",
+      "infra": "Инфраструктура"
+    },
+    "fields": {
+      "title": "Скрыть значения",
+      "totalUsers": "Пользователи",
+      "nodes": "Ноды",
+      "totalTraffic": "Трафик",
+      "monthUsers": "Новые пользователи",
+      "monthTraffic": "Трафик за месяц",
+      "countries": "Страны",
+      "cpuCores": "Ядра CPU",
+      "ram": "Память"
+    },
+    "background": {
+      "title": "Фон",
+      "solid": "Сплошной",
+      "gradient": "Градиент",
+      "dots": "Точки",
+      "grid": "Сетка"
+    },
+    "custom-note": "Своя подпись",
+    "accent-color": "Цвет",
+    "card": {
+      "early-adopter": "С самого начала",
+      "total-users": "всего пользователей",
+      "nodes": "нод",
+      "traffic": "трафик",
+      "new-users": "новых пользователей",
+      "infrastructure": "Инфраструктура",
+      "countries": "стран",
+      "cpu-cores": "ядер CPU",
+      "ram": "памяти",
+      "since": "С {{date}}"
+    },
+    "errors": {
+      "title": "Ошибка",
+      "unknown": "Неизвестная ошибка",
+      "download": "Не удалось скачать итоги"
+    }
   }
 }

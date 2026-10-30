@@ -16,7 +16,9 @@ i18n.use(initReactI18next)
             convertDetectedLanguage: (lng) => (lng.includes('-') ? lng.split('-')[0] : lng)
         },
         load: 'languageOnly',
-        preload: ['en', 'ru', 'fa', 'zh'],
+        // Wave: только русский и английский.
+        supportedLngs: ['en', 'ru'],
+        preload: ['en', 'ru'],
         backend: {
             loadPath: '/locales/{{lng}}/{{ns}}.json'
         },

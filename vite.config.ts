@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react'
+import path from 'node:path'
 import { defineConfig } from 'vite'
 // import { splashScreen } from 'vite-plugin-splash-screen'
 // import { visualizer } from 'rollup-plugin-visualizer'
@@ -139,6 +140,11 @@ export default defineConfig({
     resolve: {
         tsconfigPaths: true,
         alias: [
+            // Wave: описание API — наше (копия backend/libs/contract), а не пакет Remnawave из npm.
+            {
+                find: /^@remnawave\/backend-contract$/,
+                replacement: path.resolve(import.meta.dirname, 'wave-contract/index.ts')
+            },
             {
                 find: /^monaco-editor\/esm\/vs\/(.*)$/,
                 replacement: 'monaco-editor/$1'

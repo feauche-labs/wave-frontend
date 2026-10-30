@@ -7,8 +7,7 @@ export const theme = createTheme({
     variantColorResolver,
     components,
     cursorType: 'pointer',
-    fontFamily:
-        'Montserrat, Vazirmatn, Apple Color Emoji, Noto Sans SC, Twemoji Country Flags, sans-serif',
+    fontFamily: 'Montserrat, Apple Color Emoji, Twemoji Country Flags, sans-serif',
     fontFamilyMonospace: 'Fira Mono, monospace',
     breakpoints: {
         xs: '30em',

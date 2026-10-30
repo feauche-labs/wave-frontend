@@ -4,7 +4,6 @@ import { useIsMobile } from '@shared/hooks'
 import { HeaderControls } from '@shared/ui/header-buttons'
 import { QuickLauncher } from '@shared/ui/quick-launcher'
 
-import { useIsLoadingRemnawaveUpdates, useRemnawaveInfo } from '@entities/dashboard/updates-store'
 import { useExperimentalFeature } from '@entities/dashboard/view-preferences-store'
 
 import { DASHBOARD_LINKS } from './layout-shared'
@@ -24,32 +23,14 @@ export function MainLayout() {
         getInitialValueInEffect: false
     })
 
-    const remnawaveInfo = useRemnawaveInfo()
-    const isLoadingUpdates = useIsLoadingRemnawaveUpdates()
     const launcherRoutes = useQuickLauncherRoutes()
 
     const headerControls = (
-        <HeaderControls
-            {...DASHBOARD_LINKS}
-            isGithubLoading={isLoadingUpdates}
-            stars={remnawaveInfo.starsCount || undefined}
-            withGithub={!isMobile}
-            withPrime
-            withRecap={!isMobile}
-            withSupport={!isMobile}
-            withTelegram={!isMobile}
-        />
+        <HeaderControls {...DASHBOARD_LINKS} withGithub={!isMobile} withRecap={!isMobile} />
     )
 
     if (isMobile) {
-        return (
-            <MobileLayout
-                headerControls={headerControls}
-                isSocialButtons={isMobile}
-                isLoadingUpdates={isLoadingUpdates}
-                remnawaveInfo={remnawaveInfo}
-            />
-        )
+        return <MobileLayout headerControls={headerControls} isSocialButtons={isMobile} />
     }
 
     return (

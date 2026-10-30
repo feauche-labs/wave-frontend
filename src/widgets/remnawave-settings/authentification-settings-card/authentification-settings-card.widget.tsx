@@ -19,10 +19,9 @@ import {
 } from '@remnawave/backend-contract'
 import { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { BiLogoGithub, BiLogoTelegram } from 'react-icons/bi'
+import { BiLogoTelegram } from 'react-icons/bi'
 import { PiGlobe, PiKey } from 'react-icons/pi'
-import { SiKeycloak } from 'react-icons/si'
-import { TbAlertCircle, TbFingerprint, TbKey, TbPassword, TbServer } from 'react-icons/tb'
+import { TbAlertCircle, TbFingerprint, TbPassword, TbServer } from 'react-icons/tb'
 
 import { showModal } from '@shared/_modals/show-modal'
 import { HelpActionIconShared } from '@shared/_modals/universal'
@@ -30,8 +29,6 @@ import { THelpDrawerAvailableScreen } from '@shared/_modals/universal/help-drawe
 import { queryClient } from '@shared/api'
 import { QueryKeys } from '@shared/api/hooks/keys-factory'
 import { useUpdateRemnawaveSettings } from '@shared/api/hooks/remnawave-settings/remnawave-settings.mutation.hooks'
-import { CheckboxCardShared } from '@shared/ui/checkbox-card/checkbox-card.shared'
-import { PocketidLogo, YandexLogo } from '@shared/ui/logos'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SettingsCardShared } from '@shared/ui/settings-card'
 import { TagInputPill } from '@shared/ui/tag-input-pill'
@@ -47,6 +44,7 @@ interface IProps {
     >
 }
 
+// Wave: из OAuth2 — только Telegram (GitHub, PocketID, Yandex, Keycloak, Generic убраны).
 const getOAuth2ProvidersConfig = () =>
     [
         {
@@ -55,62 +53,6 @@ const getOAuth2ProvidersConfig = () =>
             icon: <BiLogoTelegram size={24} />,
             iconColor: '#0088cc',
             fields: ['clientId', 'clientSecret', 'frontendDomain', 'allowedIds'] as const
-        },
-        {
-            key: 'github' as const,
-            title: 'GitHub',
-            icon: <BiLogoGithub size={24} />,
-            iconColor: '#1B1F24',
-            fields: ['clientId', 'clientSecret', 'allowedEmails'] as const
-        },
-        {
-            key: 'pocketid' as const,
-            title: 'PocketID',
-            icon: <PocketidLogo size={24} />,
-            iconColor: '#000',
-            fields: [
-                'clientId',
-                'clientSecret',
-                'plainDomain',
-                'frontendDomain',
-                'allowedEmails'
-            ] as const
-        },
-        {
-            key: 'yandex' as const,
-            title: 'Yandex',
-            icon: <YandexLogo size={24} />,
-            iconColor: '#FC3F1D',
-            fields: ['clientId', 'clientSecret', 'allowedEmails'] as const
-        },
-        {
-            key: 'keycloak' as const,
-            title: 'Keycloak',
-            icon: <SiKeycloak color="#FFFFFF" size={24} />,
-            iconColor: '#000000',
-            fields: [
-                'clientId',
-                'clientSecret',
-                'realm',
-                'frontendDomain',
-                'keycloakDomain',
-                'allowedEmails'
-            ] as const
-        },
-        {
-            key: 'generic' as const,
-            title: 'Generic OAuth2',
-            icon: <TbKey size={24} />,
-            iconColor: '#000000',
-            fields: [
-                'clientId',
-                'clientSecret',
-                'frontendDomain',
-                'authorizationUrl',
-                'tokenUrl',
-                'allowedEmails',
-                'withPkce'
-            ] as const
         }
     ] as const
 
@@ -128,53 +70,11 @@ const getFieldConfig = (t: TFunction) =>
             placeholder: t('auth-settings.fields.clientSecret.placeholder'),
             type: 'text' as const
         },
-        plainDomain: {
-            label: t('auth-settings.fields.plainDomain.label'),
-            description: t('auth-settings.fields.plainDomain.description'),
-            placeholder: t('auth-settings.fields.plainDomain.placeholder'),
-            type: 'text' as const
-        },
-        allowedEmails: {
-            label: t('auth-settings.fields.allowedEmails.label'),
-            description: t('auth-settings.fields.allowedEmails.description'),
-            placeholder: t('auth-settings.fields.allowedEmails.placeholder'),
-            type: 'tags' as const
-        },
-        realm: {
-            label: t('auth-settings.fields.realm.label'),
-            description: t('auth-settings.fields.realm.description'),
-            placeholder: 'master',
-            type: 'text' as const
-        },
         frontendDomain: {
             label: t('auth-settings.passkey.rpId.label'),
             description: t('auth-settings.passkey.rpId.description'),
             placeholder: 'docs.rw',
             type: 'text' as const
-        },
-        keycloakDomain: {
-            label: t('auth-settings.fields.keycloakDomain.label'),
-            description: t('auth-settings.fields.keycloakDomain.description'),
-            placeholder: 'keycloak.docs.rw',
-            type: 'text' as const
-        },
-        authorizationUrl: {
-            label: 'Authorization URL',
-            description: 'Authorization URL for the OAuth2 provider',
-            placeholder: 'https://example.com/oauth2/authorize',
-            type: 'text' as const
-        },
-        tokenUrl: {
-            label: 'Token URL',
-            description: 'Token URL for the OAuth2 provider',
-            placeholder: 'https://example.com/oauth2/token',
-            type: 'text' as const
-        },
-        withPkce: {
-            label: 'With PKCE',
-            description: '',
-            placeholder: 'false',
-            type: 'checkbox' as const
         },
         allowedIds: {
             label: t('auth-settings.telegram.adminIds.label'),
@@ -208,11 +108,6 @@ export const AuthentificationSettingsCardWidget = (props: IProps) => {
                 enabled: passwordSettings.enabled
             },
             oauth2Settings: {
-                github: oauth2Settings.github,
-                pocketid: oauth2Settings.pocketid,
-                yandex: oauth2Settings.yandex,
-                keycloak: oauth2Settings.keycloak,
-                generic: oauth2Settings.generic,
                 telegram: oauth2Settings.telegram
             }
         }
@@ -345,19 +240,6 @@ export const AuthentificationSettingsCardWidget = (props: IProps) => {
                                         renderPill={({ value, onRemove }) => (
                                             <TagInputPill onRemove={onRemove} value={value} />
                                         )}
-                                    />
-                                )
-                            }
-
-                            if (fieldConfig.type === 'checkbox') {
-                                return (
-                                    <CheckboxCardShared
-                                        description={fieldConfig.description}
-                                        key={form.key(formPath)}
-                                        label={fieldConfig.label}
-                                        {...form.getInputProps(formPath, {
-                                            type: 'checkbox'
-                                        })}
                                     />
                                 )
                             }

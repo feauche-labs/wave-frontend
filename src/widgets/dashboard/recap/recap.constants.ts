@@ -1,3 +1,4 @@
+// Wave: подписи — ключи перевода (раздел recap в public/locales), язык — как у панели.
 export const SWATCHES = [
     'rgb(21, 170, 191)',
     'rgb(167, 139, 250)',
@@ -19,22 +20,22 @@ export const SWATCHES = [
 
 export type CardSection = 'infra' | 'month' | 'stats'
 
-export const CARD_SECTIONS: { label: string; value: CardSection }[] = [
-    { label: 'Nodes & Traffic', value: 'stats' },
-    { label: 'This Month', value: 'month' },
-    { label: 'Infrastructure', value: 'infra' }
-]
+export const CARD_SECTIONS = [
+    { labelKey: 'recap.sections.stats', value: 'stats' },
+    { labelKey: 'recap.sections.month', value: 'month' },
+    { labelKey: 'recap.sections.infra', value: 'infra' }
+] as const satisfies readonly { labelKey: string; value: CardSection }[]
 
 export const DEFAULT_SECTIONS: CardSection[] = ['stats', 'month', 'infra']
 
 export type BgStyle = 'dots' | 'gradient' | 'grid' | 'solid'
 
-export const BG_STYLES: { label: string; value: BgStyle }[] = [
-    { label: 'Solid', value: 'solid' },
-    { label: 'Gradient', value: 'gradient' },
-    { label: 'Dots', value: 'dots' },
-    { label: 'Grid', value: 'grid' }
-]
+export const BG_STYLES = [
+    { labelKey: 'recap.background.solid', value: 'solid' },
+    { labelKey: 'recap.background.gradient', value: 'gradient' },
+    { labelKey: 'recap.background.dots', value: 'dots' },
+    { labelKey: 'recap.background.grid', value: 'grid' }
+] as const satisfies readonly { labelKey: string; value: BgStyle }[]
 
 export type MaskableField =
     | 'countries'
@@ -46,13 +47,13 @@ export type MaskableField =
     | 'totalTraffic'
     | 'totalUsers'
 
-export const MASKABLE_FIELDS: { label: string; value: MaskableField }[] = [
-    { label: 'Users', value: 'totalUsers' },
-    { label: 'Nodes', value: 'nodes' },
-    { label: 'Traffic', value: 'totalTraffic' },
-    { label: 'New users', value: 'monthUsers' },
-    { label: 'Month traffic', value: 'monthTraffic' },
-    { label: 'Countries', value: 'countries' },
-    { label: 'CPU cores', value: 'cpuCores' },
-    { label: 'RAM', value: 'ram' }
-]
+export const MASKABLE_FIELDS = [
+    { labelKey: 'recap.fields.totalUsers', value: 'totalUsers' },
+    { labelKey: 'recap.fields.nodes', value: 'nodes' },
+    { labelKey: 'recap.fields.totalTraffic', value: 'totalTraffic' },
+    { labelKey: 'recap.fields.monthUsers', value: 'monthUsers' },
+    { labelKey: 'recap.fields.monthTraffic', value: 'monthTraffic' },
+    { labelKey: 'recap.fields.countries', value: 'countries' },
+    { labelKey: 'recap.fields.cpuCores', value: 'cpuCores' },
+    { labelKey: 'recap.fields.ram', value: 'ram' }
+] as const satisfies readonly { labelKey: string; value: MaskableField }[]

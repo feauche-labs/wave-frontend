@@ -1,49 +1,29 @@
-import { ActionIcon, Menu, Text, useDirection } from '@mantine/core'
+import { ActionIcon, Menu, Text } from '@mantine/core'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TbLanguage } from 'react-icons/tb'
 
+// Wave: только русский и английский (персидский с письмом справа налево и китайский убраны).
 const data = [
-    { label: 'English', emoji: '🇬🇧', value: 'en' },
     { label: 'Русский', emoji: '🇷🇺', value: 'ru' },
-    { label: 'فارسی', emoji: '🇮🇷', value: 'fa' },
-    { label: '简体中文', emoji: '🇨🇳', value: 'zh' }
+    { label: 'English', emoji: '🇬🇧', value: 'en' }
 ]
 
 export function LanguagePicker() {
-    const { toggleDirection, dir } = useDirection()
     const { i18n } = useTranslation()
 
     useEffect(() => {
         const savedLanguage = localStorage.getItem('i18nextLng')
-        if (savedLanguage) {
+        if (savedLanguage && data.some((item) => item.value === savedLanguage)) {
             i18n.changeLanguage(savedLanguage)
-
-            if (savedLanguage === 'fa') {
-                if (dir === 'ltr') {
-                    toggleDirection()
-                }
-            }
         }
     }, [i18n])
-
-    const changeLanguage = (value: string) => {
-        i18n.changeLanguage(value)
-
-        if (value === 'fa' && dir === 'ltr') {
-            toggleDirection()
-        }
-
-        if (dir === 'rtl' && value !== 'fa') {
-            toggleDirection()
-        }
-    }
 
     const items = data.map((item) => (
         <Menu.Item
             key={item.value}
             leftSection={<Text>{item.emoji}</Text>}
-            onClick={() => changeLanguage(item.value)}
+            onClick={() => i18n.changeLanguage(item.value)}
         >
             {item.label}
         </Menu.Item>

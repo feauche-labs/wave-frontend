@@ -15,7 +15,6 @@ import {
 import { GetMetadataCommand } from '@remnawave/backend-contract'
 import {
     TbBrandGithub,
-    TbBrandTelegram,
     TbCalendar,
     TbCheck,
     TbCopy,
@@ -34,7 +33,8 @@ import { Logo } from '../logo'
 import classes from './build-info-modal.module.css'
 
 // Wave: релизы — в закрытом репозитории организации, ссылка откроется тому, у кого есть доступ.
-const WAVE_RELEASES_URL = 'https://github.com/feauche-labs/wave-backend/releases'
+const WAVE_REPO_URL = 'https://github.com/feauche-labs/wave-backend'
+const WAVE_RELEASES_URL = `${WAVE_REPO_URL}/releases`
 const REMNAWAVE_RELEASES_URL = 'https://github.com/remnawave/backend/releases'
 
 interface BuildInfoModalProps {
@@ -286,31 +286,17 @@ export function BuildInfoModal({
                 </Paper>
             </SimpleGrid>
 
-            <Group gap="sm" grow>
-                <Button
-                    color="cyan"
-                    component="a"
-                    href="https://t.me/remnawave"
-                    leftSection={<TbBrandTelegram size={16} />}
-                    radius="md"
-                    size="sm"
-                    target="_blank"
-                    variant="light"
-                >
-                    Community
-                </Button>
-                <Button
-                    component="a"
-                    href="https://github.com/remnawave"
-                    leftSection={<TbBrandGithub size={16} />}
-                    radius="md"
-                    size="sm"
-                    target="_blank"
-                    variant="default"
-                >
-                    GitHub
-                </Button>
-            </Group>
+            <Button
+                component="a"
+                href={WAVE_REPO_URL}
+                leftSection={<TbBrandGithub size={16} />}
+                radius="md"
+                size="sm"
+                target="_blank"
+                variant="default"
+            >
+                GitHub
+            </Button>
         </Stack>
     )
 }

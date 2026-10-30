@@ -14,7 +14,7 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import classes from './help-drawer.module.css'
 import { THelpDrawerAvailableScreen } from './help-drawer.types'
 
-const SUPPORTED_LANGUAGES = new Set(['en', 'fa', 'ru', 'zh'])
+const SUPPORTED_LANGUAGES = new Set(['en', 'ru'])
 
 const resolveDocsUrl = (screen: THelpDrawerAvailableScreen, language: string) => {
     const lang = language.split('-')[0]

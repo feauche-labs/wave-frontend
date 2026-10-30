@@ -32,6 +32,7 @@
     /* ------------------------------------------------------------ */
     "baseUrl": ".",
     "paths": {
+      "@remnawave/backend-contract": ["./wave-contract/index.ts"],
       "@entities/*": ["./src/entities/*"],
       "@features/*": ["./src/features/*"],
       "@pages/*": ["./src/pages/*"],
@@ -40,6 +41,6 @@
       "@shared/*": ["./src/shared/*"]
     }
   },
-  "include": ["src/**/*", "@types/**/*"],
+  "include": ["src/**/*", "@types/**/*", "wave-contract/**/*"],
   "exclude": ["node_modules", "dist", "build"]
 }

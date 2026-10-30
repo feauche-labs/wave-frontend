@@ -34,7 +34,9 @@ import classes from './recap.content.module.css'
 
 export function RecapContent() {
     const { data: recap, isLoading } = useGetRecap()
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
+    // Wave: даты и числа — на языке панели.
+    const lang = i18n.language === 'ru' ? 'ru' : 'en'
 
     const [cardKey, setCardKey] = useState(0)
     const [sections, setSections] = useState<string[]>(DEFAULT_SECTIONS)
@@ -60,13 +62,13 @@ export function RecapContent() {
                     if (!ref.current) throw new Error('ref')
                     return ref.current
                 },
-                `remnawave-recap-${dayjs().format('YYYY-MM-DD')}.png`
+                `wave-recap-${dayjs().format('YYYY-MM-DD')}.png`
             )
         } catch (error) {
             notifications.show({
                 color: 'red',
-                message: `${error instanceof Error ? error.message : 'Unknown error'}`,
-                title: 'Error'
+                message: `${error instanceof Error ? error.message : t('recap.errors.unknown')}`,
+                title: t('recap.errors.title')
             })
         } finally {
             setCopying(false)
@@ -84,13 +86,13 @@ export function RecapContent() {
             if (!ref.current) throw new Error('ref')
             await downloadScreenshot(
                 ref.current,
-                `remnawave-recap-${dayjs().format('YYYY-MM-DD')}.png`
+                `wave-recap-${dayjs().format('YYYY-MM-DD')}.png`
             )
         } catch {
             notifications.show({
                 color: 'red',
-                message: 'Could not download Recap',
-                title: 'Error'
+                message: t('recap.errors.download'),
+                title: t('recap.errors.title')
             })
         } finally {
             setDownloading(false)
@@ -110,7 +112,7 @@ export function RecapContent() {
     }
 
     const formatInt = (value: number) => {
-        return new Intl.NumberFormat('en', {
+        return new Intl.NumberFormat(lang, {
             notation: 'compact'
         }).format(value)
     }
@@ -151,13 +153,13 @@ export function RecapContent() {
             >
                 <Stack gap="sm" style={{ flexShrink: 0, width: 270 }}>
                     <div className={classes.controlPanel}>
-                        <div className={classes.controlLabel}>Sections</div>
+                        <div className={classes.controlLabel}>{t('recap.sections.title')}</div>
                         <Stack gap="xs">
                             {CARD_SECTIONS.map((s) => (
                                 <Switch
                                     checked={sections.includes(s.value)}
                                     key={s.value}
-                                    label={s.label}
+                                    label={t(s.labelKey)}
                                     onChange={(e) => {
                                         const { checked } = e.currentTarget
                                         setSections((prev) =>
@@ -173,7 +175,7 @@ export function RecapContent() {
                     </div>
 
                     <div className={classes.controlPanel}>
-                        <div className={classes.controlLabel}>Mask fields</div>
+                        <div className={classes.controlLabel}>{t('recap.fields.title')}</div>
                         <Group gap={4}>
                             {MASKABLE_FIELDS.map((f) => {
                                 const active = maskedFields.includes(f.value)
@@ -195,7 +197,7 @@ export function RecapContent() {
                                         size="compact-sm"
                                         variant="soft"
                                     >
-                                        {f.label}
+                                        {t(f.labelKey)}
                                     </Button>
                                 )
                             })}
@@ -217,7 +219,7 @@ export function RecapContent() {
                 >
                     {dayjs(recap.initDate).isBefore('2025-04-01') && (
                         <div className={classes.ribbon} style={{ background: accent }}>
-                            Early Adopter
+                            {t('recap.card.early-adopter')}
                         </div>
                     )}
 
@@ -235,7 +237,7 @@ export function RecapContent() {
                     <div className={classes.brand}>
                         <Logo size={24} style={{ color: accent }} />
                         <span className={classes.brandName}>
-                            <span style={{ color: accent }}>REMNA</span>WAVE
+                            <span style={{ color: accent }}>WAVE</span>
                         </span>
                     </div>
 
@@ -243,7 +245,7 @@ export function RecapContent() {
                         <div className={classes.heroValue} style={{ color: accent }}>
                             {m('totalUsers', formatInt(recap.total.users))}
                         </div>
-                        <div className={classes.heroLabel}>total users</div>
+                        <div className={classes.heroLabel}>{t('recap.card.total-users')}</div>
                     </div>
 
                     {sections.includes('stats') && (
@@ -252,7 +254,7 @@ export function RecapContent() {
                                 <div className={classes.statValue}>
                                     {m('nodes', formatInt(recap.total.nodes))}
                                 </div>
-                                <div className={classes.statLabel}>nodes</div>
+                                <div className={classes.statLabel}>{t('recap.card.nodes')}</div>
                             </div>
                             <div className={classes.stat}>
                                 <div className={classes.statValue}>
@@ -261,7 +263,7 @@ export function RecapContent() {
                                         prettifyBytesUtil(recap.total.traffic, true)
                                     )}
                                 </div>
-                                <div className={classes.statLabel}>traffic</div>
+                                <div className={classes.statLabel}>{t('recap.card.traffic')}</div>
                             </div>
                         </div>
                     )}
@@ -271,14 +273,16 @@ export function RecapContent() {
                             <div className={classes.divider} style={gradientLine} />
                             <div className={classes.section}>
                                 <div className={classes.sectionTitle}>
-                                    {dayjs().format('MMMM YYYY')}
+                                    {dayjs().locale(lang).format('MMMM YYYY')}
                                 </div>
                                 <div className={classes.monthGrid}>
                                     <div className={classes.monthItem}>
                                         <div className={classes.monthValue}>
                                             {m('monthUsers', formatInt(recap.thisMonth.users))}
                                         </div>
-                                        <div className={classes.monthLabel}>new users</div>
+                                        <div className={classes.monthLabel}>
+                                            {t('recap.card.new-users')}
+                                        </div>
                                     </div>
                                     <div className={classes.monthItem}>
                                         <div className={classes.monthValue}>
@@ -287,7 +291,9 @@ export function RecapContent() {
                                                 prettifyBytesUtil(recap.thisMonth.traffic)
                                             )}
                                         </div>
-                                        <div className={classes.monthLabel}>traffic</div>
+                                        <div className={classes.monthLabel}>
+                                            {t('recap.card.traffic')}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -298,7 +304,9 @@ export function RecapContent() {
                         <>
                             <div className={classes.divider} style={gradientLine} />
                             <div className={classes.section}>
-                                <div className={classes.sectionTitle}>Infrastructure</div>
+                                <div className={classes.sectionTitle}>
+                                    {t('recap.card.infrastructure')}
+                                </div>
                                 <div className={classes.infraGrid}>
                                     <div>
                                         <div className={classes.infraValue}>
@@ -307,13 +315,17 @@ export function RecapContent() {
                                                 formatInt(recap.total.distinctCountries)
                                             )}
                                         </div>
-                                        <div className={classes.infraLabel}>countries</div>
+                                        <div className={classes.infraLabel}>
+                                            {t('recap.card.countries')}
+                                        </div>
                                     </div>
                                     <div>
                                         <div className={classes.infraValue}>
                                             {m('cpuCores', formatInt(recap.total.nodesCpuCores))}
                                         </div>
-                                        <div className={classes.infraLabel}>CPU cores</div>
+                                        <div className={classes.infraLabel}>
+                                            {t('recap.card.cpu-cores')}
+                                        </div>
                                     </div>
                                     <div>
                                         <div className={classes.infraValue}>
@@ -322,7 +334,9 @@ export function RecapContent() {
                                                 prettifyBytesUtil(recap.total.nodesRam, true)
                                             )}
                                         </div>
-                                        <div className={classes.infraLabel}>RAM</div>
+                                        <div className={classes.infraLabel}>
+                                            {t('recap.card.ram')}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -341,7 +355,11 @@ export function RecapContent() {
 
                     <div className={classes.footer}>
                         <span className={classes.since} style={{ color: accent }}>
-                            Since {dayjs(recap.initDate).format('MMM D, YYYY')}
+                            {t('recap.card.since', {
+                                date: dayjs(recap.initDate)
+                                    .locale(lang)
+                                    .format(lang === 'ru' ? 'D MMMM YYYY' : 'MMM D, YYYY')
+                            })}
                         </span>
                         <span
                             className={classes.version}
@@ -363,7 +381,7 @@ export function RecapContent() {
             >
                 <Stack gap="sm" style={{ flexShrink: 0, width: 270 }}>
                     <div className={classes.controlPanel}>
-                        <div className={classes.controlLabel}>Background</div>
+                        <div className={classes.controlLabel}>{t('recap.background.title')}</div>
                         <Group gap={4}>
                             {BG_STYLES.map((s) => (
                                 <Button
@@ -374,14 +392,14 @@ export function RecapContent() {
                                     size="compact-sm"
                                     variant="soft"
                                 >
-                                    {s.label}
+                                    {t(s.labelKey)}
                                 </Button>
                             ))}
                         </Group>
                     </div>
 
                     <div className={classes.controlPanel}>
-                        <div className={classes.controlLabel}>Custom note</div>
+                        <div className={classes.controlLabel}>{t('recap.custom-note')}</div>
                         <TextInput
                             maxLength={40}
                             onChange={(e) => setCustomNote(e.currentTarget.value)}
@@ -392,7 +410,7 @@ export function RecapContent() {
                     </div>
 
                     <div className={classes.controlPanel}>
-                        <div className={classes.controlLabel}>Accent color</div>
+                        <div className={classes.controlLabel}>{t('recap.accent-color')}</div>
                         <ColorPicker
                             format="rgb"
                             onChange={setAccent}

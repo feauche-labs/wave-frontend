@@ -15,8 +15,8 @@ export const SidebarTitleShared = () => {
         }
 
         return [
-            { text: 'Remna', color: 'cyan' },
-            { text: 'wave', color: 'white' }
+            // Wave: своё название вместо Remnawave.
+            { text: 'Wave', color: 'white' }
         ]
     }, [authStatus])
 

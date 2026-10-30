@@ -3,20 +3,16 @@ import { useClickOutside, useDisclosure } from '@mantine/hooks'
 
 import { HeaderControls } from '@shared/ui'
 
-import { IRemnawaveInfo } from '@entities/dashboard/updates-store'
-
 import { DASHBOARD_LINKS } from '../layout-shared'
 import { SidebarShellLayout } from './sidebar-shell.layout'
 
 interface IProps {
     headerControls: React.ReactNode
-    isLoadingUpdates: boolean
     isSocialButtons: boolean
-    remnawaveInfo: IRemnawaveInfo
 }
 
 export const MobileLayout = (props: IProps) => {
-    const { headerControls, isLoadingUpdates, isSocialButtons, remnawaveInfo } = props
+    const { headerControls, isSocialButtons } = props
 
     const [opened, { toggle }] = useDisclosure()
 
@@ -34,8 +30,6 @@ export const MobileLayout = (props: IProps) => {
                     <Group justify="center" mt="md" style={{ flexShrink: 0 }}>
                         <HeaderControls
                             {...DASHBOARD_LINKS}
-                            isGithubLoading={isLoadingUpdates}
-                            stars={remnawaveInfo.starsCount || undefined}
                             withLanguage={false}
                             withLogout={false}
                             withVersion={false}

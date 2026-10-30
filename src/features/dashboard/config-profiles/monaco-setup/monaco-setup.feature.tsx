@@ -28,9 +28,9 @@ const DEFINITIONS_REF_PREFIX = '#/definitions/'
 const PROTECTED_ROOT_KEYS = new Set(['api', 'inbounds', 'metrics', 'snippets', 'stats'])
 
 const CUSTOM_CORE_SCHEMA = {
-    title: 'Remnawave Custom Core',
+    title: 'Wave Custom Core',
     markdownDescription: [
-        '**Remnawave custom field.** Not part of Xray-Core – it is handled by the Remnawave Node.',
+        '**Wave custom field.** Not part of Xray-Core – it is handled by the Wave Node.',
         '',
         '> ⚠️ **Beta feature. Use strictly at your own risk.**',
         '>',
@@ -189,14 +189,8 @@ export const MonacoSetupFeature = {
         try {
             const snippetNames = snippets.map((s) => s.name)
 
-            let { jsonSchemaUrl } = app.configEditor
-            switch (currentLanguage) {
-                case 'zh':
-                    jsonSchemaUrl = app.configEditor.jsonSchemaCnUrl
-                    break
-                default:
-                    jsonSchemaUrl = app.configEditor.jsonSchemaUrl
-            }
+            // Wave: китайской схемы больше нет — языки только русский и английский.
+            const { jsonSchemaUrl } = app.configEditor
 
             const response = await axios.get(jsonSchemaUrl)
             const schema = response.data
@@ -209,9 +203,9 @@ export const MonacoSetupFeature = {
 
             const snippetSchema = {
                 name: 'snippet',
-                title: 'Remnawave Snippets',
+                title: 'Wave Snippets',
                 markdownDescription:
-                    'Create your own snippets to quickly configure your **Outbounds** or **Rules**. \n\n\nReference them here, Remnawave will handle the rest.',
+                    'Create your own snippets to quickly configure your **Outbounds** or **Rules**. \n\n\nReference them here, Wave will handle the rest.',
                 type: 'string',
                 enum: snippetNames,
                 markdownEnumDescriptions: snippetDescriptions,
@@ -224,7 +218,7 @@ export const MonacoSetupFeature = {
 
             const rootSnippetsSchema = {
                 name: 'snippets',
-                title: 'Remnawave Snippets',
+                title: 'Wave Snippets',
                 markdownDescription: [
                     'Snippets merged into the **root** of this config.',
                     '',
@@ -285,14 +279,8 @@ export const MonacoSetupFeature = {
 export const MonacoSetupSnippetsFeature = {
     setup: async (currentLanguage: string) => {
         try {
-            let { jsonSchemaUrl } = app.configEditor
-            switch (currentLanguage) {
-                case 'zh':
-                    jsonSchemaUrl = app.configEditor.jsonSchemaCnUrl
-                    break
-                default:
-                    jsonSchemaUrl = app.configEditor.jsonSchemaUrl
-            }
+            // Wave: китайской схемы больше нет — языки только русский и английский.
+            const { jsonSchemaUrl } = app.configEditor
 
             const response = await axios.get(jsonSchemaUrl)
             const schema = await response.data
@@ -595,14 +583,8 @@ const buildFinalMaskProperties = (definitions: Record<string, ISchemaNode | unde
 export const MonacoSetupHostJsonFieldsFeature = {
     setup: async (currentLanguage: string) => {
         try {
-            let { jsonSchemaUrl } = app.configEditor
-            switch (currentLanguage) {
-                case 'zh':
-                    jsonSchemaUrl = app.configEditor.jsonSchemaCnUrl
-                    break
-                default:
-                    jsonSchemaUrl = app.configEditor.jsonSchemaUrl
-            }
+            // Wave: китайской схемы больше нет — языки только русский и английский.
+            const { jsonSchemaUrl } = app.configEditor
 
             const response = await axios.get<IXraySchema>(jsonSchemaUrl)
             const { definitions = {} } = response.data
