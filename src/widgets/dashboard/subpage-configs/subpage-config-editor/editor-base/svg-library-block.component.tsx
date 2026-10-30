@@ -9,6 +9,7 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import { SvgLibraryModal } from '../editor-components/svg-library-modal.component'
 import styles from '../subpage-config-visual-editor.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     form: UseFormReturnType<TSubscriptionPageRawConfig>
@@ -38,7 +39,7 @@ export function SvgLibraryBlockComponent(props: IProps) {
                             titleOrder={5}
                         />
                         <Badge color="violet" size="sm" variant="light">
-                            {iconCount} icons
+                            {iconCount} {wt('icons')}
                         </Badge>
                     </Group>
 

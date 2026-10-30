@@ -26,6 +26,7 @@ import {
 import semver from 'semver'
 
 import { WaveAbout } from '@shared/api/hooks/wave/wave.query.hooks'
+import { wt } from '@shared/i18n/wave-translate'
 import { formatTimeUtil } from '@shared/utils/time-utils'
 
 import { CopyableCodeBlock } from '../copyable-code-block'
@@ -66,10 +67,10 @@ export function BuildInfoModal({
                             </Box>
                             <Stack className={classes.updateTextWrapper} gap={4}>
                                 <Text c="teal.4" fw={600} size="sm">
-                                    Вышла Wave {waveAbout.latest}
+                                    {wt('Wave released')} {waveAbout.latest}
                                 </Text>
                                 <Text c="dimmed" size="xs">
-                                    Сейчас работает {remnawaveMetadata.version}
+                                    {wt('Running now')} {remnawaveMetadata.version}
                                 </Text>
                             </Stack>
                         </Group>
@@ -85,7 +86,7 @@ export function BuildInfoModal({
                             target="_blank"
                             variant="light"
                         >
-                            Что нового
+                            {wt("What's new")}
                         </Button>
                     </Group>
                 </Paper>
@@ -120,7 +121,7 @@ export function BuildInfoModal({
                             value={JSON.stringify(remnawaveMetadata, null, 2)}
                         >
                             {({ copied, copy }) => (
-                                <Tooltip label="Скопировать данные сборки">
+                                <Tooltip label={wt('Copy build info')}>
                                     <ActionIcon
                                         color={copied ? 'teal' : 'gray'}
                                         onClick={copy}
@@ -141,7 +142,7 @@ export function BuildInfoModal({
                             <Group gap="xs" mb={6}>
                                 <TbCalendar color="var(--mantine-color-indigo-5)" size={14} />
                                 <Text c="indigo.5" fw={600} size="xs" tt="uppercase">
-                                    Время сборки
+                                    {wt('Build Time')}
                                 </Text>
                             </Group>
                             <Text c="gray.3" ff="monospace" size="xs">
@@ -156,7 +157,7 @@ export function BuildInfoModal({
                             <Group gap="xs" mb={6}>
                                 <TbHash color="var(--mantine-color-violet-5)" size={14} />
                                 <Text c="violet.5" fw={600} size="xs" tt="uppercase">
-                                    Сборка
+                                    {wt('Build')}
                                 </Text>
                             </Group>
                             <Text c="gray.3" ff="monospace" size="xs">
@@ -167,8 +168,7 @@ export function BuildInfoModal({
 
                     {waveAbout && !waveAbout.updatesEnabled && (
                         <Text c="dimmed" size="xs">
-                            Проверка новых версий Wave выключена: впишите WAVE_GITHUB_TOKEN в .env
-                            панели.
+                            {wt('Wave update check is off: add WAVE_GITHUB_TOKEN to the panel .env.')}
                         </Text>
                     )}
                 </Stack>
@@ -194,7 +194,7 @@ export function BuildInfoModal({
                                 target="_blank"
                                 variant="light"
                             >
-                                Что у них нового
+                                {wt("What's new there")}
                             </Button>
                         )}
                     </Group>
@@ -202,7 +202,7 @@ export function BuildInfoModal({
                     <SimpleGrid cols={2} spacing="sm">
                         <Stack gap={2}>
                             <Text c="dimmed" size="xs">
-                                Основа этой сборки
+                                {wt('Base of this build')}
                             </Text>
                             <Text c="gray.3" ff="monospace" size="sm">
                                 {remnawave.base}
@@ -210,7 +210,7 @@ export function BuildInfoModal({
                         </Stack>
                         <Stack gap={2}>
                             <Text c="dimmed" size="xs">
-                                Последняя у Remnawave
+                                {wt('Latest Remnawave')}
                             </Text>
                             <Text
                                 c={isRemnawaveNewer ? 'teal.4' : 'gray.3'}
@@ -231,10 +231,10 @@ export function BuildInfoModal({
                             <Group gap="xs">
                                 <TbServer color="var(--mantine-color-teal-5)" size={16} />
                                 <Text c="teal.5" fw={600} size="sm">
-                                    Бэкенд
+                                    {wt('Backend')}
                                 </Text>
                             </Group>
-                            <Tooltip label="Открыть на GitHub">
+                            <Tooltip label={wt('View on GitHub')}>
                                 <ActionIcon
                                     color="teal"
                                     component="a"
@@ -261,10 +261,10 @@ export function BuildInfoModal({
                             <Group gap="xs">
                                 <TbWorld color="var(--mantine-color-cyan-5)" size={16} />
                                 <Text c="cyan.5" fw={600} size="sm">
-                                    Фронтенд
+                                    {wt('Frontend')}
                                 </Text>
                             </Group>
-                            <Tooltip label="Открыть на GitHub">
+                            <Tooltip label={wt('View on GitHub')}>
                                 <ActionIcon
                                     color="cyan"
                                     component="a"

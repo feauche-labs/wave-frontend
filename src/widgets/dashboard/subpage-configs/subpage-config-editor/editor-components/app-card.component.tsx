@@ -14,6 +14,7 @@ import {
 import isSvg from 'is-svg'
 
 import styles from '../subpage-config-visual-editor.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     app: TSubscriptionPageAppConfig
@@ -70,7 +71,7 @@ export function AppCard(props: IProps) {
                 </Group>
                 <Group gap={4} wrap="nowrap">
                     <Badge color="violet" size="xs" variant="light">
-                        {app.blocks.length} blocks
+                        {app.blocks.length} {wt('blocks')}
                     </Badge>
                     <ActionIcon
                         color="gray"

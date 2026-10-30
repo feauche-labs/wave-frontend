@@ -6,6 +6,7 @@ import { ROUTES } from '@shared/constants'
 import { LoadingScreen } from '@shared/ui'
 
 import { TemplateEditorPageComponent } from '../components/template-editor-page.component.'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function TemplateEditorPageConnector() {
     const { type, uuid } = useParams()
@@ -23,7 +24,7 @@ export function TemplateEditorPageConnector() {
     const { data: hosts, isLoading: isHostsLoading } = useGetHosts()
 
     if (isTemplateLoading || isHostsLoading || !template || !hosts) {
-        return <LoadingScreen text="Loading template..." />
+        return <LoadingScreen text={wt('Loading template...')} />
     }
 
     let title: string

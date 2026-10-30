@@ -7,6 +7,7 @@ import { showModal } from '@shared/_modals/show-modal'
 import { queryClient } from '@shared/api'
 import { QueryKeys, useGetNodePlugins } from '@shared/api/hooks'
 import { UniversalSpotlightActionIconShared } from '@shared/ui/universal-spotlight'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const NodePluginsHeaderActionButtonsFeature = () => {
     const { t } = useTranslation()
@@ -49,7 +50,7 @@ export const NodePluginsHeaderActionButtonsFeature = () => {
             </ActionIconGroup>
 
             <ActionIconGroup>
-                <Tooltip label="Executor" withArrow>
+                <Tooltip label={wt('Executor')} withArrow>
                     <ActionIcon
                         color="grape"
                         onClick={() => showModal('nodePlugins_nodePluginExecutorDrawer')}

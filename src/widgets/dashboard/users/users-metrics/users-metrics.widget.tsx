@@ -11,6 +11,7 @@ import {
 
 import { useGetSystemStats } from '@shared/api/hooks'
 import { IMetricCardProps, MetricCardShared } from '@shared/ui/metrics/metric-card'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function UsersMetrics() {
     const { t } = useTranslation()
@@ -30,28 +31,28 @@ export function UsersMetrics() {
         {
             IconComponent: PiPulseDuotone,
             iconColor: 'teal',
-            title: 'Active',
+            title: wt('Active'),
             value: users?.statusCounts.ACTIVE ?? 0,
             iconVariant: 'soft'
         },
         {
             IconComponent: PiClockUserDuotone,
             iconColor: 'red',
-            title: 'Expired',
+            title: wt('Expired'),
             value: users?.statusCounts.EXPIRED ?? 0,
             iconVariant: 'soft'
         },
         {
             IconComponent: PiClockCountdownDuotone,
             iconColor: 'orange',
-            title: 'Limited',
+            title: wt('Limited'),
             value: users?.statusCounts.LIMITED ?? 0,
             iconVariant: 'soft'
         },
         {
             IconComponent: PiProhibitDuotone,
             iconColor: 'gray',
-            title: 'Disabled',
+            title: wt('Disabled'),
             value: users?.statusCounts.DISABLED ?? 0,
             iconVariant: 'soft'
         }

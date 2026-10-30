@@ -32,6 +32,7 @@ import { MetricCardShared } from '@shared/ui/metrics/metric-card'
 
 import { NodeDetailsCard } from './node-details-card'
 import styles from './NodeDetails.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const NodeMetricsWidget = () => {
     const { data: nodeMetrics, isLoading } = useGetNodesMetrics()
@@ -77,7 +78,7 @@ export const NodeMetricsWidget = () => {
                             <PiProhibitDuotone size="32px" />
                         </ThemeIcon>
                         <Text c="gray.5" size="lg">
-                            No nodes metrics available
+                            {wt('No nodes metrics available')}
                         </Text>
                     </Stack>
                 </Center>
@@ -112,7 +113,7 @@ export const NodeMetricsWidget = () => {
                     IconComponent={TbServer}
                     iconVariant="soft"
                     isLoading={isLoading}
-                    title="Total Nodes"
+                    title={wt('Total Nodes')}
                     value={overallStats?.totalNodes || 0}
                 />
                 <MetricCardShared
@@ -120,7 +121,7 @@ export const NodeMetricsWidget = () => {
                     IconComponent={PiPulseDuotone}
                     iconVariant="soft"
                     isLoading={isLoading}
-                    title="Active Nodes"
+                    title={wt('Active Nodes')}
                     value={overallStats?.activeNodes || 0}
                 />
                 <MetricCardShared
@@ -128,7 +129,7 @@ export const NodeMetricsWidget = () => {
                     IconComponent={PiUsersDuotone}
                     iconVariant="soft"
                     isLoading={isLoading}
-                    title="Users Online"
+                    title={wt('Users Online')}
                     value={overallStats?.totalUsersOnline || 0}
                 />
                 <MetricCardShared
@@ -136,7 +137,7 @@ export const NodeMetricsWidget = () => {
                     IconComponent={PiGlobeSimple}
                     iconVariant="soft"
                     isLoading={isLoading}
-                    title="Total Inbounds"
+                    title={wt('Total Inbounds')}
                     value={overallStats?.totalInbounds || 0}
                 />
             </SimpleGrid>
@@ -163,19 +164,18 @@ export const NodeMetricsWidget = () => {
                                             <PiInfo size="0.6rem" />
                                         </ThemeIcon>
                                         <Text fw={600} size="sm">
-                                            Additional Information
+                                            {wt('Additional Information')}
                                         </Text>
                                     </Group>
                                     <Stack gap="xs">
                                         <Text c="dimmed" size="xs">
-                                            • Updates every 30 seconds from /metrics endpoint
+                                            {wt('• Updates every 30 seconds from /metrics endpoint')}
                                         </Text>
                                         <Text c="dimmed" size="xs">
-                                            • Not all data is visualized on this dashboard
+                                            {wt('• Not all data is visualized on this dashboard')}
                                         </Text>
                                         <Text c="dimmed" size="xs">
-                                            • Inbound/Outbound traffic is the sum of all traffic
-                                            from Panel or Node startup
+                                            {wt('• Inbound/Outbound traffic is the sum of all traffic from Panel or Node startup')}
                                         </Text>
                                     </Stack>
                                 </Stack>
@@ -183,7 +183,7 @@ export const NodeMetricsWidget = () => {
                         </HoverCard>
 
                         <Text c="blue.4" fw={500} size="sm">
-                            Metrics from Prometheus
+                            {wt('Metrics from Prometheus')}
                         </Text>
                     </Group>
                     <Group align="center" gap="xs">
@@ -197,7 +197,7 @@ export const NodeMetricsWidget = () => {
                             visibleFrom="xs"
                         />
                         <Text c="gray.4" size="xs">
-                            Live updates from /metrics endpoint
+                            {wt('Live updates from /metrics endpoint')}
                         </Text>
                     </Group>
                 </Group>

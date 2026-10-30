@@ -2,6 +2,7 @@ import { ActionIcon, HoverCard, Stack, Text } from '@mantine/core'
 import { ExternalSquadSubscriptionSettingsSchema } from '@remnawave/backend-contract'
 import { TFunction } from 'i18next'
 import { HiQuestionMarkCircle } from 'react-icons/hi'
+import { wt } from '@shared/i18n/wave-translate'
 
 const hoverCard = (text: string) => {
     return (
@@ -58,7 +59,7 @@ export function resolveSubscriptionSetting(
 
         default:
             return {
-                label: 'Unknown setting'
+                label: wt('Unknown setting')
             }
     }
 }

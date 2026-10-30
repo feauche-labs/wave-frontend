@@ -24,6 +24,7 @@ import { XrayLogo } from '@shared/ui/logos'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import classes from './hosts-config-profiles.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     activeConfigProfileInbound: null | string | undefined
@@ -268,14 +269,14 @@ export const HostsConfigProfilesDrawer = NiceModal.create((props: IProps) => {
                                                 onInboundToggle={handleInboundToggle}
                                                 onSelectAllInbounds={() => {
                                                     notifications.show({
-                                                        message: 'Nice try!',
+                                                        message: wt('Nice try!'),
                                                         color: 'red',
                                                         autoClose: 2000
                                                     })
                                                 }}
                                                 onUnselectAllInbounds={() => {
                                                     notifications.show({
-                                                        message: 'Nice try!',
+                                                        message: wt('Nice try!'),
                                                         color: 'red',
                                                         autoClose: 2000
                                                     })

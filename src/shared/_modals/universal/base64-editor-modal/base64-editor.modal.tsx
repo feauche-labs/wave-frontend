@@ -17,13 +17,16 @@ import { decodeBase64, encodeBase64 } from '@shared/utils/misc/base64'
 import { forceMonacoRetokenize } from '@shared/utils/monaco/force-retokenize'
 
 import classes from './Base64EditorModal.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 const INVALID_BASE64_MESSAGE = 'Value is not valid base64'
 
 const LANGUAGES = [
     { label: 'JSON', value: 'json' },
     { label: 'YAML', value: 'yaml' },
-    { label: 'Text', value: 'plaintext' }
+    { get label() {
+        return wt('Text')
+    }, value: 'plaintext' }
 ]
 
 const detectLanguage = (value: string): string => {
@@ -139,7 +142,7 @@ export const Base64EditorModal = NiceModal.create((props: IProps) => {
                     IconComponent={TbBinary}
                     iconVariant="soft"
                     subtitle={label}
-                    title="Base64 editor"
+                    title={wt('Base64 editor')}
                 />
             }
             transitionProps={{ transition: 'fade', duration: 200 }}

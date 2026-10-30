@@ -4,6 +4,7 @@ import { useSettingsRowControl } from '@shared/ui/settings-row'
 import { TagInputPill } from '@shared/ui/tag-input-pill'
 
 import { useHostFormData } from '../host-form-data.context'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function TagsOption() {
     const { form, handleTagsChange, hostTags, tagsInputProps } = useHostFormData()
@@ -15,7 +16,7 @@ export function TagsOption() {
             data={hostTags ?? []}
             key={form.key('tags')}
             maxTags={10}
-            placeholder="Enter tags (comma, space, semicolon)"
+            placeholder={wt('Enter tags (comma, space, semicolon)')}
             splitChars={[',', ' ', ';']}
             w="100%"
             {...rowControl}

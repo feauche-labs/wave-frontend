@@ -5,6 +5,7 @@ import { PiSpeedometer } from 'react-icons/pi'
 import { LoadingScreen, Page, PageHeaderShared } from '@shared/ui'
 
 import { IProps } from './interfaces'
+import { wt } from '@shared/i18n/wave-translate'
 
 export default function NodesMetricsPageComponent(props: IProps) {
     const { t } = useTranslation()
@@ -12,7 +13,7 @@ export default function NodesMetricsPageComponent(props: IProps) {
 
     return (
         <Page title={t('constants.nodes-metrics')}>
-            <PageHeaderShared icon={<PiSpeedometer size={24} />} title="Metrics Overview" />
+            <PageHeaderShared icon={<PiSpeedometer size={24} />} title={wt('Metrics Overview')} />
 
             {isLoading ? <LoadingScreen height="80vh" /> : <NodeMetricsWidget />}
         </Page>

@@ -5,6 +5,7 @@ import { PiClockDuotone, PiCloudDuotone, PiGearSixDuotone, PiQueueDuotone } from
 import { prettifyBytesUtil } from '@shared/utils/bytes'
 
 import classes from './runtime-detail-card.module.css'
+import { wt, wtMs } from '@shared/i18n/wave-translate'
 
 type RuntimeMetric = GetRemnawaveHealthCommand.Response['response']['runtimeMetrics'][number]
 
@@ -93,7 +94,7 @@ export function RuntimeDetailCard({ metric }: RuntimeDetailCardProps) {
                         <div className={classes.memorySection}>
                             <Stack gap={6}>
                                 <Text c="dimmed" fw={600} lh={1} lts={1} size="10px" tt="uppercase">
-                                    Memory
+                                    {wt('Memory')}
                                 </Text>
 
                                 <div>
@@ -123,13 +124,13 @@ export function RuntimeDetailCard({ metric }: RuntimeDetailCardProps) {
                                         </Text>
                                     </Stack>
                                     <Stack gap={0}>
-                                        <Text className={classes.statLabel}>External</Text>
+                                        <Text className={classes.statLabel}>{wt('External')}</Text>
                                         <Text className={classes.statValue}>
                                             {prettifyBytesUtil(metric.external, true)}
                                         </Text>
                                     </Stack>
                                     <Stack gap={0}>
-                                        <Text className={classes.statLabel}>Array Buffers</Text>
+                                        <Text className={classes.statLabel}>{wt('Array Buffers')}</Text>
                                         <Text className={classes.statValue}>
                                             {prettifyBytesUtil(metric.arrayBuffers, true)}
                                         </Text>
@@ -143,24 +144,24 @@ export function RuntimeDetailCard({ metric }: RuntimeDetailCardProps) {
                         <div className={classes.perfSection}>
                             <Stack gap={6}>
                                 <Text c="dimmed" fw={600} lh={1} lts={1} size="10px" tt="uppercase">
-                                    Event Loop
+                                    {wt('Event Loop')}
                                 </Text>
 
                                 <Group grow hiddenFrom="sm">
                                     <Stack gap={0}>
-                                        <Text className={classes.statLabel}>Delay</Text>
+                                        <Text className={classes.statLabel}>{wt('Delay')}</Text>
                                         <Text className={classes.statValue}>
-                                            {metric.eventLoopDelayMs.toFixed(2)} ms
+                                            {wtMs(metric.eventLoopDelayMs.toFixed(2))}
                                         </Text>
                                     </Stack>
                                     <Stack gap={0}>
                                         <Text className={classes.statLabel}>P99</Text>
                                         <Text className={classes.statValue}>
-                                            {metric.eventLoopP99Ms.toFixed(2)} ms
+                                            {wtMs(metric.eventLoopP99Ms.toFixed(2))}
                                         </Text>
                                     </Stack>
                                     <Stack gap={0}>
-                                        <Text className={classes.statLabel}>Handles</Text>
+                                        <Text className={classes.statLabel}>{wt('Handles')}</Text>
                                         <Text className={classes.statValue}>
                                             {metric.activeHandles}
                                         </Text>
@@ -170,20 +171,20 @@ export function RuntimeDetailCard({ metric }: RuntimeDetailCardProps) {
                                 <Stack gap={6} visibleFrom="sm">
                                     <Group grow>
                                         <Stack gap={0}>
-                                            <Text className={classes.statLabel}>Delay</Text>
+                                            <Text className={classes.statLabel}>{wt('Delay')}</Text>
                                             <Text className={classes.statValue}>
-                                                {metric.eventLoopDelayMs.toFixed(2)} ms
+                                                {wtMs(metric.eventLoopDelayMs.toFixed(2))}
                                             </Text>
                                         </Stack>
                                         <Stack gap={0}>
                                             <Text className={classes.statLabel}>P99</Text>
                                             <Text className={classes.statValue}>
-                                                {metric.eventLoopP99Ms.toFixed(2)} ms
+                                                {wtMs(metric.eventLoopP99Ms.toFixed(2))}
                                             </Text>
                                         </Stack>
                                     </Group>
                                     <Stack gap={0}>
-                                        <Text className={classes.statLabel}>Active Handles</Text>
+                                        <Text className={classes.statLabel}>{wt('Active Handles')}</Text>
                                         <Text className={classes.statValue}>
                                             {metric.activeHandles}
                                         </Text>

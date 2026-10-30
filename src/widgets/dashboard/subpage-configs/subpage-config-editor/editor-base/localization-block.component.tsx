@@ -12,6 +12,7 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import { LocaleCard } from '../editor-components/locale-card.component'
 import styles from '../subpage-config-visual-editor.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 const ALL_LANGUAGES = getLanguagesArray()
 
@@ -51,7 +52,7 @@ export function LocalizationBlockComponent({ form }: IProps) {
                     />
 
                     <Badge color="teal" size="sm" variant="light">
-                        {locales.length} active
+                        {locales.length} {wt('active')}
                     </Badge>
                 </Group>
 

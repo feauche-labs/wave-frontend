@@ -16,20 +16,37 @@ import { CompoundDrawerShared } from '@shared/ui/compound-drawer/compound-drawer
 import { ITopLeaderboardItem, TopLeaderboardCardShared } from '@shared/ui/leaderboard-item-card'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { getDefaultDateRange } from '@shared/utils/time-utils'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     nodeUuids: string[]
 }
 
 const TOP_USERS_LIMIT_OPTIONS = [
-    { value: '5', label: 'Top 5' },
-    { value: '10', label: 'Top 10' },
-    { value: '30', label: 'Top 30' },
-    { value: '50', label: 'Top 50' },
-    { value: '100', label: 'Top 100' },
-    { value: '500', label: 'Top 500' },
-    { value: '1000', label: 'Top 1000' },
-    { value: '2000', label: 'Top 2000' }
+    { value: '5', get label() {
+        return wt('Top 5')
+    } },
+    { value: '10', get label() {
+        return wt('Top 10')
+    } },
+    { value: '30', get label() {
+        return wt('Top 30')
+    } },
+    { value: '50', get label() {
+        return wt('Top 50')
+    } },
+    { value: '100', get label() {
+        return wt('Top 100')
+    } },
+    { value: '500', get label() {
+        return wt('Top 500')
+    } },
+    { value: '1000', get label() {
+        return wt('Top 1000')
+    } },
+    { value: '2000', get label() {
+        return wt('Top 2000')
+    } }
 ]
 
 const DEFAULT_TOP_USERS_LIMIT = 100

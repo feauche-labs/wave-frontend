@@ -3,6 +3,7 @@ import type { IProps } from './interfaces/props.interface'
 import { CloseButton, Combobox, InputBase, useCombobox } from '@mantine/core'
 import { useEffect, useState } from 'react'
 import { PiTagDuotone } from 'react-icons/pi'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function CreateableTagInputShared(props: IProps) {
     const { tags, value, onChange, defaultValue, ...restProps } = props
@@ -70,9 +71,9 @@ export function CreateableTagInputShared(props: IProps) {
             <Combobox.Target>
                 <InputBase
                     {...restProps}
-                    description="Create or select a tag"
+                    description={wt('Create or select a tag')}
                     error={error || restProps.error}
-                    label="Tag"
+                    label={wt('Tag')}
                     leftSection={<PiTagDuotone size="16px" />}
                     onBlur={() => {
                         combobox.closeDropdown()
@@ -89,7 +90,7 @@ export function CreateableTagInputShared(props: IProps) {
                     rightSection={
                         (value !== null && value !== undefined) || search ? (
                             <CloseButton
-                                aria-label="Clear value"
+                                aria-label={wt('Clear value')}
                                 onClick={() => {
                                     onChange?.(null)
                                     setError('')

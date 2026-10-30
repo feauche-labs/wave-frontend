@@ -8,6 +8,7 @@ import { IpStatsWidget } from './ip-stats.widget'
 import { SessionsListWidget } from './sessions-list.widget'
 import { SummaryCardWidget } from './summary-card.widget'
 import { ActiveSessionUser } from './use-node-active-sessions'
+import { wt } from '@shared/i18n/wave-translate'
 
 type SortMode = 'default' | 'ips-asc' | 'ips-desc'
 
@@ -47,13 +48,13 @@ export const ResultsWidget = ({ onRefresh, users }: IProps) => {
                 >
                     <Tabs.List grow>
                         <Tabs.Tab leftSection={<TbSortAscending size={16} />} value="default">
-                            Default
+                            {wt('Default')}
                         </Tabs.Tab>
                         <Tabs.Tab leftSection={<TbSortAscending size={16} />} value="ips-asc">
-                            IPs
+                            {wt('IPs')}
                         </Tabs.Tab>
                         <Tabs.Tab leftSection={<TbSortDescending size={16} />} value="ips-desc">
-                            IPs
+                            {wt('IPs')}
                         </Tabs.Tab>
                     </Tabs.List>
                 </Tabs>

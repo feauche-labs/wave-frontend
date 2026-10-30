@@ -41,6 +41,7 @@ import {
 } from '@entities/dashboard/torrent-blocker-reports/tb-reports-table-store'
 
 import { useTbReportsTableColumns } from './use-tb-reports-table-columns'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function TorrentBlockerReportsTableWidget() {
     const { t } = useTranslation()
@@ -132,7 +133,7 @@ export function TorrentBlockerReportsTableWidget() {
         },
         enableRowActions: true,
         mantineFilterTextInputProps: () => ({
-            placeholder: 'Filter by...'
+            placeholder: wt('Filter by...')
         }),
         mantineTopToolbarProps: {
             style: {
@@ -202,7 +203,7 @@ export function TorrentBlockerReportsTableWidget() {
                                     iconColor="shaded-gray"
                                     IconComponent={TbJson}
                                     iconVariant="soft"
-                                    title="Raw Report"
+                                    title={wt('Raw Report')}
                                 />
                             ),
                             size: 'xl'

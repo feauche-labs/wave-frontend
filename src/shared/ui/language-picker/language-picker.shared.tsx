@@ -3,11 +3,21 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TbLanguage } from 'react-icons/tb'
 
+import { hasAuthorizationToken, instance } from '@shared/api/axios'
+
 // Wave: только русский и английский (персидский с письмом справа налево и китайский убраны).
 const data = [
     { label: 'Русский', emoji: '🇷🇺', value: 'ru' },
     { label: 'English', emoji: '🇬🇧', value: 'en' }
 ]
+
+/** Wave: сервер пишет Telegram-уведомления на языке панели — сообщаем ему выбранный язык. */
+const syncServerLanguage = (language: string) => {
+    if (!hasAuthorizationToken()) return
+    instance
+        .put('/api/wave/settings/language', { language: language.startsWith('ru') ? 'ru' : 'en' })
+        .catch(() => undefined)
+}
 
 export function LanguagePicker() {
     const { i18n } = useTranslation()
@@ -17,13 +27,19 @@ export function LanguagePicker() {
         if (savedLanguage && data.some((item) => item.value === savedLanguage)) {
             i18n.changeLanguage(savedLanguage)
         }
+        syncServerLanguage(i18n.resolvedLanguage ?? i18n.language)
     }, [i18n])
+
+    const changeLanguage = (value: string) => {
+        i18n.changeLanguage(value)
+        syncServerLanguage(value)
+    }
 
     const items = data.map((item) => (
         <Menu.Item
             key={item.value}
             leftSection={<Text>{item.emoji}</Text>}
-            onClick={() => i18n.changeLanguage(item.value)}
+            onClick={() => changeLanguage(item.value)}
         >
             {item.label}
         </Menu.Item>

@@ -11,6 +11,7 @@ import consola from 'consola'
 import { app } from 'src/config'
 
 import { registerJsonSchema } from '@shared/utils/monaco/json-schema-registry'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface ISchemaNode {
     allOf?: ISchemaNode[]
@@ -28,7 +29,9 @@ const DEFINITIONS_REF_PREFIX = '#/definitions/'
 const PROTECTED_ROOT_KEYS = new Set(['api', 'inbounds', 'metrics', 'snippets', 'stats'])
 
 const CUSTOM_CORE_SCHEMA = {
-    title: 'Wave Custom Core',
+    get title() {
+        return wt('Wave Custom Core')
+    },
     markdownDescription: [
         '**Wave custom field.** Not part of Xray-Core – it is handled by the Wave Node.',
         '',
@@ -56,7 +59,9 @@ const CUSTOM_CORE_SCHEMA = {
     required: ['url', 'sha256'],
     properties: {
         url: {
-            title: 'Core URL',
+            get title() {
+        return wt('Core URL')
+    },
             markdownDescription: [
                 'Direct link to the Xray-Core binary to install on the node.',
                 '',
@@ -67,7 +72,9 @@ const CUSTOM_CORE_SCHEMA = {
             patternErrorMessage: 'URL must start with https:// '
         },
         sha256: {
-            title: 'Core SHA-256',
+            get title() {
+        return wt('Core SHA-256')
+    },
             markdownDescription: [
                 'SHA-256 checksum of the binary, 64 hexadecimal characters.',
                 '',
@@ -203,7 +210,7 @@ export const MonacoSetupFeature = {
 
             const snippetSchema = {
                 name: 'snippet',
-                title: 'Wave Snippets',
+                title: wt('Wave Snippets'),
                 markdownDescription:
                     'Create your own snippets to quickly configure your **Outbounds** or **Rules**. \n\n\nReference them here, Wave will handle the rest.',
                 type: 'string',
@@ -218,7 +225,7 @@ export const MonacoSetupFeature = {
 
             const rootSnippetsSchema = {
                 name: 'snippets',
-                title: 'Wave Snippets',
+                title: wt('Wave Snippets'),
                 markdownDescription: [
                     'Snippets merged into the **root** of this config.',
                     '',
@@ -233,7 +240,7 @@ export const MonacoSetupFeature = {
                 type: 'array',
                 items: {
                     ...snippetSchema,
-                    title: 'Snippet name'
+                    title: wt('Snippet name')
                 },
                 minItems: 1
             }
@@ -291,25 +298,25 @@ export const MonacoSetupSnippetsFeature = {
 
             const snippetArraySchema = {
                 $schema: 'http://json-schema.org/draft-07/schema#',
-                title: 'Snippet Array',
-                description: 'Array of Root, Outbound, Rule or Balancer objects for snippets',
+                title: wt('Snippet Array'),
+                description: wt('Array of Root, Outbound, Rule or Balancer objects for snippets'),
                 type: 'array',
                 items: {
                     oneOf: [
                         {
                             ...schema.definitions?.OutboundObject,
-                            title: 'Outbound Object',
-                            description: 'Outbound configuration (for outbounds[])'
+                            title: wt('Outbound Object'),
+                            description: wt('Outbound configuration (for outbounds[])')
                         },
                         {
                             ...schema.definitions?.RuleObject,
-                            title: 'Rule Object',
-                            description: 'Routing rule (for routing.rules[])'
+                            title: wt('Rule Object'),
+                            description: wt('Routing rule (for routing.rules[])')
                         },
                         {
                             ...schema.definitions?.BalancerObject,
-                            title: 'Balancer Object',
-                            description: 'Balancer configuration (for routing.balancers[])'
+                            title: wt('Balancer Object'),
+                            description: wt('Balancer configuration (for routing.balancers[])')
                         },
                         ...(rootNode?.properties
                             ? [
@@ -320,9 +327,9 @@ export const MonacoSetupSnippetsFeature = {
                                               ([key]) => !PROTECTED_ROOT_KEYS.has(key)
                                           )
                                       ),
-                                      title: 'Root Object',
+                                      title: wt('Root Object'),
                                       description:
-                                          'Root-level sections (for configs referencing this snippet in the root "snippets" array)',
+                                          wt("Root-level sections (for configs referencing this snippet in the root \"snippets\" array)"),
                                       markdownDescription:
                                           'Root-level sections, merged into the **root** of every config that lists this snippet in its root `snippets` array. \n\n\n`inbounds`, `api`, `stats` and `metrics` cannot be provided by a snippet.'
                                   }

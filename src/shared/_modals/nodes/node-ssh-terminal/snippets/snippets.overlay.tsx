@@ -21,6 +21,7 @@ import type { ISshSnippet } from '@entities/ssh-vault'
 
 import classes from '../NodeSshTerminal.module.css'
 import { TerminalOverlay } from '../window/terminal-overlay'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     onClose: () => void
@@ -103,7 +104,7 @@ export const SnippetsOverlay = (props: IProps) => {
                                     onChange={(event) =>
                                         setDraft({ ...draft, name: event.currentTarget.value })
                                     }
-                                    placeholder="Docker Stats"
+                                    placeholder={wt('Docker Stats')}
                                     value={draft.name}
                                 />
                                 <Textarea

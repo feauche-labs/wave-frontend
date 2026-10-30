@@ -12,6 +12,7 @@ import {
 } from '@shared/utils/copy-screenshot.util'
 
 import classes from './qr-code-builder.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 const SWATCHES = [
     '#3CC9DB',
@@ -89,7 +90,7 @@ export function QrCodeBuilder({ data, title }: IProps) {
             notifications.show({
                 color: 'red',
                 message: `${error instanceof Error ? error.message : 'Unknown error'}`,
-                title: 'Error'
+                title: wt('Error')
             })
         } finally {
             setCopying(false)
@@ -109,7 +110,7 @@ export function QrCodeBuilder({ data, title }: IProps) {
             notifications.show({
                 color: 'red',
                 message: `${error instanceof Error ? error.message : 'Unknown error'}`,
-                title: 'Error'
+                title: wt('Error')
             })
         } finally {
             setDownloading(false)
@@ -119,7 +120,7 @@ export function QrCodeBuilder({ data, title }: IProps) {
     const leftControls = (
         <Stack gap="sm" style={{ flexShrink: 0 }}>
             <div className={classes.controlPanel}>
-                <div className={classes.controlLabel}>Foreground color</div>
+                <div className={classes.controlLabel}>{wt('Foreground color')}</div>
                 <ColorPicker
                     format="hex"
                     fullWidth
@@ -133,7 +134,7 @@ export function QrCodeBuilder({ data, title }: IProps) {
             </div>
 
             <div className={classes.controlPanel}>
-                <div className={classes.controlLabel}>Background color</div>
+                <div className={classes.controlLabel}>{wt('Background color')}</div>
                 <ColorPicker
                     format="hex"
                     fullWidth

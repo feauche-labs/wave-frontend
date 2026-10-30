@@ -47,6 +47,7 @@ import {
     ScopeResource
 } from './scopes.utils'
 import { ViewApiTokenContentWidget } from './view-api-token-modal.widget'
+import { wt } from '@shared/i18n/wave-translate'
 
 const DEFAULT_EXPIRES_IN_DAYS = 30
 
@@ -169,14 +170,14 @@ export const CreateApiTokenContentWidget = ({ isMobile }: IProps) => {
             }
             setSelectedEndpoints(new Set(expandScopesToKeys(resources, parsed as string[])))
             notifications.show({
-                title: 'Scopes pasted',
+                title: wt('Scopes pasted'),
                 message: `Imported ${parsed.length} scope(s) from clipboard`,
                 color: 'teal'
             })
         } catch {
             notifications.show({
-                title: 'Invalid scopes',
-                message: 'Clipboard must contain a JSON array of scope strings',
+                title: wt('Invalid scopes'),
+                message: wt('Clipboard must contain a JSON array of scope strings'),
                 color: 'red'
             })
         }
@@ -220,7 +221,7 @@ export const CreateApiTokenContentWidget = ({ isMobile }: IProps) => {
                     data-autofocus
                     flex={isMobile ? undefined : 1}
                     label={t('api-tokens-card.widget.token-name')}
-                    placeholder="Service Bot"
+                    placeholder={wt('Service Bot')}
                     required
                     {...tokenNameField.getInputProps()}
                 />
@@ -245,7 +246,7 @@ export const CreateApiTokenContentWidget = ({ isMobile }: IProps) => {
                     size="xs"
                     variant="default"
                 >
-                    Read only
+                    {wt('Read only')}
                 </Button>
                 <Button
                     leftSection={<TbWorld size={16} />}
@@ -261,7 +262,7 @@ export const CreateApiTokenContentWidget = ({ isMobile }: IProps) => {
                     size="xs"
                     variant="default"
                 >
-                    Subpage
+                    {wt('Subpage')}
                 </Button>
             </Group>
 

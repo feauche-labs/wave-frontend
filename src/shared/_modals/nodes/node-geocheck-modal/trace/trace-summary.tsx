@@ -6,6 +6,7 @@ import { TbRoute } from 'react-icons/tb'
 import { TraceStat } from './trace-stat'
 import classes from './Trace.module.css'
 import { resolveVerdictColor } from './trace.types'
+import { wt } from '@shared/i18n/wave-translate'
 
 const formatMs = (value: number): string => (value >= 100 ? value.toFixed(0) : value.toFixed(2))
 
@@ -44,7 +45,7 @@ export const TraceSummary = (props: IProps) => {
 
             {connectivity.icmp_available === false && (
                 <Badge color="red" size="sm" variant="soft">
-                    no icmp
+                    {wt('no icmp')}
                 </Badge>
             )}
         </Box>

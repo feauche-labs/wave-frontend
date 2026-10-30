@@ -2,6 +2,8 @@ import { Badge, BadgeProps } from '@mantine/core'
 import { TUsersStatus, USERS_STATUS } from '@remnawave/backend-contract'
 import { PiClockCountdown, PiClockUser, PiProhibit, PiPulse } from 'react-icons/pi'
 
+import { wt } from '@shared/i18n/wave-translate'
+
 interface IProps extends Omit<BadgeProps, 'children' | 'color'> {
     status: TUsersStatus
 }
@@ -32,7 +34,7 @@ export function UserStatusBadge({ status, ...props }: IProps) {
 
     return (
         <Badge color={color} leftSection={icon} size="lg" variant="soft" {...props}>
-            {status}
+            {wt(status)}
         </Badge>
     )
 }

@@ -5,6 +5,7 @@ import { ROUTES } from '@shared/constants'
 import { LoadingScreen } from '@shared/ui'
 
 import { SubpageConfigEditorPageComponent } from '../components/subpage-config-editor-page.component'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function SubpageConfigEditorPageConnector() {
     const { uuid } = useParams()
@@ -20,7 +21,7 @@ export function SubpageConfigEditorPageConnector() {
     })
 
     if (isConfigLoading || !config) {
-        return <LoadingScreen text="Loading config..." />
+        return <LoadingScreen text={wt('Loading config...')} />
     }
 
     if (!uuid) {

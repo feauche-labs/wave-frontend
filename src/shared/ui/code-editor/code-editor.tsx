@@ -13,15 +13,22 @@ import { RepairResult, repairJsonInEditor } from '@shared/utils/monaco/repair-js
 
 import { LoaderModalShared } from '../loader-modal/loader-model.shared'
 import styles from './CodeEditor.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 const REPAIR_ACTION_ID = 'remnawave.repairJson'
 
 const REPAIR_LABEL = 'Repair JSON'
 
 const RESULT_COLORS: Record<RepairResult, { color: string; message: string }> = {
-    failed: { color: 'red', message: 'Could not repair this JSON' },
-    repaired: { color: 'teal', message: 'JSON repaired' },
-    unchanged: { color: 'gray', message: 'Nothing to repair' }
+    failed: { color: 'red', get message() {
+        return wt('Could not repair this JSON')
+    } },
+    repaired: { color: 'teal', get message() {
+        return wt('JSON repaired')
+    } },
+    unchanged: { color: 'gray', get message() {
+        return wt('Nothing to repair')
+    } }
 }
 
 interface Props extends Omit<EditorProps, 'wrapperProps'> {

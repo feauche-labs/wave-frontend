@@ -7,7 +7,6 @@ import { TbCamera, TbInfoCircle } from 'react-icons/tb'
 
 import { useIsMobile } from '@shared/hooks'
 import { LoadingScreen } from '@shared/ui'
-import { DisclaimerOverlay } from '@shared/ui/disclaimer-overlay'
 import { MetricCardShared, MetricCardWithTrendShared } from '@shared/ui/metrics/metric-card'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { Page } from '@shared/ui/page'
@@ -25,6 +24,7 @@ import {
 } from './metrics'
 import { RuntimeDetailCard } from './runtime-detail-card'
 import { RuntimeInfoModalContent } from './runtime-info-modal/runtime-info-modal'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IAnimatedCardProps {
     children: React.ReactNode
@@ -61,7 +61,7 @@ export const HomePage = (props: IProps) => {
             notifications.show({
                 color: 'red',
                 message: `${error instanceof Error ? error.message : 'Unknown error'}`,
-                title: 'Error'
+                title: wt('Error')
             })
         } finally {
             setCopying(false)
@@ -190,7 +190,7 @@ export const HomePage = (props: IProps) => {
                     <div className={classes.section}>
                         <Group align="center" gap="xs" m="xs" ml={0}>
                             <Title className={classes.title} order={4}>
-                                Runtime
+                                {wt('Runtime')}
                             </Title>
 
                             <ActionIcon
@@ -241,7 +241,6 @@ export const HomePage = (props: IProps) => {
                     </div>
                 )}
             </Stack>
-            <DisclaimerOverlay />
         </Page>
     )
 }

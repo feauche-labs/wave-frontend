@@ -36,6 +36,7 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { QrCodeBuilder } from '@shared/ui/qr-code-builder'
 import { SectionCardRoot } from '@shared/ui/section-card/section-card.root'
 import { SectionCardSection } from '@shared/ui/section-card/section-card.section'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     userId: number
@@ -177,7 +178,7 @@ export const ConnectionKeysDrawer = NiceModal.create((props: IProps) => {
                     iconColor="teal"
                     IconComponent={TbJson}
                     iconVariant="soft"
-                    title="Raw Subscription"
+                    title={wt('Raw Subscription')}
                 />
             ),
             children: (
@@ -229,7 +230,7 @@ export const ConnectionKeysDrawer = NiceModal.create((props: IProps) => {
                     variant="soft"
                     loading={isRawSubscriptionLoading}
                 >
-                    Raw Subscription
+                    {wt('Raw Subscription')}
                 </Button>
                 {isLoading ? <LoaderModalShared mih="240px" /> : <Stack>{renderLinks()}</Stack>}
             </Stack>

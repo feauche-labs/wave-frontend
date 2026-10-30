@@ -9,6 +9,7 @@ import { useMemo } from 'react'
 import { useGetAuthStatus } from '@shared/api/hooks/auth/auth.query.hooks'
 import { Logo, Page } from '@shared/ui'
 import { parseColoredTextUtil } from '@shared/utils/misc'
+import { wt } from '@shared/i18n/wave-translate'
 
 const getAuthMethods = (authStatus: GetStatusCommand.Response['response'] | undefined) => {
     const isPasswordEnabled = authStatus?.authentication?.password?.enabled ?? false
@@ -106,7 +107,7 @@ export const LoginPage = () => {
     const authMethods = getAuthMethods(authStatus)
 
     return (
-        <Page title="Login">
+        <Page title={wt('Login')}>
             <Stack align="center" gap="xs">
                 <Group align="center" gap={4} justify="center">
                     <BrandLogo logoUrl={authStatus?.branding.logoUrl} />
@@ -115,7 +116,7 @@ export const LoginPage = () => {
 
                 {!authStatus && (
                     <Badge color="cyan" mt={10} size="lg" variant="filled">
-                        Server is not responding. Check logs.
+                        {wt('Server is not responding. Check logs.')}
                     </Badge>
                 )}
 

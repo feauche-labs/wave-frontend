@@ -19,6 +19,7 @@ import { MetricEntry } from './metric-entry'
 import { ProcessCard } from './process-card'
 import classes from './runtime-info-modal.module.css'
 import { SectionShell } from './section-shell'
+import { wt } from '@shared/i18n/wave-translate'
 
 const TRANS_COMPONENTS = { highlight: <Code className={classes.highlight} /> }
 
@@ -59,7 +60,7 @@ export function RuntimeInfoModalContent() {
                             />
                         }
                         Icon={TbClock}
-                        title="Scheduler"
+                        title={wt('Scheduler')}
                     />
                     <ProcessCard
                         color="teal"
@@ -70,7 +71,7 @@ export function RuntimeInfoModalContent() {
                             />
                         }
                         Icon={TbStack2}
-                        title="Processor"
+                        title={wt('Processor')}
                     />
                 </SimpleGrid>
             </SectionShell>
@@ -80,7 +81,7 @@ export function RuntimeInfoModalContent() {
                 color="teal"
                 description={t('home.runtime-info.memory-description')}
                 Icon={TbServer}
-                title="Memory"
+                title={wt('Memory')}
             >
                 <Stack gap="md">
                     <MetricEntry
@@ -114,7 +115,7 @@ export function RuntimeInfoModalContent() {
                             />
                         }
                         Icon={TbPackage}
-                        title="External"
+                        title={wt('External')}
                     />
                     <MetricEntry
                         color="green"
@@ -125,7 +126,7 @@ export function RuntimeInfoModalContent() {
                             />
                         }
                         Icon={TbBraces}
-                        title="Array Buffers"
+                        title={wt('Array Buffers')}
                     />
                 </Stack>
             </SectionShell>
@@ -135,7 +136,7 @@ export function RuntimeInfoModalContent() {
                 color="violet"
                 description={t('home.runtime-info.event-loop-description')}
                 Icon={TbBolt}
-                title="Event Loop"
+                title={wt('Event Loop')}
             >
                 <Stack gap="md">
                     <MetricEntry
@@ -147,7 +148,7 @@ export function RuntimeInfoModalContent() {
                             />
                         }
                         Icon={TbStopwatch}
-                        title="Delay"
+                        title={wt('Delay')}
                     />
                     <MetricEntry
                         color="grape"
@@ -169,7 +170,7 @@ export function RuntimeInfoModalContent() {
                             />
                         }
                         Icon={TbPlug}
-                        title="Active Handles"
+                        title={wt('Active Handles')}
                     />
                 </Stack>
             </SectionShell>

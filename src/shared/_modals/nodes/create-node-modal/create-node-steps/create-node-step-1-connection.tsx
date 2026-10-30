@@ -35,6 +35,7 @@ import { SelectInfraProviderShared } from '@shared/ui/infra-billing/select-infra
 import { TagInputPill } from '@shared/ui/tag-input-pill'
 
 import { CopyDockerComposeWidget } from './copy-docker-compose.widget'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -99,7 +100,7 @@ export const CreateNodeStep1Connection = ({ form, onNext, secretKey, port }: IPr
                 <Divider />
                 <Stack gap="xs">
                     <CopyableFieldShared
-                        label="Secret Key (SECRET_KEY)"
+                        label={wt('Secret Key (SECRET_KEY)')}
                         leftSection={<TbCertificate size={16} />}
                         size="sm"
                         value={secretKey ?? ''}
@@ -149,7 +150,7 @@ export const CreateNodeStep1Connection = ({ form, onNext, secretKey, port }: IPr
 
                         <NumberInput
                             key={form.key('port')}
-                            label="Node Port"
+                            label={wt('Node Port')}
                             {...form.getInputProps('port')}
                             allowDecimal={false}
                             allowNegative={false}
@@ -249,7 +250,7 @@ export const CreateNodeStep1Connection = ({ form, onNext, secretKey, port }: IPr
                                     label={t('common.field.tags')}
                                     leftSection={<PiTagDuotone size="16px" />}
                                     maxTags={10}
-                                    placeholder="Enter tags (comma, space, semicolon)"
+                                    placeholder={wt('Enter tags (comma, space, semicolon)')}
                                     size="sm"
                                     splitChars={[',', ' ', ';']}
                                     {...form.getInputProps('tags')}

@@ -13,6 +13,7 @@ import { TbShield, TbStatusChange } from 'react-icons/tb'
 import { userStatusValues } from '@shared/constants/forms'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     cardVariants: Variants
@@ -116,9 +117,9 @@ export const BulkAccessSettingsCard = (props: IProps) => {
 
                                 if (date === 'Invalid Date') {
                                     notifications.show({
-                                        title: 'Invalid date',
+                                        title: wt('Invalid date'),
                                         message:
-                                            'Please select a valid date. Defaulting to 1 month from now.',
+                                            wt('Please select a valid date. Defaulting to 1 month from now.'),
                                         color: 'red'
                                     })
 

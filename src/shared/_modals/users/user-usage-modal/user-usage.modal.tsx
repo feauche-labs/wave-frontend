@@ -16,19 +16,42 @@ import { CountryFlag } from '@shared/ui/get-country-flag'
 import { TopLeaderboardCardShared } from '@shared/ui/leaderboard-item-card'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { getDefaultDateRange } from '@shared/utils/time-utils'
+import { wt } from '@shared/i18n/wave-translate'
 
 const TOP_NODES_LIMIT_OPTIONS = [
-    { value: '5', label: 'Top 5' },
-    { value: '10', label: 'Top 10' },
-    { value: '20', label: 'Top 20' },
-    { value: '30', label: 'Top 30' },
-    { value: '40', label: 'Top 40' },
-    { value: '50', label: 'Top 50' },
-    { value: '60', label: 'Top 60' },
-    { value: '70', label: 'Top 70' },
-    { value: '80', label: 'Top 80' },
-    { value: '90', label: 'Top 90' },
-    { value: '100', label: 'Top 100' }
+    { value: '5', get label() {
+        return wt('Top 5')
+    } },
+    { value: '10', get label() {
+        return wt('Top 10')
+    } },
+    { value: '20', get label() {
+        return wt('Top 20')
+    } },
+    { value: '30', get label() {
+        return wt('Top 30')
+    } },
+    { value: '40', get label() {
+        return wt('Top 40')
+    } },
+    { value: '50', get label() {
+        return wt('Top 50')
+    } },
+    { value: '60', get label() {
+        return wt('Top 60')
+    } },
+    { value: '70', get label() {
+        return wt('Top 70')
+    } },
+    { value: '80', get label() {
+        return wt('Top 80')
+    } },
+    { value: '90', get label() {
+        return wt('Top 90')
+    } },
+    { value: '100', get label() {
+        return wt('Top 100')
+    } }
 ]
 
 const DEFAULT_TOP_NODES_LIMIT = 20

@@ -12,6 +12,7 @@ import {
 
 import { IMetricCardProps } from '@shared/ui/metrics/metric-card'
 import { prettifyBytesUtil } from '@shared/utils/bytes'
+import { wt, wtMs } from '@shared/i18n/wave-translate'
 
 const PROCESS_CONFIG: Record<string, { Icon: typeof PiGearSixDuotone; name: string }> = {
     api: { Icon: PiCloudDuotone, name: 'API' },
@@ -53,14 +54,14 @@ export const getRuntimeSummaryMetrics = (
         {
             value: prettifyBytesUtil(totalHeapUsed, true),
             IconComponent: PiTreeStructureDuotone,
-            title: 'Heap Used',
+            title: wt('Heap Used'),
             iconVariant: 'soft',
             iconColor: 'green'
         },
         {
-            value: `${avgEventLoopDelay.toFixed(2)} ms`,
+            value: wtMs(avgEventLoopDelay.toFixed(2)),
             IconComponent: PiTimerDuotone,
-            title: 'Avg Event Loop',
+            title: wt('Avg Event Loop'),
             iconVariant: 'soft',
             iconColor: 'orange'
         }

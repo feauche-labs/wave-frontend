@@ -12,6 +12,7 @@ import {
     sshHostKeyIdentity,
     toBase64
 } from '@entities/ssh-vault'
+import { wt } from '@shared/i18n/wave-translate'
 
 export interface ISshHostKeyPrompt {
     algo: string
@@ -132,7 +133,7 @@ export class SshConnection {
                             this.options.publicKeyLine
                         )
                     ) {
-                        this.send({ t: 'error', id: message.id, message: 'Refused to sign' })
+                        this.send({ t: 'error', id: message.id, message: wt('Refused to sign') })
                         this.handlers.onError('Panel asked for an unexpected signature')
                         break
                     }
@@ -144,7 +145,7 @@ export class SshConnection {
                     )
                     this.send({ t: 'sign', id: message.id, signature: toBase64(signature) })
                 } catch {
-                    this.send({ t: 'error', id: message.id, message: 'Signing failed' })
+                    this.send({ t: 'error', id: message.id, message: wt('Signing failed') })
                 }
                 break
             }

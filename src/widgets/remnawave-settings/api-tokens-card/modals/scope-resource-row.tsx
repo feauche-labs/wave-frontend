@@ -15,6 +15,7 @@ import {
     ScopeEndpoint,
     ScopeResource
 } from './scopes.utils'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     endpoints: ScopeEndpoint[]
@@ -73,7 +74,7 @@ export const ScopeResourceRow = (props: IProps) => {
 
                 {getReadKeys(resource).length > 0 && (
                     <KindPill
-                        label="Read"
+                        label={wt('Read')}
                         onClick={() => onToggleKind?.('read')}
                         readOnly={readOnly}
                         state={readState}
@@ -81,7 +82,7 @@ export const ScopeResourceRow = (props: IProps) => {
                 )}
                 {getWriteKeys(resource).length > 0 && (
                     <KindPill
-                        label="Write"
+                        label={wt('Write')}
                         onClick={() => onToggleKind?.('write')}
                         readOnly={readOnly}
                         state={writeState}

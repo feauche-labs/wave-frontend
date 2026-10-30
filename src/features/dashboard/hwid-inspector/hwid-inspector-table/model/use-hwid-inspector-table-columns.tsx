@@ -5,6 +5,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { formatTimeUtil } from '@shared/utils/time-utils'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const useHwidInspectorTableColumns = () => {
     const { t, i18n } = useTranslation()
@@ -13,7 +14,7 @@ export const useHwidInspectorTableColumns = () => {
         () => [
             {
                 accessorKey: 'userId',
-                header: 'User ID',
+                header: wt('User ID'),
                 accessorFn: (originalRow) => originalRow.userId,
                 size: 130
             },

@@ -4,6 +4,7 @@ import { PiChartBarDuotone, PiCpuDuotone, PiMemoryFill, PiMemoryLight } from 're
 
 import { IMetricCardProps } from '@shared/ui/metrics/metric-card'
 import { prettifyBytesUtil } from '@shared/utils/bytes'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const getSimpleMetrics = (
     systemInfo: GetStatsCommand.Response['response'],
@@ -39,7 +40,7 @@ export const getSimpleMetrics = (
         {
             value: totalRamGB,
             IconComponent: PiMemoryFill,
-            title: 'Total RAM',
+            title: wt('Total RAM'),
             iconVariant: 'soft',
             iconColor: 'cyan'
         }

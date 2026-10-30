@@ -11,7 +11,7 @@
     "subscription-settings": "Настройки",
     "templates": "Шаблоны",
     "subscription": "Подписка",
-    "subscription-page": "Subscription Page",
+    "subscription-page": "Страница подписки",
     "config-profiles": "Профили",
     "internal-squads": "Внутренние сквады",
     "external-squads": "Внешние сквады",
@@ -111,7 +111,7 @@
       "usage-stats": "Статистика использования",
       "user-agent": "User-Agent",
       "user-status": "Статус пользователя",
-      "username": "Юзернейм"
+      "username": "Имя пользователя"
     },
     "message": {
       "click-to-see-all": "Нажмите, чтобы увидеть все",
@@ -269,7 +269,7 @@
       "pick-value": "Выберите значение",
       "traffic-reset-strategy": "Стратегия сброса трафика",
       "traffic-reset-strategy-description": "Как часто обнулять статистику трафика пользователя",
-      "username-cannot-be-changed-later": "Юзернейм потом не изменить",
+      "username-cannot-be-changed-later": "Имя пользователя потом не изменить",
       "create-user": "Создать пользователя",
       "1-month": "+1 месяц",
       "3-months": "+3 месяца",
@@ -368,8 +368,8 @@
     "mux-params": "MUX",
     "sockopt-params": "SockOpt",
     "final-mask-params": "Final mask",
-    "pinned-peer-cert-sha256": "Pinned peer certificate",
-    "verify-peer-cert-by-name": "Verify peer certificate by name",
+    "pinned-peer-cert-sha256": "Закреплённый сертификат",
+    "verify-peer-cert-by-name": "Проверять сертификат по имени",
     "mihomo-x25519": "Mihomo X25519",
     "mihomo-ip-version": "Версия IP для Mihomo",
     "no-options-title": "Больше ничего не настроено",
@@ -607,8 +607,8 @@
       "detailed-user-info": "Подробно о пользователе",
       "user-information": "О пользователе",
       "short-uuid": "Короткий UUID",
-      "email": "Email",
-      "telegram-id": "Telegram ID",
+      "email": "Почта",
+      "telegram-id": "ID в Telegram",
       "traffic-information": "О трафике",
       "used-traffic": "Израсходовано трафика",
       "lifetime-used-traffic": "Израсходовано за всё время",
@@ -898,16 +898,6 @@
       "all-up-to-date": "всё оплачено"
     }
   },
-  "disclaimer-overlay": {
-    "title": "Отказ от ответственности",
-    "subtitle": "Прочитайте это, прежде чем продолжить.",
-    "intro": "Wave — это <highlight>открытый, self-hosted</highlight> инструмент для проксирования и управления пользователями. Он предоставляется <warning>«как есть», без каких-либо гарантий</warning>, явных или подразумеваемых.",
-    "responsibility": "Вы <highlight>несёте полную ответственность</highlight> за то, как разворачиваете и используете эту программу.",
-    "compliance": "Вы обязаны соблюдать <highlight>все законы и нормы</highlight>, действующие в вашей юрисдикции.",
-    "liability": "Разработчики и контрибьюторы <warning>не несут ответственности</warning> за неправомерное использование, ущерб или потерю данных.",
-    "license-acknowledgement": "Продолжая, вы подтверждаете, что прочитали и принимаете <anchor>условия лицензии</anchor>.",
-    "accept-button": "Понимаю и принимаю"
-  },
   "connection-status-overlay": {
     "connection-lost": "Соединение потеряно",
     "reconnecting": "Переподключаемся..."
@@ -1172,7 +1162,7 @@
         "placeholder": "Введите client ID"
       },
       "clientSecret": {
-        "label": "Client secret",
+        "label": "Секрет клиента",
         "description": "Client secret провайдера OAuth2",
         "placeholder": "Введите client secret"
       }
@@ -1439,8 +1429,8 @@
   "base-settings-block": {
     "component": {
       "base-settings": "Базовые настройки",
-      "meta-title": "Meta title",
-      "meta-description": "Meta description",
+      "meta-title": "Заголовок страницы",
+      "meta-description": "Описание страницы",
       "show-connection-keys": "Показывать ключи подключения",
       "show-or-hide-raw-connection-keys": "Показать или скрыть сырые ключи подключения",
       "hide-get-link-button": "Скрыть кнопку «Get Link»",
@@ -1478,7 +1468,7 @@
   },
   "template-info-popover": {
     "shared": {
-      "template-variables": "Template variables",
+      "template-variables": "Переменные шаблона",
       "available-variables-are-listed-below": "Доступные переменные перечислены ниже.",
       "you-can-use-template-variables-in-this-field": "В этом поле поддерживаются template variables."
     }

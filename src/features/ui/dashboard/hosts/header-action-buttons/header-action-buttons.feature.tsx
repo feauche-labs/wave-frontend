@@ -9,6 +9,7 @@ import { QueryKeys, useGetHosts } from '@shared/api/hooks'
 import { UniversalSpotlightActionIconShared } from '@shared/ui/universal-spotlight'
 
 import { HOSTS_VIEW_MODE } from '@entities/dashboard/view-preferences-store'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     setViewMode: (viewMode: HOSTS_VIEW_MODE) => void
@@ -39,7 +40,7 @@ export const HeaderActionButtonsFeature = (props: IProps) => {
             <UniversalSpotlightActionIconShared />
 
             <ActionIconGroup>
-                <Tooltip label="Toggle view mode">
+                <Tooltip label={wt('Toggle view mode')}>
                     <ActionIcon
                         color="gray"
                         onClick={() =>

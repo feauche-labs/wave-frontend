@@ -31,6 +31,7 @@ import {
 
 import { ActivePluginsOnNodesModalShared } from '../active-on-nodes-modal/adtive-on-nodes.modal.shared'
 import { NodePluginCardWidget } from '../node-plugin-card/node-plugin-card.widget'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     nodes: GetNodesCommand.Response['response']
@@ -175,7 +176,7 @@ export function NodePluginsGridWidget(props: IProps) {
                                     size="lg"
                                     variant="light"
                                 >
-                                    Torrent Blocker
+                                    {wt('Torrent Blocker')}
                                 </Badge>
                                 <Badge
                                     color="teal"
@@ -184,7 +185,7 @@ export function NodePluginsGridWidget(props: IProps) {
                                     size="lg"
                                     variant="light"
                                 >
-                                    Ingress Filter
+                                    {wt('Ingress Filter')}
                                 </Badge>
                                 <Badge
                                     color="orange"
@@ -193,7 +194,7 @@ export function NodePluginsGridWidget(props: IProps) {
                                     size="lg"
                                     variant="light"
                                 >
-                                    Egress Filter
+                                    {wt('Egress Filter')}
                                 </Badge>
                                 <Badge
                                     color="grape"
@@ -202,7 +203,7 @@ export function NodePluginsGridWidget(props: IProps) {
                                     size="lg"
                                     variant="light"
                                 >
-                                    Connection Drop
+                                    {wt('Connection Drop')}
                                 </Badge>
                             </Group>
                         </Stack>

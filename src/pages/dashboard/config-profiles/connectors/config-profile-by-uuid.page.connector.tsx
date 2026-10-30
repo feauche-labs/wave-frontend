@@ -9,6 +9,7 @@ import { LoadingScreen } from '@shared/ui'
 import { fetchWithProgress } from '@shared/utils/fetch-with-progress'
 
 import { ConfigProfileByUuidPageComponent } from '../components/config-profile-by-uuid.page.component'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function ConfigProfileByUuidPageConnector() {
     const { uuid } = useParams()
@@ -94,7 +95,7 @@ export function ConfigProfileByUuidPageConnector() {
     }
 
     if (isLoading || isConfigProfileLoading || !configProfile || isSnippetsLoading || !snippets) {
-        return <LoadingScreen text="The WASM module is loading..." value={downloadProgress} />
+        return <LoadingScreen text={wt('The WASM module is loading...')} value={downloadProgress} />
     }
 
     return (

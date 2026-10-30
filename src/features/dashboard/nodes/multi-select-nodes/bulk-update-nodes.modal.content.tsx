@@ -41,6 +41,7 @@ import { SectionCard } from '@shared/ui/section-card'
 import { TagInputPill } from '@shared/ui/tag-input-pill'
 
 import { useExperimentalFeature } from '@entities/dashboard/view-preferences-store'
+import { wt } from '@shared/i18n/wave-translate'
 
 type NodeType = GetNodesCommand.Response['response'][number]
 
@@ -229,7 +230,7 @@ export const BulkUpdateNodesModalContent = (props: IProps) => {
                             label={t('common.field.tags')}
                             leftSection={<PiTagDuotone size="16px" />}
                             maxTags={10}
-                            placeholder="Enter tags (comma, space, semicolon)"
+                            placeholder={wt('Enter tags (comma, space, semicolon)')}
                             splitChars={[',', ' ', ';']}
                             {...form.getInputProps('fields.tags')}
                             error={

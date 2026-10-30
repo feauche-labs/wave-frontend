@@ -26,6 +26,7 @@ import { SectionCard } from '@shared/ui/section-card'
 import { TagInputPill } from '@shared/ui/tag-input-pill'
 
 import classes from './node-tracking-and-billing.card.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 const URL_REGEX = /https?:\/\/[^\s]+/i
 
@@ -179,7 +180,7 @@ export const NodeTrackingAndBillingCard = <
                             label={t('common.field.tags')}
                             leftSection={<PiTagDuotone size="16px" />}
                             maxTags={10}
-                            placeholder="Enter tags (comma, space, semicolon)"
+                            placeholder={wt('Enter tags (comma, space, semicolon)')}
                             splitChars={[',', ' ', ';']}
                             {...form.getInputProps('tags')}
                             error={

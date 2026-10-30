@@ -10,6 +10,7 @@ import {
 } from '@entities/dashboard/users/users-table-templates-store'
 
 import { DEFAULT_TEMPLATE_COLOR, getSwatchColor, TEMPLATE_COLORS } from '../lib/constants'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     getSnapshot: () => UsersTableTemplateSnapshot
@@ -41,7 +42,7 @@ export const SaveTemplateModal = (props: IProps) => {
                 onKeyDown={(event) => {
                     if (event.key === 'Enter') handleSave()
                 }}
-                placeholder="ACTIVE users with sort"
+                placeholder={wt('ACTIVE users with sort')}
                 value={name}
             />
 

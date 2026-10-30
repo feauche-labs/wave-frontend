@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { ROUTES } from '@shared/constants'
 
 import classes from './NotFound.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function Illustration(props: React.ComponentPropsWithoutRef<'svg'>) {
     return (
@@ -28,14 +29,13 @@ export function NotFoundPageComponent() {
             <div className={classes.inner}>
                 <Illustration className={classes.image} />
                 <div className={classes.content}>
-                    <Title className={classes.title}>Nothing to see here</Title>
+                    <Title className={classes.title}>{wt('Nothing to see here')}</Title>
                     <Text c="dimmed" className={classes.description} size="lg" ta="center">
-                        Page you are trying to open does not exist. You may have mistyped the
-                        address, or the page has been moved to another URL.
+                        {wt('Page you are trying to open does not exist. You may have mistyped the address, or the page has been moved to another URL.')}
                     </Text>
                     <Group justify="center">
                         <Button onClick={handleGoBack} size="md">
-                            Take me back to home page
+                            {wt('Take me back to home page')}
                         </Button>
                     </Group>
                 </div>

@@ -25,6 +25,7 @@ import { copyScreenshotToClipboard } from '@shared/utils/copy-screenshot.util'
 import { formatDurationUtil } from '@shared/utils/time-utils'
 
 import classes from './node-system-card.module.css'
+import { wt, wtUnits } from '@shared/i18n/wave-translate'
 
 interface IProps {
     node: GetNodeCommand.Response['response']
@@ -46,7 +47,7 @@ export const NodeSystemCardWidget = memo((props: IProps) => {
             notifications.show({
                 color: 'red',
                 message: `${error instanceof Error ? error.message : 'Unknown error'}`,
-                title: 'Error'
+                title: wt('Error')
             })
         } finally {
             setCopying(false)
@@ -66,9 +67,9 @@ export const NodeSystemCardWidget = memo((props: IProps) => {
         else if (percentage > 70) color = 'yellow'
 
         return {
-            total: prettifyBytesUtil(total) || '0 B',
-            free: prettifyBytesUtil(free) || '0 B',
-            used: prettifyBytesUtil(used) || '0 B',
+            total: prettifyBytesUtil(total) || wtUnits('0 B'),
+            free: prettifyBytesUtil(free) || wtUnits('0 B'),
+            used: prettifyBytesUtil(used) || wtUnits('0 B'),
             percentage,
             color
         }
@@ -88,8 +89,8 @@ export const NodeSystemCardWidget = memo((props: IProps) => {
             name: iface.interface,
             rxSpeed: prettySiRealtimeBytesUtil(iface.rxBytesPerSec, true, true),
             txSpeed: prettySiRealtimeBytesUtil(iface.txBytesPerSec, true, true),
-            rxTotal: prettySiBytesUtil(iface.rxTotal) || '0 B',
-            txTotal: prettySiBytesUtil(iface.txTotal) || '0 B'
+            rxTotal: prettySiBytesUtil(iface.rxTotal) || wtUnits('0 B'),
+            txTotal: prettySiBytesUtil(iface.txTotal) || wtUnits('0 B')
         }
     }, [node.system])
 
@@ -247,7 +248,7 @@ export const NodeSystemCardWidget = memo((props: IProps) => {
                                 <Text className={classes.statLabel} component="div">
                                     <Group gap={4}>
                                         <PiCpuDuotone size={12} />
-                                        CPU
+                                        {wt('CPU')}
                                     </Group>
                                 </Text>
                                 <Tooltip label={`${info.cpus} x ${info.cpuModel}`}>

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 import { ErrorBoundaryFallbackProps } from '@shared/hocs/error-boundary'
 
 import classes from './ServerError.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function ErrorPageComponent({ componentStack, error }: Partial<ErrorBoundaryFallbackProps>) {
     const navigate = useNavigate()
@@ -24,10 +25,10 @@ export function ErrorPageComponent({ componentStack, error }: Partial<ErrorBound
         <div className={classes.root}>
             <Container>
                 <div className={classes.label}>500</div>
-                <Title className={classes.title}>Something bad just happened...</Title>
+                <Title className={classes.title}>{wt('Something bad just happened...')}</Title>
                 <Group justify="center" mt="xl">
                     <Button onClick={handleRefresh} size="md" variant="soft">
-                        Refresh the page
+                        {wt('Refresh the page')}
                     </Button>
                 </Group>
                 {details && (

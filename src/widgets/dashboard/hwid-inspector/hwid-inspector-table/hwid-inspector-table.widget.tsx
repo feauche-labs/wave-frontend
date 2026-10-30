@@ -30,6 +30,7 @@ import {
     useHwidInspectorTableStore,
     useHwidInspectorTableStoreActions
 } from '@entities/dashboard/hwid-inspector/hwid-inspector-table-store'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function HwidInspectorTableWidget() {
     const { t } = useTranslation()
@@ -113,7 +114,7 @@ export function HwidInspectorTableWidget() {
         },
         enableRowActions: true,
         mantineFilterTextInputProps: () => ({
-            placeholder: 'Filter by...'
+            placeholder: wt('Filter by...')
         }),
         mantineTopToolbarProps: {
             style: {

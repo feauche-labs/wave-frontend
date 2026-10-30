@@ -9,6 +9,7 @@ import { LoaderModalShared } from '@shared/ui/loader-modal'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import { NodePluginExecutorContent } from './node-plugin-executor.content'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const NodePluginExecutorDrawer = NiceModal.create(() => {
     const modal = useModal()
@@ -25,7 +26,7 @@ export const NodePluginExecutorDrawer = NiceModal.create(() => {
                     iconColor="cyan"
                     IconComponent={TbTerminal}
                     iconVariant="soft"
-                    title="Executor"
+                    title={wt('Executor')}
                 />
             }
         >

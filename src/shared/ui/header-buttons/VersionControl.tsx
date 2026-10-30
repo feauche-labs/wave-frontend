@@ -4,6 +4,7 @@ import clsx from 'clsx'
 
 import { useGetRemnawaveMetadata } from '@shared/api/hooks'
 import { useGetWaveAbout } from '@shared/api/hooks/wave/wave.query.hooks'
+import { wt } from '@shared/i18n/wave-translate'
 
 import { Logo } from '../logo'
 import { BaseOverlayHeader } from '../overlays/base-overlay-header'
@@ -31,7 +32,7 @@ export function VersionControl() {
                     iconColor="teal"
                     IconComponent={Logo}
                     iconVariant="soft"
-                    title="О сборке"
+                    title={wt('Build Info')}
                 />
             ),
             centered: true,

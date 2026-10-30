@@ -29,6 +29,7 @@ import { TbServer2 } from 'react-icons/tb'
 
 import { SectionCard } from '@shared/ui/section-card'
 import { formatInt } from '@shared/utils/misc'
+import { wt, wtUnits } from '@shared/i18n/wave-translate'
 
 export const NodeDetailsCard = memo(
     ({
@@ -183,7 +184,7 @@ export const NodeDetailsCard = memo(
                                             whiteSpace: 'nowrap'
                                         }}
                                     >
-                                        Inbound Traffic
+                                        {wt('Inbound Traffic')}
                                     </Text>
                                 </Group>
 
@@ -219,7 +220,7 @@ export const NodeDetailsCard = memo(
                                                         </Text>
                                                         <Text c="gray.3" ff="monospace" size="xs">
                                                             {stat.upload === '0'
-                                                                ? '0 B'
+                                                                ? wtUnits('0 B')
                                                                 : stat.upload}
                                                         </Text>
                                                     </Stack>
@@ -238,11 +239,11 @@ export const NodeDetailsCard = memo(
                                                             size="9px"
                                                             tt="uppercase"
                                                         >
-                                                            Down
+                                                            {wt('Down')}
                                                         </Text>
                                                         <Text c="gray.3" ff="monospace" size="xs">
                                                             {stat.download === '0'
-                                                                ? '0 B'
+                                                                ? wtUnits('0 B')
                                                                 : stat.download}
                                                         </Text>
                                                     </Stack>
@@ -288,7 +289,7 @@ export const NodeDetailsCard = memo(
                                             whiteSpace: 'nowrap'
                                         }}
                                     >
-                                        Outbound Traffic
+                                        {wt('Outbound Traffic')}
                                     </Text>
                                 </Group>
                                 {filteredOutboundStats.length > 0 ? (
@@ -323,7 +324,7 @@ export const NodeDetailsCard = memo(
                                                         </Text>
                                                         <Text c="gray.3" ff="monospace" size="xs">
                                                             {stat.upload === '0'
-                                                                ? '0 B'
+                                                                ? wtUnits('0 B')
                                                                 : stat.upload}
                                                         </Text>
                                                     </Stack>
@@ -342,11 +343,11 @@ export const NodeDetailsCard = memo(
                                                             size="9px"
                                                             tt="uppercase"
                                                         >
-                                                            Down
+                                                            {wt('Down')}
                                                         </Text>
                                                         <Text c="gray.3" ff="monospace" size="xs">
                                                             {stat.download === '0'
-                                                                ? '0 B'
+                                                                ? wtUnits('0 B')
                                                                 : stat.download}
                                                         </Text>
                                                     </Stack>

@@ -7,6 +7,7 @@ import { showModal } from '@shared/_modals/show-modal'
 import { queryClient } from '@shared/api'
 import { useCreateExternalSquad } from '@shared/api/hooks/external-squads/external-squads.mutation.hooks'
 import { QueryKeys } from '@shared/api/hooks/keys-factory'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     onClose: () => void
@@ -62,7 +63,7 @@ export const CreateExternalSquadContent = (props: IProps) => {
                 <TextInput
                     data-autofocus
                     label={t('header-action-buttons.feature.external-squad-name')}
-                    placeholder="My Awesome Squad"
+                    placeholder={wt('My Awesome Squad')}
                     required
                     {...nameField.getInputProps()}
                 />

@@ -5,6 +5,7 @@ import { ROUTES } from '@shared/constants'
 import { LoadingScreen } from '@shared/ui'
 
 import { NodePluginEditorPageComponent } from '../components/node-plugin-editor-page.component'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function NodePluginEditorPageConnector() {
     const { uuid } = useParams()
@@ -25,7 +26,7 @@ export function NodePluginEditorPageConnector() {
     }
 
     if (isPluginLoading || !plugin) {
-        return <LoadingScreen text="Loading plugin..." />
+        return <LoadingScreen text={wt('Loading plugin...')} />
     }
 
     return <NodePluginEditorPageComponent plugin={plugin} />

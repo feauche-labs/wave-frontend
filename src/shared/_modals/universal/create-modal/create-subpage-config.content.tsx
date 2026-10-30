@@ -8,6 +8,7 @@ import { queryClient } from '@shared/api'
 import { useCreateSubpageConfig } from '@shared/api/hooks'
 import { QueryKeys } from '@shared/api/hooks/keys-factory'
 import { ROUTES } from '@shared/constants'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     onClose: () => void
@@ -62,7 +63,7 @@ export const CreateSubpageConfigContent = (props: IProps) => {
                 <TextInput
                     data-autofocus
                     label={t('common.field.name')}
-                    placeholder="My Subscription Page Config"
+                    placeholder={wt('My Subscription Page Config')}
                     required
                     {...nameField.getInputProps()}
                 />

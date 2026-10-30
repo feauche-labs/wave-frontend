@@ -22,6 +22,7 @@ import {
     TextSearchFilter
 } from '@shared/ui'
 import { formatTimeUtil } from '@shared/utils/time-utils'
+import { wt } from '@shared/i18n/wave-translate'
 
 type TDevice = GetUserHwidDevicesCommand.Response['response']['devices'][number]
 
@@ -169,7 +170,7 @@ export const UserHwidDevicesTable = (props: IProps) => {
         },
         {
             accessor: 'updatedAt',
-            title: 'Updated',
+            title: wt('Updated'),
             sortable: true,
             ellipsis: false,
             toggleable: true,

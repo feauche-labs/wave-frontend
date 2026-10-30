@@ -1,3 +1,5 @@
+import { regionName } from '@shared/i18n/wave-translate'
+
 export const COUNTRIES = [
     { value: 'XX', label: '🏴‍☠️ Unknown' },
     { value: 'AF', label: '🇦🇫 Afghanistan' },
@@ -205,3 +207,13 @@ export const COUNTRIES = [
 ] as const
 
 export type CountryCode = (typeof COUNTRIES)[number]['value']
+
+// Wave: название страны — на языке панели (флаг оставляем), считается при каждом показе.
+for (const country of COUNTRIES) {
+    const [flag, ...name] = country.label.split(' ')
+    const english = name.join(' ')
+    Object.defineProperty(country, 'label', {
+        get: () => `${flag} ${regionName(country.value, english)}`,
+        enumerable: true
+    })
+}

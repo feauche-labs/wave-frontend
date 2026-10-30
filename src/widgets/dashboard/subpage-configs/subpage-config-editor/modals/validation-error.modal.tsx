@@ -3,6 +3,7 @@ import { modals } from '@mantine/modals'
 import { TbAlertTriangle } from 'react-icons/tb'
 
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const showValidationErrorsModal = (errors: { message: string; path: string }[]) => {
     modals.open({
@@ -12,7 +13,7 @@ export const showValidationErrorsModal = (errors: { message: string; path: strin
                 IconComponent={TbAlertTriangle}
                 iconSize={20}
                 iconVariant="soft"
-                title="Validation Error"
+                title={wt('Validation Error')}
                 titleOrder={5}
             />
         ),

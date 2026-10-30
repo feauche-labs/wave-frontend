@@ -1,6 +1,8 @@
 /* eslint-disable no-param-reassign */
 import xbytes from 'xbytes'
 
+import { wtUnits } from '@shared/i18n/wave-translate'
+
 export function prettifyBytesUtil(
     bytesInput: null | number | string | undefined,
     returnZero: true
@@ -20,7 +22,8 @@ export function prettifyBytesUtil(
         bytesInput = Number(bytesInput)
     }
 
-    return xbytes(bytesInput, { iec: true })
+    // Wave: единицы на языке панели.
+    return wtUnits(xbytes(bytesInput, { iec: true }))
 }
 
 export function prettySiBytesUtil(
@@ -28,13 +31,13 @@ export function prettySiBytesUtil(
     returnZero: boolean = false
 ): string | undefined {
     if (!bytesInput) {
-        return returnZero ? '0 B' : undefined
+        return returnZero ? wtUnits('0 B') : undefined
     }
     if (typeof bytesInput === 'string') {
         bytesInput = Number(bytesInput)
     }
 
-    return xbytes(bytesInput, { iec: false })
+    return wtUnits(xbytes(bytesInput, { iec: false }))
 }
 
 export function prettySiRealtimeBytesUtil(
@@ -43,7 +46,7 @@ export function prettySiRealtimeBytesUtil(
     withSeconds: boolean = false
 ): string | undefined {
     if (!bytesInput) {
-        return returnZero ? '0 B/s' : undefined
+        return returnZero ? wtUnits('0 B/s') : undefined
     }
     if (typeof bytesInput === 'string') {
         bytesInput = Number(bytesInput)
@@ -51,5 +54,5 @@ export function prettySiRealtimeBytesUtil(
 
     const res = xbytes(bytesInput, { iec: false, bits: true })
 
-    return `${res}${withSeconds ? '/s' : ''}`
+    return wtUnits(`${res}${withSeconds ? '/s' : ''}`)
 }

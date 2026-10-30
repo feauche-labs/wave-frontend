@@ -22,6 +22,7 @@ import {
 
 import { TemplatesCardWidget } from '../template-card/templates-card.widget'
 import { IProps } from './interfaces'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function TemplatesGridWidget(props: IProps) {
     const { templates, type } = props
@@ -57,11 +58,11 @@ export function TemplatesGridWidget(props: IProps) {
 
     const handleDeleteTemplate = (templateUuid: string) => {
         modals.openConfirmModal({
-            title: 'Confirm deletion',
+            title: wt('Confirm deletion'),
             children: 'Are you sure you want to perform this action? This action cannot be undone.',
             labels: {
-                confirm: 'Delete',
-                cancel: 'Cancel'
+                confirm: wt('Delete'),
+                cancel: wt('Cancel')
             },
             cancelProps: { variant: 'subtle', color: 'gray' },
             confirmProps: { color: 'red' },

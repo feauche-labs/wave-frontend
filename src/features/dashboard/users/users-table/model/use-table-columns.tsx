@@ -20,6 +20,7 @@ import { UsernameColumnEntity } from '@entities/dashboard/users/ui/table-columns
 
 import { NodeSelectItem, NodeSelectItemProps } from './node-select-item'
 import { TrafficLimitRangeFilter } from './traffic-limit-range-filter'
+import { wt, wtUnits } from '@shared/i18n/wave-translate'
 
 const renderSelectOption: SelectProps['renderOption'] = ({ option }) => {
     const item = option as ComboboxItem & { membersCount: number }
@@ -167,7 +168,7 @@ export const useUserTableColumns = (
                 header: t('traffic-limits-card.traffic-limit'),
                 Cell: ({ cell }) => {
                     const limitBytes = cell.row.original.trafficLimitBytes ?? 0
-                    return limitBytes === 0 ? '∞' : prettifyBytesUtil(limitBytes) || '0 B'
+                    return limitBytes === 0 ? '∞' : prettifyBytesUtil(limitBytes) || wtUnits('0 B')
                 },
                 mantineTableBodyCellProps: {
                     align: 'center'
@@ -207,7 +208,7 @@ export const useUserTableColumns = (
 
             {
                 accessorKey: 'telegramId',
-                header: 'Telegram ID',
+                header: wt('Telegram ID'),
                 accessorFn: (originalRow) => originalRow.telegramId || '–',
                 minSize: 100,
                 size: 200,
@@ -334,7 +335,7 @@ export const useUserTableColumns = (
 
             {
                 accessorKey: 'email',
-                header: 'Email',
+                header: wt('Email'),
                 accessorFn: (originalRow) => originalRow.email || '–',
                 minSize: 100,
                 size: 200,
@@ -477,7 +478,7 @@ export const useUserTableColumns = (
             },
             {
                 accessorKey: 'trojanPassword',
-                header: 'Trojan Password',
+                header: wt('Trojan Password'),
                 accessorFn: (originalRow) => originalRow.trojanPassword,
                 minSize: 400,
                 maxSize: 800,
@@ -488,7 +489,7 @@ export const useUserTableColumns = (
             },
             {
                 accessorKey: 'hwidDeviceLimit',
-                header: 'HWID Device Limit',
+                header: wt('HWID Device Limit'),
                 accessorFn: (originalRow) => originalRow.hwidDeviceLimit ?? '–',
                 columnFilterModeOptions: [
                     'equals',

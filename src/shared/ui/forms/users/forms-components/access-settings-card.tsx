@@ -18,6 +18,7 @@ import { TbShield, TbWebhook } from 'react-icons/tb'
 
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps<T extends CreateUserCommand.RequestBody | UpdateUserCommand.RequestBody> {
     cardVariants: Variants
@@ -122,9 +123,9 @@ export const AccessSettingsCard = <
 
                                 if (date === 'Invalid Date') {
                                     notifications.show({
-                                        title: 'Invalid date',
+                                        title: wt('Invalid date'),
                                         message:
-                                            'Please select a valid date. Defaulting to 1 month from now.',
+                                            wt('Please select a valid date. Defaulting to 1 month from now.'),
                                         color: 'red'
                                     })
 

@@ -28,6 +28,7 @@ import { faviconResolver } from '@shared/utils/misc'
 import { formatDurationUtil } from '@shared/utils/time-utils'
 
 import { NodeStatusSimplfiedBadgeWidget } from '../node-status-simplfied-badge'
+import { wt } from '@shared/i18n/wave-translate'
 
 export type NodeStatusFilter = 'connected' | 'connecting' | 'disabled' | 'disconnected'
 
@@ -287,7 +288,7 @@ export function getNodesTableColumns(
         {
             accessor: 'xrayUptime',
             sortable: true,
-            title: 'Xray Uptime',
+            title: wt('Xray Uptime'),
             render: ({ xrayUptime }) => (xrayUptime !== 0 ? formatDurationUtil(xrayUptime) : '-')
         },
         {
@@ -362,7 +363,7 @@ export function getNodesTableColumns(
                     clearable
                     comboboxProps={{ withinPortal: false }}
                     data={filters.availablePlugins}
-                    label="Plugin"
+                    label={wt('Plugin')}
                     leftSection={<TbSearch size={16} />}
                     onChange={filters.setSelectedPlugins}
                     searchable
@@ -371,7 +372,7 @@ export function getNodesTableColumns(
             ),
             filtering: filters.selectedPlugins.length > 0,
             sortable: true,
-            title: 'Plugin',
+            title: wt('Plugin'),
             render: ({ activePluginUuid }) =>
                 nodePlugins.find((plugin) => plugin.uuid === activePluginUuid)?.name || '-'
         },
@@ -402,13 +403,13 @@ export function getNodesTableColumns(
             accessor: 'system.info.cpus',
             sortable: true,
             defaultToggle: false,
-            title: 'CPU Cores'
+            title: wt('CPU Cores')
         },
         {
             accessor: 'system.stats.memoryFree',
             sortable: true,
             defaultToggle: false,
-            title: 'Free RAM',
+            title: wt('Free RAM'),
             render: ({ system }) =>
                 system ? prettifyBytesUtil(system.stats.memoryFree, false) : '-'
         },
@@ -416,7 +417,7 @@ export function getNodesTableColumns(
             accessor: 'system.stats.memoryUsed',
             sortable: true,
             defaultToggle: false,
-            title: 'Used RAM',
+            title: wt('Used RAM'),
             render: ({ system }) =>
                 system ? prettifyBytesUtil(system.stats.memoryUsed, false) : '-'
         },
@@ -438,20 +439,20 @@ export function getNodesTableColumns(
             accessor: 'system.stats.uptime',
             sortable: true,
             defaultToggle: false,
-            title: 'Server Uptime',
+            title: wt('Server Uptime'),
             render: ({ system }) => (system ? formatDurationUtil(system.stats.uptime) : '-')
         },
         {
             accessor: 'system.info.networkInterfaces',
             sortable: true,
             defaultToggle: false,
-            title: 'Network Interfaces',
+            title: wt('Network Interfaces'),
             render: ({ system }) => (system ? system.info.networkInterfaces.join(', ') : '-')
         },
         {
             accessor: 'system.stats.interface.rxBytesPerSec',
             sortable: true,
-            title: 'RX Speed',
+            title: wt('RX Speed'),
             render: ({ system }) =>
                 system && system.stats.interface
                     ? prettySiRealtimeBytesUtil(system.stats.interface.rxBytesPerSec, true, true)
@@ -460,7 +461,7 @@ export function getNodesTableColumns(
         {
             accessor: 'system.stats.interface.txBytesPerSec',
             sortable: true,
-            title: 'TX Speed',
+            title: wt('TX Speed'),
             render: ({ system }) =>
                 system && system.stats.interface
                     ? prettySiRealtimeBytesUtil(system.stats.interface.txBytesPerSec, true, true)
@@ -470,7 +471,7 @@ export function getNodesTableColumns(
             accessor: 'system.stats.interface.rxTotal',
             sortable: true,
             defaultToggle: false,
-            title: 'RX Total',
+            title: wt('RX Total'),
             render: ({ system }) =>
                 system && system.stats.interface
                     ? prettySiBytesUtil(system.stats.interface.rxTotal, true)
@@ -480,7 +481,7 @@ export function getNodesTableColumns(
             accessor: 'system.stats.interface.txTotal',
             sortable: true,
             defaultToggle: false,
-            title: 'TX Total',
+            title: wt('TX Total'),
             render: ({ system }) =>
                 system && system.stats.interface
                     ? prettySiBytesUtil(system.stats.interface.txTotal, true)
@@ -490,7 +491,7 @@ export function getNodesTableColumns(
             accessor: 'system.info.release',
             sortable: true,
             defaultToggle: false,
-            title: 'OS Release',
+            title: wt('OS Release'),
             render: ({ system }) => (system ? system.info.release : '-')
         },
         {

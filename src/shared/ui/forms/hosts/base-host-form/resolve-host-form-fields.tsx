@@ -4,6 +4,7 @@ import { TFunction } from 'i18next'
 import { HiQuestionMarkCircle } from 'react-icons/hi'
 import { PiIdentificationBadge } from 'react-icons/pi'
 import { TbFileDescription } from 'react-icons/tb'
+import { wt } from '@shared/i18n/wave-translate'
 
 const hoverCard = (text: string) => {
     return (
@@ -56,7 +57,7 @@ export function resolveHostFormFields(
 
         default:
             return {
-                label: 'Unknown setting'
+                label: wt('Unknown setting')
             }
     }
 }

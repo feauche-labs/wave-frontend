@@ -12,6 +12,7 @@ import {
     TIecUnit,
     unitToBytesUtil
 } from '@shared/utils/bytes'
+import { wt } from '@shared/i18n/wave-translate'
 
 type TUser = GetUsersCommand.Response['response']['users'][number]
 type TRange = [null | string, null | string]
@@ -93,7 +94,7 @@ export const TrafficLimitRangeFilter = ({ column }: IProps) => {
                 hideControls
                 miw={0}
                 onChange={(value) => setValues(([, currentMax]) => [value, currentMax])}
-                placeholder="Min"
+                placeholder={wt('Min')}
                 size="xs"
                 thousandSeparator=","
                 value={values[0]}
@@ -104,13 +105,13 @@ export const TrafficLimitRangeFilter = ({ column }: IProps) => {
                 hideControls
                 miw={0}
                 onChange={(value) => setValues(([currentMin]) => [currentMin, value])}
-                placeholder="Max"
+                placeholder={wt('Max')}
                 size="xs"
                 thousandSeparator=","
                 value={values[1]}
             />
             <NativeSelect
-                aria-label="Unit"
+                aria-label={wt('Unit')}
                 data={IEC_UNITS}
                 onChange={(event) => setUnit(event.currentTarget.value as TIecUnit)}
                 size="xs"

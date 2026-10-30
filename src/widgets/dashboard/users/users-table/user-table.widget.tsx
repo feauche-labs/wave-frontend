@@ -34,6 +34,7 @@ import {
     useUsersTableSelectionStoreTableSelection
 } from '@entities/dashboard/users/users-table-selection'
 import { useUsersTableStore } from '@entities/dashboard/users/users-table-store'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function UserTableWidget() {
     const { t } = useTranslation()
@@ -142,7 +143,7 @@ export function UserTableWidget() {
             sorting: [{ id: 'id', desc: true }]
         },
         mantineFilterTextInputProps: () => ({
-            placeholder: 'Filter by...'
+            placeholder: wt('Filter by...')
         }),
         mantineTopToolbarProps: {
             style: {
@@ -245,8 +246,8 @@ export function UserTableWidget() {
             onClick: async () => {
                 if (row.id === 'mrt-row-empty' || row.original.id === undefined) {
                     notifications.show({
-                        title: 'Nice try!',
-                        message: 'Nothing to show...',
+                        title: wt('Nice try!'),
+                        message: wt('Nothing to show...'),
                         color: 'indigo'
                     })
                     return

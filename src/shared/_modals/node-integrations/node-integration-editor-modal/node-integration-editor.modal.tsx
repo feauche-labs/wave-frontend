@@ -32,6 +32,7 @@ import { addBase64EditorAction } from '@shared/utils/monaco/base64-action'
 import { forceMonacoRetokenize } from '@shared/utils/monaco/force-retokenize'
 
 import classes from './NodeIntegrationEditor.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 const EMPTY_CONFIG = '{}'
 
@@ -212,7 +213,7 @@ export const NodeIntegrationEditorModal = NiceModal.create((props: IProps) => {
                             <TextInput
                                 key={form.key('name')}
                                 label={t('common.field.name')}
-                                placeholder="Integration"
+                                placeholder={wt('Integration')}
                                 required
                                 {...form.getInputProps('name')}
                             />
@@ -266,7 +267,7 @@ export const NodeIntegrationEditorModal = NiceModal.create((props: IProps) => {
                                                 notifications.show({
                                                     color: 'gray',
                                                     message,
-                                                    title: 'Base64 editor'
+                                                    title: wt('Base64 editor')
                                                 })
                                         )
                                     }}

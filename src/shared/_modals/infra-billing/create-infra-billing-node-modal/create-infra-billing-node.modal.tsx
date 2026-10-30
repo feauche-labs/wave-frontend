@@ -18,6 +18,7 @@ import { SelectInfraProviderShared } from '@shared/ui/infra-billing/select-infra
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { handleFormErrors } from '@shared/utils/misc'
 import { toUtcDayISO } from '@shared/utils/time-utils'
+import { wt } from '@shared/i18n/wave-translate'
 
 enum Mode {
     NAME = 'name',
@@ -175,7 +176,7 @@ export const CreateInfraBillingNodeModal = NiceModal.create(() => {
                             key={form.key('name')}
                             label={t('create-infra-billing-node.modal.widget.custom')}
                             leftSection={<TbCursorText size="16px" />}
-                            placeholder="Management Server"
+                            placeholder={wt('Management Server')}
                             {...form.getInputProps('name')}
                         />
                     )}

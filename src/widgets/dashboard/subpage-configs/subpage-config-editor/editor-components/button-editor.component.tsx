@@ -27,6 +27,7 @@ import { TemplateInfoPopoverShared } from '@shared/ui/popovers'
 import styles from '../subpage-config-visual-editor.module.css'
 import { LocalizedTextEditor } from './localized-text-editor.component'
 import { SvgIconSelect } from './svg-icon-select.component'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     button: TSubscriptionPageButtonConfig
@@ -75,7 +76,7 @@ export function ButtonEditor(props: IProps) {
                             size={16}
                         />
                         <Text c="white" fw={500} size="sm" style={{ flex: 1 }} truncate="start">
-                            Button {index + 1}: {buttonTitle}
+                            {wt('Button')}{' '}{index + 1}: {buttonTitle}
                         </Text>
                     </Group>
                     <Group gap={4} wrap="nowrap">

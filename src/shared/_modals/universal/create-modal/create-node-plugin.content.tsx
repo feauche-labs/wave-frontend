@@ -8,6 +8,7 @@ import { queryClient } from '@shared/api'
 import { useCreateNodePlugin } from '@shared/api/hooks'
 import { QueryKeys } from '@shared/api/hooks/keys-factory'
 import { ROUTES } from '@shared/constants/routes'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     onClose: () => void
@@ -63,7 +64,7 @@ export const CreateNodePluginContent = (props: IProps) => {
                 <TextInput
                     data-autofocus
                     label={t('common.field.name')}
-                    placeholder="My Node Plugin"
+                    placeholder={wt('My Node Plugin')}
                     required
                     {...nameField.getInputProps()}
                 />

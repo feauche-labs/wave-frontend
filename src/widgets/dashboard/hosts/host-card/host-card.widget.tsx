@@ -47,6 +47,7 @@ import { SingleRowOverflowList } from '@shared/ui/single-row-overflow-list'
 import { resolveCountryCode } from '@shared/utils/misc/resolve-country-code'
 
 import classes from './HostCard.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 export interface IProps {
     configProfiles: GetConfigProfilesCommand.Response['response']['configProfiles'] | undefined
@@ -472,7 +473,7 @@ export function HostCardWidget(props: IProps) {
                                                     iconColor="shaded-gray"
                                                     IconComponent={TbCloudNetwork}
                                                     iconVariant="soft"
-                                                    title="Mux Params"
+                                                    title={wt('Mux Params')}
                                                 />
                                             ),
                                             size: 'xl'
@@ -548,7 +549,7 @@ export function HostCardWidget(props: IProps) {
                                                     iconColor="shaded-gray"
                                                     IconComponent={PiNetwork}
                                                     iconVariant="soft"
-                                                    title="SockOpt Params"
+                                                    title={wt('SockOpt Params')}
                                                 />
                                             ),
                                             size: 'xl'

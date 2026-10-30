@@ -8,6 +8,7 @@ import { useGetNode } from '@shared/api/hooks'
 import { LottieLinkShared } from '@shared/ui/lotties'
 import { LottieCheckmarkShared } from '@shared/ui/lotties/checkmark'
 import { LottieStopShared } from '@shared/ui/lotties/stop'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     nodeUuid?: string
@@ -84,7 +85,7 @@ export const CreateNodeStep3Status = ({ nodeUuid, onClose }: IProps) => {
                         {status === STATUS.CONNECTING && (
                             <>
                                 <Badge color="blue" size="lg" variant="light">
-                                    Connecting...
+                                    {wt('Connecting...')}
                                 </Badge>
 
                                 <Text c="dimmed" fw={600} size="sm" ta="center">

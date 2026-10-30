@@ -39,6 +39,7 @@ import { useExperimentalFeature } from '@entities/dashboard/view-preferences-sto
 
 import { COUNTRIES } from './constants'
 import integrationsClasses from './integrations-select.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps<T extends CreateNodeCommand.RequestBody | UpdateNodeCommand.RequestBody> {
     cardVariants: Variants
@@ -127,7 +128,7 @@ export const NodeVitalsCard = <
 
                             <NumberInput
                                 key={form.key('port')}
-                                label="Node Port"
+                                label={wt('Node Port')}
                                 {...form.getInputProps('port')}
                                 allowDecimal={false}
                                 allowNegative={false}
@@ -145,7 +146,7 @@ export const NodeVitalsCard = <
                         </Group>
 
                         <CopyableFieldShared
-                            label="Secret Key (SECRET_KEY)"
+                            label={wt('Secret Key (SECRET_KEY)')}
                             leftSection={<TbCertificate size={16} />}
                             size="sm"
                             value={`${secretKey?.secretKey.trimEnd() ?? 'Error loading...'}`}

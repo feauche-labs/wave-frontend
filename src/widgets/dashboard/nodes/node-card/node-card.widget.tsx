@@ -28,6 +28,7 @@ import { getNodeResetDaysUtil, getXrayUptimeUtil } from '@shared/utils/time-util
 import { NodeStatusBadgeWidget } from '../node-status-badge'
 import { IProps } from './interfaces'
 import classes from './NodeCard.module.css'
+import { wt, wtUnits } from '@shared/i18n/wave-translate'
 
 const getNodeColors = (node: IProps['node']) => {
     if (node.isDisabled) {
@@ -95,7 +96,7 @@ export const NodeCardWidget = memo((props: IProps) => {
         zIndex: isDragging ? 1000 : 'auto'
     }
 
-    const prettyUsedData = prettifyBytesUtil(node.trafficUsedBytes || 0) || '0 B'
+    const prettyUsedData = prettifyBytesUtil(node.trafficUsedBytes || 0) || wtUnits('0 B')
     const maxData = node.isTrafficTrackingActive
         ? prettifyBytesUtil(node.trafficLimitBytes || 0) || '∞'
         : '∞'
@@ -220,7 +221,7 @@ export const NodeCardWidget = memo((props: IProps) => {
                                         size="lg"
                                         variant="light"
                                     >
-                                        DANGLING
+                                        {wt('DANGLING')}
                                     </Badge>
                                 ) : (
                                     <>
@@ -504,7 +505,7 @@ export const NodeCardWidget = memo((props: IProps) => {
                                 size="lg"
                                 variant="light"
                             >
-                                DANGLING
+                                {wt('DANGLING')}
                             </Badge>
                         )}
 
@@ -575,7 +576,7 @@ export const NodeCardWidget = memo((props: IProps) => {
                                     color="gray"
                                     leftSection={
                                         <Avatar
-                                            alt="Unknown"
+                                            alt={wt('Unknown')}
                                             color="initials"
                                             imageProps={{ decoding: 'async', loading: 'lazy' }}
                                             name="Unknown"
@@ -589,7 +590,7 @@ export const NodeCardWidget = memo((props: IProps) => {
                                     }}
                                     variant="light"
                                 >
-                                    Unknown
+                                    {wt('Unknown')}
                                 </Badge>
                             )}
                         </Flex>

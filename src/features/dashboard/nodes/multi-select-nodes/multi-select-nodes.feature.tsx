@@ -31,6 +31,7 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import { BulkUpdateNodesModalContent } from './bulk-update-nodes.modal.content'
 import { MultiSelectNodesModalContent } from './multi-select-modal.content'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     moveSelected: (mode: 'bottom' | 'down' | 'top' | 'up') => void
@@ -104,7 +105,7 @@ export const MultiSelectNodesFeature = (props: IProps) => {
                                 </Group>
 
                                 <ActionIcon.Group style={{ width: '100%' }}>
-                                    <Tooltip label="Move to top" withArrow>
+                                    <Tooltip label={wt('Move to top')} withArrow>
                                         <ActionIcon
                                             color="gray"
                                             onClick={() => moveSelected('top')}
@@ -116,7 +117,7 @@ export const MultiSelectNodesFeature = (props: IProps) => {
                                         </ActionIcon>
                                     </Tooltip>
 
-                                    <Tooltip label="Move up" withArrow>
+                                    <Tooltip label={wt('Move up')} withArrow>
                                         <ActionIcon
                                             color="gray"
                                             onClick={() => moveSelected('up')}
@@ -128,7 +129,7 @@ export const MultiSelectNodesFeature = (props: IProps) => {
                                         </ActionIcon>
                                     </Tooltip>
 
-                                    <Tooltip label="Move down" withArrow>
+                                    <Tooltip label={wt('Move down')} withArrow>
                                         <ActionIcon
                                             color="gray"
                                             onClick={() => moveSelected('down')}
@@ -140,7 +141,7 @@ export const MultiSelectNodesFeature = (props: IProps) => {
                                         </ActionIcon>
                                     </Tooltip>
 
-                                    <Tooltip label="Move to bottom" withArrow>
+                                    <Tooltip label={wt('Move to bottom')} withArrow>
                                         <ActionIcon
                                             color="gray"
                                             onClick={() => moveSelected('bottom')}

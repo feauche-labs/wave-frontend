@@ -39,6 +39,7 @@ import {
 
 import classes from './GeocheckResult.module.css'
 import { GeocheckTraceWidget, resolveConnectivity } from './trace'
+import { wt } from '@shared/i18n/wave-translate'
 
 const GEOCHECK_REPO_URL = 'https://github.com/remnawave/geocheck'
 
@@ -71,7 +72,7 @@ export const GeocheckResultWidget = (props: IProps) => {
         notifications.show({
             color: 'red',
             message: `${error instanceof Error ? error.message : 'Unknown error'}`,
-            title: 'Error'
+            title: wt('Error')
         })
     }
 
@@ -243,7 +244,7 @@ export const GeocheckResultWidget = (props: IProps) => {
                     >
                         <Group gap={4} wrap="nowrap">
                             <TbBrandGithub size={14} />
-                            Powered by GeoCheck
+                            {wt('Powered by GeoCheck')}
                         </Group>
                     </Anchor>
                 </Group>

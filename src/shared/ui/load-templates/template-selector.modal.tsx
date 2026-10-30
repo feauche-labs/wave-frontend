@@ -15,6 +15,7 @@ import {
 
 import { TemplateSelectorModalProps } from './interfaces'
 import { TemplateSelector } from './template-selector'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const TemplateDownloadModal = (props: TemplateSelectorModalProps) => {
     const { editorType, templateType, onCancel, onLoadTemplate } = props
@@ -65,7 +66,7 @@ export const TemplateDownloadModal = (props: TemplateSelectorModalProps) => {
         return (
             <Center>
                 <Stack>
-                    <Text>Error loading templates from Github. Try again later.</Text>
+                    <Text>{wt('Error loading templates from Github. Try again later.')}</Text>
                     <Group justify="center" mt="md">
                         <Button onClick={onCancel} variant="subtle">
                             {t('common.action.cancel')}

@@ -10,6 +10,7 @@ import { ROUTES } from '@shared/constants'
 import { useAuth } from '@shared/hooks/use-auth'
 import { Page } from '@shared/ui/page'
 import { consumeReturnTo } from '@shared/utils/return-to.util'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const Oauth2CallbackPage = () => {
     const { provider } = useParams()
@@ -30,7 +31,7 @@ export const Oauth2CallbackPage = () => {
             },
             onError: (error) => {
                 notifications.show({
-                    title: 'OAuth2 Callback',
+                    title: wt('OAuth2 Callback'),
                     message: error.message,
                     color: 'red'
                 })
@@ -54,7 +55,7 @@ export const Oauth2CallbackPage = () => {
     }, [code, state, provider])
 
     return (
-        <Page title="OAuth2 Authentication">
+        <Page title={wt('OAuth2 Authentication')}>
             <Center style={{ minHeight: '60vh' }}>
                 <Stack align="center" gap="xl">
                     <Transition
@@ -75,10 +76,10 @@ export const Oauth2CallbackPage = () => {
                     </Transition>
                     <div>
                         <Title mb="md" order={2} ta="center">
-                            Authenticating...
+                            {wt('Authenticating...')}
                         </Title>
                         <Text c="dimmed" ta="center">
-                            Verifying credentials...
+                            {wt('Verifying credentials...')}
                         </Text>
                     </div>
                 </Stack>

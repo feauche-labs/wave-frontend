@@ -10,6 +10,7 @@ import { configureMonacoYaml, MonacoYaml, MonacoYamlOptions, SchemasSettings } f
 import { app } from 'src/config'
 
 import { registerJsonSchema } from '@shared/utils/monaco/json-schema-registry'
+import { wt } from '@shared/i18n/wave-translate'
 
 type Host = GetHostsCommand.Response['response'][number]
 
@@ -49,9 +50,9 @@ const DOCS_URL = 'https://docs.rw/docs/learn/xray-json-advanced'
 const DOCS_LINK = `\n\n[📖 Documentation](${DOCS_URL})`
 
 function getHostStatus(host: Host): { icon: string; label: string } {
-    if (host.isDisabled) return { icon: '⛔', label: 'Disabled' }
-    if (host.isHidden) return { icon: '👁', label: 'Hidden' }
-    return { icon: '✅', label: 'Active' }
+    if (host.isDisabled) return { icon: '⛔', label: wt('Disabled') }
+    if (host.isHidden) return { icon: '👁', label: wt('Hidden') }
+    return { icon: '✅', label: wt('Active') }
 }
 
 function buildMarkdownDescription(host: Host): string {

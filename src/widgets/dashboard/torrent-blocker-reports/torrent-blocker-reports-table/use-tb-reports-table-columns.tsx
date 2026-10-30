@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CountryFlag } from '@shared/ui/get-country-flag'
 import { formatTimeUtil } from '@shared/utils/time-utils'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const useTbReportsTableColumns = (nodes?: GetNodesCommand.Response['response']) => {
     const { t, i18n } = useTranslation()
@@ -20,7 +21,7 @@ export const useTbReportsTableColumns = (nodes?: GetNodesCommand.Response['respo
         () => [
             {
                 accessorKey: 'user.username',
-                header: 'Username',
+                header: wt('Username'),
                 accessorFn: (originalRow) => {
                     if (originalRow.user && originalRow.user.username) {
                         return originalRow.user.username
@@ -33,7 +34,7 @@ export const useTbReportsTableColumns = (nodes?: GetNodesCommand.Response['respo
             },
             {
                 accessorKey: 'userId',
-                header: 'User ID',
+                header: wt('User ID'),
                 accessorFn: (originalRow) => {
                     if (originalRow.userId) {
                         return originalRow.userId
@@ -46,7 +47,7 @@ export const useTbReportsTableColumns = (nodes?: GetNodesCommand.Response['respo
             },
             {
                 accessorKey: 'node.uuid',
-                header: 'Reported Node',
+                header: wt('Reported Node'),
                 Cell: ({ cell }) => (
                     <Group
                         align="center"
@@ -108,7 +109,7 @@ export const useTbReportsTableColumns = (nodes?: GetNodesCommand.Response['respo
             },
             {
                 accessorKey: 'report.xrayReport.inboundTag',
-                header: 'Inbound Tag',
+                header: wt('Inbound Tag'),
                 accessorFn: (originalRow) => {
                     if (
                         originalRow.report &&
@@ -149,7 +150,7 @@ export const useTbReportsTableColumns = (nodes?: GetNodesCommand.Response['respo
 
             {
                 accessorKey: 'report.xrayReport.outboundTag',
-                header: 'Outbound Tag',
+                header: wt('Outbound Tag'),
                 accessorFn: (originalRow) => {
                     if (
                         originalRow.report &&
@@ -172,7 +173,7 @@ export const useTbReportsTableColumns = (nodes?: GetNodesCommand.Response['respo
 
             {
                 accessorKey: 'report.xrayReport.protocol',
-                header: 'Protocol',
+                header: wt('Protocol'),
                 accessorFn: (originalRow) => {
                     if (
                         originalRow.report &&

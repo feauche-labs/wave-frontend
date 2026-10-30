@@ -13,6 +13,7 @@ import { useClipboard } from '@mantine/hooks'
 import { ReactNode } from 'react'
 import { PiCheckCircleDuotone, PiXCircleDuotone } from 'react-icons/pi'
 import { TbSearch, TbX } from 'react-icons/tb'
+import { wt } from '@shared/i18n/wave-translate'
 
 export type BooleanFilterValue = 'all' | 'no' | 'yes'
 
@@ -116,8 +117,8 @@ export function BooleanFilterControl({
             </Text>
             <SegmentedControl
                 data={[
-                    { label: 'All', value: 'all' },
-                    { label: 'Yes', value: 'yes' },
+                    { label: wt('All'), value: 'all' },
+                    { label: wt('Yes'), value: 'yes' },
                     { label: 'No', value: 'no' }
                 ]}
                 fullWidth

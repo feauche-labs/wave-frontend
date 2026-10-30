@@ -11,6 +11,7 @@ import { queryClient } from '@shared/api'
 import { QueryKeys } from '@shared/api/hooks/keys-factory'
 import { useCreateSubscriptionTemplate } from '@shared/api/hooks/subscription-template/subscription-template.mutation.hooks'
 import { ROUTES } from '@shared/constants/routes'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     templateType: TSubscriptionTemplateType
@@ -69,7 +70,7 @@ export const CreateTemplateContent = (props: IProps) => {
                 <TextInput
                     data-autofocus
                     label={t('header-action-buttons.feature.template-name')}
-                    placeholder="My Mihomo template"
+                    placeholder={wt('My Mihomo template')}
                     required
                     {...nameField.getInputProps()}
                 />

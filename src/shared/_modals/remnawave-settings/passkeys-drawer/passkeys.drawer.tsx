@@ -39,6 +39,7 @@ import { LoaderModalShared } from '@shared/ui/loader-modal'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
 import { formatTimeUtil } from '@shared/utils/time-utils'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const PasskeysDrawer = NiceModal.create(() => {
     const { t, i18n } = useTranslation()
@@ -104,7 +105,7 @@ export const PasskeysDrawer = NiceModal.create(() => {
 
             if (isError) {
                 modals.open({
-                    title: 'Request Failed',
+                    title: wt('Request Failed'),
                     centered: true,
                     children: (
                         <Stack gap="md">
@@ -133,25 +134,25 @@ export const PasskeysDrawer = NiceModal.create(() => {
             if (error instanceof Error) {
                 if (error.name === 'NotAllowedError') {
                     notifications.show({
-                        title: 'Passkey Registration',
-                        message: 'Registration was cancelled',
+                        title: wt('Passkey Registration'),
+                        message: wt('Registration was cancelled'),
                         color: 'red'
                     })
                 } else if (error.name === 'NotSupportedError') {
                     notifications.show({
-                        title: 'Passkey Registration',
-                        message: 'Passkeys are not supported on this device',
+                        title: wt('Passkey Registration'),
+                        message: wt('Passkeys are not supported on this device'),
                         color: 'red'
                     })
                 } else if (error.name === 'InvalidStateError') {
                     notifications.show({
-                        title: 'Passkey Registration',
-                        message: 'This device is already registered',
+                        title: wt('Passkey Registration'),
+                        message: wt('This device is already registered'),
                         color: 'red'
                     })
                 } else {
                     notifications.show({
-                        title: 'Passkey Registration Error',
+                        title: wt('Passkey Registration Error'),
                         message: error.message || 'Unknown error occurred',
                         color: 'red'
                     })
@@ -159,8 +160,8 @@ export const PasskeysDrawer = NiceModal.create(() => {
             } else {
                 consola.error(error)
                 notifications.show({
-                    title: 'Passkey Registration Error',
-                    message: 'An unexpected error occurred',
+                    title: wt('Passkey Registration Error'),
+                    message: wt('An unexpected error occurred'),
                     color: 'red'
                 })
             }

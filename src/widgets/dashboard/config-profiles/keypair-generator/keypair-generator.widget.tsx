@@ -8,6 +8,7 @@ import { CopyableAreaShared } from '@shared/ui/copyable-area/copyable-area'
 import { CopyableFieldShared } from '@shared/ui/copyable-field/copyable-field'
 
 import { generateMlDsa65, generateMlKem768, generateX25519 } from './keypair-utils'
+import { wt } from '@shared/i18n/wave-translate'
 
 const enum TabTypes {
     ML_DSA65 = 'ml-dsa65',
@@ -70,11 +71,11 @@ export const KeypairGeneratorWidget = () => {
                             <Stack gap="md" style={styles}>
                                 <Stack gap="xs">
                                     <CopyableFieldShared
-                                        label="Password"
+                                        label={wt('Password')}
                                         value={keyPair.password}
                                     />
                                     <CopyableFieldShared
-                                        label="Private Key"
+                                        label={wt('Private Key')}
                                         value={keyPair.privateKey}
                                     />
                                 </Stack>
@@ -116,12 +117,12 @@ export const KeypairGeneratorWidget = () => {
                             <Stack gap="md" style={styles}>
                                 <Stack gap="xs">
                                     <CopyableFieldShared
-                                        label="mldsa65Seed (server side)"
+                                        label={wt('mldsa65Seed (server side)')}
                                         value={mlDsa65KeyPair.mldsa65Seed}
                                     />
 
                                     <CopyableFieldShared
-                                        label="mldsa65Verify (Client side, pqv)"
+                                        label={wt('mldsa65Verify (Client side, pqv)')}
                                         value={mlDsa65KeyPair.mldsa65Verify}
                                     />
                                 </Stack>
@@ -130,7 +131,7 @@ export const KeypairGeneratorWidget = () => {
 
                                 <Stack gap="xs">
                                     <CopyableAreaShared
-                                        label="Both keys"
+                                        label={wt('Both keys')}
                                         value={`"mldsa65Seed": "${mlDsa65KeyPair.mldsa65Seed}", 
 "mldsa65Verify": "${mlDsa65KeyPair.mldsa65Verify}",`}
                                     />
@@ -162,12 +163,12 @@ export const KeypairGeneratorWidget = () => {
                             <Stack gap="md" style={styles}>
                                 <Stack gap="xs">
                                     <CopyableFieldShared
-                                        label="Server side, used in decryption"
+                                        label={wt('Server side, used in decryption')}
                                         value={mlKem768KeyPair.mlkem768Seed}
                                     />
 
                                     <CopyableFieldShared
-                                        label="Client side, used in encryption"
+                                        label={wt('Client side, used in encryption')}
                                         value={mlKem768KeyPair.mlkem768PublicKey}
                                     />
                                 </Stack>

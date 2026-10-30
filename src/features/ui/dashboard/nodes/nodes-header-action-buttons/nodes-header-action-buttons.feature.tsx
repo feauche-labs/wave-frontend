@@ -20,6 +20,7 @@ import { ActionCardShared } from '@shared/ui'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import { NODES_VIEW_MODE, useExperimentalFeature } from '@entities/dashboard/view-preferences-store'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     setViewMode: (viewMode: NODES_VIEW_MODE) => void
@@ -115,7 +116,7 @@ export const NodesHeaderActionButtonsFeature = (props: IProps) => {
             )}
 
             <ActionIconGroup>
-                <Tooltip label="Toggle view mode">
+                <Tooltip label={wt('Toggle view mode')}>
                     <ActionIcon
                         color="gray"
                         onClick={() =>

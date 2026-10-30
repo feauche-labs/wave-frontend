@@ -9,6 +9,7 @@ import { CopyableFieldShared } from '@shared/ui/copyable-field/copyable-field'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SettingsCardShared } from '@shared/ui/settings-card'
 import { formatTimeUtil } from '@shared/utils/time-utils/format-time.util'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     report: GetTorrentBlockerReportsCommand.Response['response']['records'][number]
@@ -52,7 +53,7 @@ export const UserTorrentBlockerReportItem = (props: IProps) => {
                                     iconColor="shaded-gray"
                                     IconComponent={TbJson}
                                     iconVariant="soft"
-                                    title="Raw Report"
+                                    title={wt('Raw Report')}
                                 />
                             ),
                             size: 'xl'
@@ -69,7 +70,7 @@ export const UserTorrentBlockerReportItem = (props: IProps) => {
             <SettingsCardShared.Content>
                 <Stack gap="xs">
                     <CopyableFieldShared
-                        label="Inbound Tag"
+                        label={wt('Inbound Tag')}
                         size="sm"
                         value={report.report.xrayReport.inboundTag || '–'}
                     />

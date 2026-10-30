@@ -6,6 +6,7 @@ import {
 import { IconArrowDown, IconArrowUp, IconTrash } from '@tabler/icons-react'
 
 import styles from '../subpage-config-visual-editor.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     block: TSubscriptionPageBlockConfig
@@ -43,7 +44,7 @@ export function BlockCard(props: IProps) {
 
                 <Group gap={4} wrap="nowrap">
                     <Badge color="teal" size="xs" variant="light" visibleFrom="sm">
-                        {block.buttons.length} buttons
+                        {block.buttons.length} {wt('buttons')}
                     </Badge>
 
                     <ActionIcon

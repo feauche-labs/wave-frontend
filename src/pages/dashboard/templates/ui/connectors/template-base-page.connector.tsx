@@ -6,6 +6,7 @@ import { ROUTES } from '@shared/constants'
 import { LoadingScreen } from '@shared/ui'
 
 import { TemplateBasePageComponent } from '../components/template-base-page.component'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function TemplateBasePageConnector() {
     const { type } = useParams()
@@ -14,7 +15,7 @@ export function TemplateBasePageConnector() {
     const { data: templates, isLoading: isTemplatesLoading } = useGetSubscriptionTemplates({})
 
     if (isTemplatesLoading || !templates) {
-        return <LoadingScreen text="Loading templates..." />
+        return <LoadingScreen text={wt('Loading templates...')} />
     }
 
     let title: string

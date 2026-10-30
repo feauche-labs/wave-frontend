@@ -3,6 +3,7 @@ import type { editor } from 'monaco-editor'
 import { findNodeAtOffset, getLocation, parseTree } from 'jsonc-parser'
 
 import { decodeBase64 } from '@shared/utils/misc/base64'
+import { wt } from '@shared/i18n/wave-translate'
 
 const ACTION_ID = 'remnawave.openBase64Editor'
 
@@ -36,7 +37,7 @@ export const addBase64EditorAction = (
 ) => {
     instance.addAction({
         id: ACTION_ID,
-        label: 'Open base64 editor',
+        label: wt('Open base64 editor'),
         contextMenuGroupId: '1_modification',
         contextMenuOrder: 1.33,
         run: (target) => {

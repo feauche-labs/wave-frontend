@@ -8,6 +8,7 @@ import { TbMail } from 'react-icons/tb'
 
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     cardVariants: Variants
@@ -43,9 +44,9 @@ export function BulkContactInformationCard(props: IProps) {
                             allowNegative={false}
                             hideControls
                             key={form.key('telegramId')}
-                            label="Telegram ID"
+                            label={wt('Telegram ID')}
                             leftSection={<PiTelegramLogoDuotone size="16px" />}
-                            placeholder="Enter user's Telegram ID (optional)"
+                            placeholder={wt("Enter user's Telegram ID (optional)")}
                             {...form.getInputProps('telegramId')}
                             styles={{
                                 label: { fontWeight: 500 }
@@ -54,9 +55,9 @@ export function BulkContactInformationCard(props: IProps) {
 
                         <TextInput
                             key={form.key('email')}
-                            label="Email"
+                            label={wt('Email')}
                             leftSection={<PiEnvelopeDuotone size="16px" />}
-                            placeholder="Enter user's email (optional)"
+                            placeholder={wt("Enter user's email (optional)")}
                             {...form.getInputProps('email')}
                             styles={{
                                 label: { fontWeight: 500 }

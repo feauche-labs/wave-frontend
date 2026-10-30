@@ -19,6 +19,7 @@ import { PiShuffleDuotone, PiSignpostDuotone } from 'react-icons/pi'
 import { useRegister } from '@shared/api/hooks'
 import { useAuth } from '@shared/hooks/use-auth'
 import { handleFormErrors } from '@shared/utils/misc'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const RegisterFormFeature = () => {
     const { t } = useTranslation()
@@ -105,7 +106,7 @@ export const RegisterFormFeature = () => {
 
                     <TextInput
                         label={t('common.field.username')}
-                        placeholder="IamSuperAdmin"
+                        placeholder={wt('IamSuperAdmin')}
                         required
                         size="md"
                         {...form.getInputProps('username')}

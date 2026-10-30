@@ -41,6 +41,7 @@ import {
     useQuickLinks,
     useViewPreferencesStoreActions
 } from '@entities/dashboard/view-preferences-store'
+import { wt } from '@shared/i18n/wave-translate'
 
 const BODY_HEIGHT = 420
 
@@ -115,7 +116,7 @@ export const QuickLinksModalShared = NiceModal.create((props: IProps) => {
                 if (entry.experimental && !experimental[entry.experimental]) return
 
                 out.push({
-                    description: 'Modals',
+                    description: wt('Modals'),
                     Icon: entry.Icon,
                     index,
                     key: `modal-${link.id}-${index}`,
@@ -253,9 +254,9 @@ export const QuickLinksModalShared = NiceModal.create((props: IProps) => {
                         <Stack gap="sm">
                             <SegmentedControl
                                 data={[
-                                    { label: 'Modals', value: 'modal' },
-                                    { label: 'Routes', value: 'route' },
-                                    { label: 'External', value: 'external' }
+                                    { label: wt('Modals'), value: 'modal' },
+                                    { label: wt('Routes'), value: 'route' },
+                                    { label: wt('External'), value: 'external' }
                                 ]}
                                 fullWidth
                                 onChange={(value) => switchKind(value as TAddKind)}

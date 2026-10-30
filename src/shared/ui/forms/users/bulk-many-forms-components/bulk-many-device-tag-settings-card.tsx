@@ -8,6 +8,7 @@ import { TbDevices2, TbSettings } from 'react-icons/tb'
 import { CreateableTagInputShared } from '@shared/ui/createable-tag-input/createable-tag-input'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     cardVariants: Variants
@@ -83,7 +84,7 @@ export function BulkDeviceTagSettingsCard(props: IProps) {
                                 hideControls
                                 key={form.key('fields.hwidDeviceLimit')}
                                 leftSection={<TbDevices2 size="16px" />}
-                                placeholder="Fallback Device Limit in use"
+                                placeholder={wt('Fallback Device Limit in use')}
                                 {...form.getInputProps('fields.hwidDeviceLimit')}
                             />
                         </Stack>

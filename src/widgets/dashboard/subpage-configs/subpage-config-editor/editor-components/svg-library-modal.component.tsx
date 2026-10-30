@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import styles from '../subpage-config-visual-editor.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     onChange: (library: TSubscriptionPageSvgLibrary) => void
@@ -275,7 +276,7 @@ export function SvgLibraryModal(props: IProps) {
                         }
                         label={t('svg-library-modal.component.icon-key')}
                         onChange={(e) => setNewKey(e.target.value)}
-                        placeholder="MyIconName"
+                        placeholder={wt('MyIconName')}
                         value={newKey}
                     />
 

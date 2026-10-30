@@ -10,6 +10,7 @@ import {
 
 import { IMetricCardProps } from '@shared/ui/metrics/metric-card'
 import { formatInt } from '@shared/utils/misc'
+import { wt } from '@shared/i18n/wave-translate'
 
 export const getUsersMetrics = (
     users: GetStatsCommand.Response['response']['users'],
@@ -25,7 +26,7 @@ export const getUsersMetrics = (
         },
         {
             value: formatInt(users.statusCounts.ACTIVE) ?? 0,
-            title: 'Active',
+            title: wt('Active'),
             IconComponent: PiPulseDuotone,
             iconVariant: 'soft',
             iconColor: 'teal'
@@ -33,21 +34,21 @@ export const getUsersMetrics = (
         {
             value: formatInt(users.statusCounts.EXPIRED) ?? 0,
             IconComponent: PiClockUserDuotone,
-            title: 'Expired',
+            title: wt('Expired'),
             iconVariant: 'soft',
             iconColor: 'red'
         },
         {
             value: formatInt(users.statusCounts.LIMITED) ?? 0,
             IconComponent: PiClockCountdownDuotone,
-            title: 'Limited',
+            title: wt('Limited'),
             iconVariant: 'soft',
             iconColor: 'orange'
         },
         {
             value: formatInt(users.statusCounts.DISABLED) ?? 0,
             IconComponent: PiProhibitDuotone,
-            title: 'Disabled',
+            title: wt('Disabled'),
             iconVariant: 'soft',
             iconColor: 'gray'
         }

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { prettifyBytesUtil } from '@shared/utils/bytes'
 
 import { IProps } from '@entities/dashboard/users/ui/table-columns/username/interface'
+import { wtUnits } from '@shared/i18n/wave-translate'
 
 export function DataUsageColumnEntity(props: IProps) {
     const { t } = useTranslation()
@@ -25,8 +26,8 @@ export function DataUsageColumnEntity(props: IProps) {
         [RESET_PERIODS.NO_RESET]: '∞'
     }[user.trafficLimitStrategy]
 
-    const prettyUsedData = prettifyBytesUtil(usedBytes) || '0 B'
-    const prettyLifetimeData = prettifyBytesUtil(lifetimeBytes) || '0 B'
+    const prettyUsedData = prettifyBytesUtil(usedBytes) || wtUnits('0 B')
+    const prettyLifetimeData = prettifyBytesUtil(lifetimeBytes) || wtUnits('0 B')
     const maxData = isUnlimited ? '∞' : prettifyBytesUtil(limitBytes) || '∞'
 
     const getProgressColor = () => {

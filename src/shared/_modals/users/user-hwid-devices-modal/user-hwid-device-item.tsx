@@ -14,6 +14,7 @@ import { TbExternalLink } from 'react-icons/tb'
 import { CopyableFieldShared } from '@shared/ui/copyable-field/copyable-field'
 import { SettingsCardShared } from '@shared/ui/settings-card'
 import { formatTimeUtil } from '@shared/utils/time-utils'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     device: GetUserHwidDevicesCommand.Response['response']['devices'][number]
@@ -133,7 +134,7 @@ export const UserHwidDeviceItem = (props: IProps) => {
                     />
 
                     <CopyableFieldShared
-                        label="Updated"
+                        label={wt('Updated')}
                         size="sm"
                         value={formatTimeUtil({
                             time: device.updatedAt,

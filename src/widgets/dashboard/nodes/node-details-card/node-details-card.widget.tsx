@@ -39,6 +39,7 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
 import { prettifyBytesUtil } from '@shared/utils/bytes'
 import { getNodeResetDaysUtil, getXrayUptimeUtil } from '@shared/utils/time-utils'
+import { wt, wtUnits } from '@shared/i18n/wave-translate'
 
 interface IProps {
     node: GetNodeCommand.Response['response']
@@ -110,7 +111,7 @@ export const NodeDetailsCardWidget = memo((props: IProps) => {
         let maxData = '∞'
         let percentage = 0
 
-        const prettyUsedData = prettifyBytesUtil(node.trafficUsedBytes || 0) || '0 B'
+        const prettyUsedData = prettifyBytesUtil(node.trafficUsedBytes || 0) || wtUnits('0 B')
 
         if (node.isTrafficTrackingActive) {
             maxData = prettifyBytesUtil(node.trafficLimitBytes || 0) || '∞'
@@ -259,7 +260,7 @@ export const NodeDetailsCardWidget = memo((props: IProps) => {
             <SectionCard.Section>
                 <Group gap="xs" justify="flex-end">
                     <Group gap="xs" justify="center">
-                        <Tooltip label="Metadata">
+                        <Tooltip label={wt('Metadata')}>
                             <ActionIcon
                                 color="teal"
                                 disabled={!metadata}
@@ -274,7 +275,7 @@ export const NodeDetailsCardWidget = memo((props: IProps) => {
                                                 iconColor="teal"
                                                 IconComponent={TbJson}
                                                 iconVariant="soft"
-                                                title="Metadata"
+                                                title={wt('Metadata')}
                                             />
                                         ),
                                         children: (

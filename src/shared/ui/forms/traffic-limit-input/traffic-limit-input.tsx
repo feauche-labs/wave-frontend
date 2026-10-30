@@ -8,6 +8,7 @@ import {
     TIecUnit,
     unitToBytesUtil
 } from '@shared/utils/bytes'
+import { wt } from '@shared/i18n/wave-translate'
 
 type TByteValue = null | number | string | undefined
 
@@ -58,7 +59,7 @@ export const TrafficLimitInput = ({ defaultValue, onChange, value, ...rest }: IP
                 value={display}
             />
             <NativeSelect
-                aria-label="Unit"
+                aria-label={wt('Unit')}
                 data={IEC_UNITS}
                 onChange={(event) => handleUnitChange(event.currentTarget.value as TIecUnit)}
                 size={rest.size ? rest.size : undefined}

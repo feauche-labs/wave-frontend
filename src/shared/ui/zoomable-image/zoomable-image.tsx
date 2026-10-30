@@ -8,6 +8,7 @@ import { TbRestore, TbZoomIn, TbZoomOut } from 'react-icons/tb'
 import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch'
 
 import classes from './zoomable-image.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     alt: string
@@ -69,7 +70,7 @@ export function ZoomableImage(props: IProps) {
                     <div className={classes.controlBar}>
                         <div className={classes.controlGroup}>
                             <UnstyledButton
-                                aria-label="Zoom in"
+                                aria-label={wt('Zoom in')}
                                 className={classes.controlButton}
                                 onClick={() => zoomIn()}
                             >
@@ -77,7 +78,7 @@ export function ZoomableImage(props: IProps) {
                             </UnstyledButton>
 
                             <UnstyledButton
-                                aria-label="Zoom out"
+                                aria-label={wt('Zoom out')}
                                 className={classes.controlButton}
                                 onClick={() => zoomOut()}
                             >
@@ -88,7 +89,7 @@ export function ZoomableImage(props: IProps) {
                         <span className={classes.controlDivider} />
 
                         <UnstyledButton
-                            aria-label="Reset"
+                            aria-label={wt('Reset')}
                             className={classes.controlButton}
                             onClick={handleReset}
                         >

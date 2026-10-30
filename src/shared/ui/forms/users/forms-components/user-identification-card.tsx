@@ -45,6 +45,7 @@ import { SectionCard } from '@shared/ui/section-card'
 import { prettifyBytesUtil } from '@shared/utils/bytes'
 import { resolveCountryCode } from '@shared/utils/misc/resolve-country-code'
 import { formatRelativeDateUtil, formatTimeUtil, getTimeAgoUtil } from '@shared/utils/time-utils'
+import { wt, wtUnits } from '@shared/i18n/wave-translate'
 
 interface IProps {
     cardVariants: Variants
@@ -87,8 +88,8 @@ export const UserIdentificationCard = memo((props: IProps) => {
     const isUnlimited = limitBytes === 0
     const percentage = isUnlimited ? 0 : Math.floor((usedBytes * 100) / limitBytes)
 
-    const prettyUsedData = prettifyBytesUtil(usedBytes) || '0 B'
-    const prettyLifetimeData = prettifyBytesUtil(lifetimeBytes) || '0 B'
+    const prettyUsedData = prettifyBytesUtil(usedBytes) || wtUnits('0 B')
+    const prettyLifetimeData = prettifyBytesUtil(lifetimeBytes) || wtUnits('0 B')
     const maxData = isUnlimited ? '∞' : prettifyBytesUtil(limitBytes) || '∞'
 
     const getProgressColor = () => {
@@ -192,7 +193,7 @@ export const UserIdentificationCard = memo((props: IProps) => {
                                 </ActionIcon>
                             </Tooltip>
 
-                            <Tooltip label="Metadata">
+                            <Tooltip label={wt('Metadata')}>
                                 <ActionIcon
                                     color="teal"
                                     disabled={!metadata}
@@ -207,7 +208,7 @@ export const UserIdentificationCard = memo((props: IProps) => {
                                                     iconColor="teal"
                                                     IconComponent={TbJson}
                                                     iconVariant="soft"
-                                                    title="Metadata"
+                                                    title={wt('Metadata')}
                                                 />
                                             ),
                                             children: (

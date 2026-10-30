@@ -10,6 +10,7 @@ import { TbFingerprint } from 'react-icons/tb'
 
 import { usePasskeyAuthenticationOptions, usePasskeyAuthenticationVerify } from '@shared/api/hooks'
 import { useAuth } from '@shared/hooks/use-auth'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     authentication: NonNullable<GetStatusCommand.Response['response']['authentication']>
@@ -51,14 +52,14 @@ export const PasskeyLoginButtonFeature = (props: IProps) => {
             if (error instanceof Error) {
                 if (error.name === 'NotAllowedError') {
                     notifications.show({
-                        title: 'Passkey Authentication',
-                        message: 'Authentication was cancelled',
+                        title: wt('Passkey Authentication'),
+                        message: wt('Authentication was cancelled'),
                         color: 'yellow'
                     })
                 } else if (error.name === 'NotSupportedError') {
                     notifications.show({
-                        title: 'Passkey Authentication',
-                        message: 'Passkeys are not supported on this device',
+                        title: wt('Passkey Authentication'),
+                        message: wt('Passkeys are not supported on this device'),
                         color: 'red'
                     })
                 }

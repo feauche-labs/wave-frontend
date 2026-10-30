@@ -3,6 +3,7 @@ import { Box, Card, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { prettifyBytesUtil } from '@shared/utils/bytes'
+import { wt } from '@shared/i18n/wave-translate'
 
 interface IProps {
     isLoading: boolean
@@ -45,7 +46,7 @@ export const NodesStatisticSparklineCardWidget = (props: IProps) => {
                 <SimpleGrid cols={2} spacing="sm">
                     <Box>
                         <Text c="dimmed" size="xs">
-                            Ø / day
+                            {wt('Ø / day')}
                         </Text>
                         {isLoading ? (
                             <Skeleton height={20} mt={4} width={80} />

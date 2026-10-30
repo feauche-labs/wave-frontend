@@ -21,6 +21,7 @@ import { preventBackScroll } from '@shared/utils/misc'
 
 import styles from './ConfigEditor.module.css'
 import { IProps } from './interfaces'
+import { wt } from '@shared/i18n/wave-translate'
 
 export function ConfigEditorWidget(props: IProps) {
     const { t, i18n } = useTranslation()
@@ -128,14 +129,14 @@ export function ConfigEditorWidget(props: IProps) {
                 <Group gap="xs">
                     <Loader color="orange" size="xs" />
                     <Code className={styles.statusCode} color="orange">
-                        Xray Core (WASM) is restarting...
+                        {wt('Xray Core (WASM) is restarting...')}
                     </Code>
                 </Group>
             )}
             {!isWasmRestarting && isWasmCrashed && (
                 <Group gap="sm">
                     <Code className={styles.statusCode} color="red">
-                        Xray Core (WASM) crashed. Validation is unavailable.
+                        {wt('Xray Core (WASM) crashed. Validation is unavailable.')}
                     </Code>
                     <Button color="red" onClick={onRestartWasm} size="compact-xs" variant="light">
                         {t('restart-node-button.feature.restart')}

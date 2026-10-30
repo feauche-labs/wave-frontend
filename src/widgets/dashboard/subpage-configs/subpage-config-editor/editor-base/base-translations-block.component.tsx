@@ -13,6 +13,7 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import { BaseTranslationsDrawer } from '../editor-components/base-translations-drawer.component'
 import styles from '../subpage-config-visual-editor.module.css'
+import { wt } from '@shared/i18n/wave-translate'
 
 const TRANSLATION_KEYS = Object.keys(
     BASE_TRANSLATION_LABELS
@@ -52,7 +53,7 @@ export function BaseTranslationsBlockComponent({ form }: IProps) {
                             IconComponent={IconLanguage}
                             iconSize={20}
                             iconVariant="soft"
-                            title="Base Translations"
+                            title={wt('Base Translations')}
                             titleOrder={5}
                         />
                         <Badge
@@ -69,7 +70,7 @@ export function BaseTranslationsBlockComponent({ form }: IProps) {
                         leftSection={<IconLanguage size={16} />}
                         onClick={openDrawer}
                     >
-                        Configure
+                        {wt('Configure')}
                     </Button>
                 </Group>
             </Card>
