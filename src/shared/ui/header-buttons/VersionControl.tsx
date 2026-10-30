@@ -1,12 +1,9 @@
 import { Group, Text } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import clsx from 'clsx'
-import { useMemo } from 'react'
-import semver from 'semver'
 
 import { useGetRemnawaveMetadata } from '@shared/api/hooks'
-
-import { useRemnawaveInfo } from '@entities/dashboard/updates-store'
+import { useGetWaveAbout } from '@shared/api/hooks/wave/wave.query.hooks'
 
 import { Logo } from '../logo'
 import { BaseOverlayHeader } from '../overlays/base-overlay-header'
@@ -16,16 +13,12 @@ import { SkeletonHeaderControl } from './SkeletonHeaderControl'
 import classes from './VersionControl.module.css'
 
 export function VersionControl() {
-    const remnawaveInfo = useRemnawaveInfo()
     const { data: remnawaveMetadata, isLoading } = useGetRemnawaveMetadata()
+    // Wave: подсветка — только когда вышла новая версия Wave (не Remnawave).
+    const { data: waveAbout } = useGetWaveAbout()
 
-    const [isNewVersionAvailable, isDev] = useMemo(() => {
-        if (!remnawaveMetadata) return [false, false]
-
-        const currentVersion = remnawaveMetadata.version
-        const latest = remnawaveInfo.latestVersion || '0.0.0'
-        return [semver.gt(latest, currentVersion), remnawaveMetadata.git.backend.branch !== 'main']
-    }, [remnawaveInfo.latestVersion, remnawaveMetadata])
+    const isNewVersionAvailable = waveAbout?.updateAvailable ?? false
+    const isDev = !!remnawaveMetadata && remnawaveMetadata.git.backend.branch !== 'main'
 
     if (isLoading || !remnawaveMetadata) {
         return <SkeletonHeaderControl width={85} />
@@ -38,7 +31,7 @@ export function VersionControl() {
                     iconColor="teal"
                     IconComponent={Logo}
                     iconVariant="soft"
-                    title="Build Info"
+                    title="О сборке"
                 />
             ),
             centered: true,
@@ -48,6 +41,7 @@ export function VersionControl() {
                 <BuildInfoModal
                     isNewVersionAvailable={isNewVersionAvailable}
                     remnawaveMetadata={remnawaveMetadata}
+                    waveAbout={waveAbout}
                 />
             )
         })

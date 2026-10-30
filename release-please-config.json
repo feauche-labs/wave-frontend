@@ -4,7 +4,6 @@
   "bootstrap-sha": "dcb1affbfc42793799caecee988fd20ac0a270b7",
   "include-component-in-tag": false,
   "include-v-in-tag": true,
-  "release-as": "1.0.0",
   "pull-request-title-pattern": "chore: подготовить релиз ${version}",
   "pull-request-header": "Этот PR готовит новый релиз Wave — внешний вид панели. Проверьте версию и CHANGELOG перед слиянием.",
   "changelog-sections": [
