@@ -9,7 +9,7 @@ import consola from 'consola'
 import { configureMonacoYaml, MonacoYaml, MonacoYamlOptions, SchemasSettings } from 'monaco-yaml'
 import { app } from 'src/config'
 
-import { registerJsonSchema } from '@shared/utils/monaco/json-schema-registry'
+import { registerJsonSchema, translateSchemaDocument } from '@shared/utils/monaco/json-schema-registry'
 import { wt } from '@shared/i18n/wave-translate'
 
 type Host = GetHostsCommand.Response['response'][number]
@@ -17,6 +17,13 @@ type Host = GetHostsCommand.Response['response'][number]
 interface IJsonSchemaDocument {
     [key: string]: unknown
     properties?: Record<string, unknown>
+}
+
+/** Схема Xray: корень — ссылка на определение (#/definitions/…). */
+interface IXrayTemplateSchema {
+    [key: string]: unknown
+    $ref?: string
+    definitions?: Record<string, { [key: string]: unknown; properties?: Record<string, unknown> }>
 }
 
 export const getTemplateModelPath = (templateType: TSubscriptionTemplateType) =>
@@ -88,18 +95,16 @@ export const configureMonaco = async (
 ) => {
     try {
         if (language === 'yaml') {
-            const schemas =
-                templateType === SUBSCRIPTION_TEMPLATE_TYPE.MIHOMO
-                    ? [
-                          {
-                              fileMatch: [getTemplateModelPath(templateType)],
-                              uri: new URL(
-                                  app.templateEditor.mihomoYamlSchemaUrl,
-                                  window.location.origin
-                              ).href
-                          }
-                      ]
-                    : undefined
+            let schemas: SchemasSettings[] | undefined
+            if (templateType === SUBSCRIPTION_TEMPLATE_TYPE.MIHOMO) {
+                const uri = new URL(app.templateEditor.mihomoYamlSchemaUrl, window.location.origin).href
+                // Wave: подсказки Mihomo в исходнике по-китайски — отдаём редактору схему на языке панели.
+                const schema = await axios
+                    .get(uri)
+                    .then((response) => translateSchemaDocument(response.data))
+                    .catch(() => undefined)
+                schemas = [{ fileMatch: [getTemplateModelPath(templateType)], uri, schema }]
+            }
 
             configureYaml(monaco, schemas)
         }
@@ -292,6 +297,24 @@ export const configureMonaco = async (
                         properties: { ...singboxSchema.properties, remnawave: true }
                     },
                     uri: 'https://singbox-schema.json'
+                })
+            }
+
+            // Wave: в шаблоне Xray — те же подсказки по полям Xray, что и в редакторе профилей.
+            if (templateType === SUBSCRIPTION_TEMPLATE_TYPE.XRAY_JSON) {
+                const response = await axios.get<IXrayTemplateSchema>(app.configEditor.jsonSchemaUrl)
+                const xraySchema = structuredClone(response.data)
+                const ref = xraySchema.$ref
+                const root =
+                    typeof ref === 'string' && ref.startsWith('#/definitions/')
+                        ? xraySchema.definitions?.[ref.slice('#/definitions/'.length)]
+                        : undefined
+                if (root?.properties) root.properties.remnawave = true
+
+                registerJsonSchema({
+                    fileMatch: [getTemplateModelPath(templateType)],
+                    schema: xraySchema,
+                    uri: 'https://xray-template-schema.json'
                 })
             }
         }

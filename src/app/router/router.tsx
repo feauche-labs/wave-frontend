@@ -15,7 +15,6 @@ import { NodesMetricsPageConnector } from '@pages/dashboard/nodes-metrics/ui/con
 import { NodesPageConnector } from '@pages/dashboard/nodes/ui/connectors'
 import { OpenEntityPage } from '@pages/dashboard/open-entity'
 import { QuickOpenPage } from '@pages/dashboard/quick-open'
-import { RemnawaveSettingsConnector } from '@pages/dashboard/remnawave-settings/connectors'
 import { ResponseRulesPageConnector } from '@pages/dashboard/response-rules/connectors/response-rules.page.connector'
 import { SessionsExplorerPageConnector } from '@pages/dashboard/sessions-explorer/ui/connectors/sessions-explorer.page.connector'
 import { StatisticNodesConnector } from '@pages/dashboard/statistic-nodes/connectors'
@@ -42,6 +41,7 @@ import { AuthGuard } from '@shared/hocs/guards/auth-guard'
 import { ROUTES } from '../../shared/constants'
 import { AuthLayout } from '../layouts/auth'
 import { MainLayout } from '../layouts/dashboard/main-layout/layout'
+import { WaveSettingsPage } from '@pages/dashboard/wave-settings/wave-settings.page'
 
 const router = createBrowserRouter(
     createRoutesFromElements(
@@ -112,9 +112,14 @@ const router = createBrowserRouter(
                             path={ROUTES.DASHBOARD.MANAGEMENT.RESPONSE_RULES}
                         />
 
+                        {/* Wave: свои настройки (разделы слева) вместо страницы Remnawave. */}
                         <Route
-                            element={<RemnawaveSettingsConnector />}
+                            element={<WaveSettingsPage />}
                             path={ROUTES.DASHBOARD.MANAGEMENT.REMNAWAVE_SETTINGS}
+                        />
+                        <Route
+                            element={<Navigate replace to={ROUTES.DASHBOARD.MANAGEMENT.REMNAWAVE_SETTINGS} />}
+                            path="/dashboard/management/wave-preview"
                         />
 
                         <Route path={ROUTES.DASHBOARD.MANAGEMENT.NODE_PLUGINS.ROOT}>

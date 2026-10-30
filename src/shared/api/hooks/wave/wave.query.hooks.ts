@@ -25,6 +25,9 @@ export type WaveAbout = z.infer<typeof waveAboutSchema>['response']
 export const waveQueryKeys = createQueryKeys('wave', {
     getAbout: {
         queryKey: null
+    },
+    getEnv: {
+        queryKey: null
     }
 })
 

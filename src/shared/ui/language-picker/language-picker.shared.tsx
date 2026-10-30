@@ -12,7 +12,7 @@ const data = [
 ]
 
 /** Wave: сервер пишет Telegram-уведомления на языке панели — сообщаем ему выбранный язык. */
-const syncServerLanguage = (language: string) => {
+export const syncServerLanguage = (language: string) => {
     if (!hasAuthorizationToken()) return
     instance
         .put('/api/wave/settings/language', { language: language.startsWith('ru') ? 'ru' : 'en' })

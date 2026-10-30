@@ -1,0 +1,195 @@
+.row {
+    padding-block: 14px;
+}
+
+.row + .row {
+    border-top: 1px solid rgb(255, 255, 255, 0.06);
+}
+
+.row:first-child {
+    padding-top: 2px;
+}
+
+.row:last-child {
+    padding-bottom: 0;
+}
+
+.rowControl {
+    flex-shrink: 0;
+}
+
+.rowBody {
+    padding-top: 12px;
+}
+
+.groupTitle {
+    margin-top: 18px;
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+}
+
+.groupTitle:first-child {
+    margin-top: 0;
+}
+
+/* Колонки внутри широкой карточки, между ними тонкая линия */
+.columns {
+    display: grid;
+    grid-template-columns: repeat(var(--wave-cols), minmax(0, 1fr));
+}
+
+.column {
+    min-width: 0;
+    padding-inline: 24px;
+}
+
+.column:first-child {
+    padding-left: 0;
+}
+
+.column:last-child {
+    padding-right: 0;
+}
+
+.column + .column {
+    border-left: 1px solid rgb(255, 255, 255, 0.06);
+}
+
+/* Ряд карточек на вкладке: по умолчанию одна во всю ширину */
+.cardRow {
+    display: grid;
+    grid-template-columns: var(--wave-row, minmax(0, 1fr));
+    gap: var(--mantine-spacing-md);
+}
+
+@media (max-width: 62em) {
+    .columns,
+    .cardRow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .column {
+        padding-inline: 0;
+    }
+
+    .column + .column {
+        border-left: 0;
+        border-top: 1px solid rgb(255, 255, 255, 0.06);
+        margin-top: 16px;
+        padding-top: 16px;
+    }
+}
+
+.statusStrip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 14px 16px;
+    border-radius: var(--mantine-radius-md);
+    background: rgb(255, 255, 255, 0.025);
+    border: 1px solid rgb(255, 255, 255, 0.06);
+}
+
+/* Страница настроек: разделы списком слева (стоят на месте при прокрутке), карточки справа */
+.settingsLayout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+}
+
+.rail {
+    position: sticky;
+    top: calc(var(--app-shell-header-height, 60px) + var(--mantine-spacing-md));
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.railTitle {
+    margin: 4px 10px 8px;
+    color: var(--mantine-color-dimmed);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Пункты — в том же стиле, что меню в шапке */
+.railItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding-inline: 10px;
+    border: 0;
+    border-radius: 6px;
+    background-color: transparent;
+    color: var(--mantine-color-dark-1);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.railItem:hover,
+.railItem:focus-visible {
+    color: var(--mantine-color-white);
+    background-color: rgb(255, 255, 255, 0.05);
+}
+
+.railItem[data-active],
+.railItem[data-active]:hover {
+    color: var(--mantine-color-white);
+    background-color: rgb(255, 255, 255, 0.08);
+}
+
+.railItem[data-active] svg {
+    color: var(--mantine-color-cyan-4);
+}
+
+.railDivider {
+    height: 1px;
+    margin: 10px;
+    background: rgb(255, 255, 255, 0.06);
+}
+
+.setupGlyph {
+    color: var(--mantine-color-cyan-4);
+}
+
+.content {
+    min-width: 0;
+}
+
+/* Узкий экран — список разделов встаёт строкой сверху и листается вбок */
+@media (max-width: 62em) {
+    .settingsLayout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--mantine-spacing-md);
+    }
+
+    .rail {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .railTitle {
+        display: none;
+    }
+
+    .railDivider {
+        width: 1px;
+        height: auto;
+        margin: 6px;
+    }
+}

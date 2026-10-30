@@ -21,6 +21,7 @@ import {
 } from 'react-icons/tb'
 
 import { ROUTES } from '@shared/constants'
+import { wt } from '@shared/i18n/wave-translate'
 import { Logo } from '@shared/ui'
 import { MihomoLogo, SingboxLogo, StashLogo, XrayLogo } from '@shared/ui/logos'
 
@@ -196,7 +197,7 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                         id: 'response-rules'
                     },
                     {
-                        name: 'Subscription Page',
+                        name: wt('Subscription Page'),
                         href: ROUTES.DASHBOARD.SUBPAGE_CONFIGS.ROOT,
                         icon: PiArrowsInCardinalFill,
                         id: 'subscription-page'

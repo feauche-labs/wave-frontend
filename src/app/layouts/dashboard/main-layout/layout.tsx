@@ -5,6 +5,8 @@ import { HeaderControls } from '@shared/ui/header-buttons'
 import { QuickLauncher } from '@shared/ui/quick-launcher'
 
 import { useExperimentalFeature } from '@entities/dashboard/view-preferences-store'
+import { WaveApplyOverlay } from '@widgets/wave-settings/wave-apply'
+import { WaveSetupWizard } from '@widgets/wave-setup/wave-setup-wizard.widget'
 
 import { DASHBOARD_LINKS } from './layout-shared'
 import { CompactLayout } from './layout-variants/compact.layout'
@@ -30,7 +32,13 @@ export function MainLayout() {
     )
 
     if (isMobile) {
-        return <MobileLayout headerControls={headerControls} isSocialButtons={isMobile} />
+        return (
+            <>
+                <MobileLayout headerControls={headerControls} isSocialButtons={isMobile} />
+                <WaveSetupWizard />
+                <WaveApplyOverlay />
+            </>
+        )
     }
 
     return (
@@ -41,6 +49,8 @@ export function MainLayout() {
                 <CompactLayout headerControls={headerControls} isHiResDesktop={isHiResDesktop} />
             )}
             <QuickLauncher routes={launcherRoutes} />
+            <WaveSetupWizard />
+            <WaveApplyOverlay />
         </>
     )
 }

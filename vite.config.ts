@@ -5,15 +5,14 @@ import { defineConfig } from 'vite'
 // import { visualizer } from 'rollup-plugin-visualizer'
 // import deadFile from 'vite-plugin-deadfile'
 import removeConsole from 'vite-plugin-remove-console'
-import webfontDownload from 'vite-plugin-webfont-dl'
 import 'dotenv/config'
 
 export default defineConfig({
     assetsInclude: ['**/*.lottie'],
     plugins: [
         react(),
-        removeConsole(),
-        webfontDownload()
+        removeConsole()
+        // Wave: шрифты лежат в public/fonts — скачивать их с Google при запуске не нужно
         // splashScreen({
         //     logoSrc: 'favicons/logo_small.svg',
         //     splashBg: '#161B23'
