@@ -20,7 +20,6 @@ import {
     TbHexagon,
     TbPackage,
     TbRadar2,
-    TbReportAnalytics,
     TbRoute,
     TbWebhook
 } from 'react-icons/tb'
@@ -215,12 +214,6 @@ export const useMobileMenuSections = (): MenuItem[] => {
                     href: ROUTES.DASHBOARD.TOOLS.HWID_INSPECTOR,
                     icon: TbDeviceAnalytics,
                     id: 'hwid-inspector'
-                },
-                {
-                    name: t('constants.srh-inspector'),
-                    href: ROUTES.DASHBOARD.TOOLS.SRH_INSPECTOR,
-                    icon: TbReportAnalytics,
-                    id: 'srh-inspector'
                 },
                 {
                     name: t('constants.tb-reports'),

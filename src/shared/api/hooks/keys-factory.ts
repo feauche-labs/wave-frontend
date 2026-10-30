@@ -17,7 +17,6 @@ import { passkeysQueryKeys } from './passkeys/passkeys.query.hooks'
 import { remnawaveSettingsQueryKeys } from './remnawave-settings/remnawave-settings.query.hooks'
 import { snippetsQueryKeys } from './snippets/snippets.query.hooks'
 import { subpageConfigsQueryKeys } from './subpage-configs/subpage-configs.query.hooks'
-import { subscriptionRequestHistoryQueryKeys } from './subscription-request-history/subscription-request-history.query.hooks'
 import { subscriptionSettingsQueryKeys } from './subscription-settings/subscription-settings.query.hooks'
 import { subscriptionTemplateQueryKeys } from './subscription-template/subscription-template.query.hooks'
 import { systemQueryKeys } from './system/system.query.hooks'
@@ -36,7 +35,6 @@ export const QueryKeys = mergeQueryKeys(
     configProfilesQueryKeys,
     internalSquadsQueryKeys,
     infraBillingQueryKeys,
-    subscriptionRequestHistoryQueryKeys,
     snippetsQueryKeys,
     externalSquadsQueryKeys,
     remnawaveSettingsQueryKeys,

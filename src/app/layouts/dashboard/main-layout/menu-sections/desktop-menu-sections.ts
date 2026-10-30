@@ -14,7 +14,6 @@ import {
     TbHexagon,
     TbPackage,
     TbRadar2,
-    TbReportAnalytics,
     TbRoute,
     TbStar,
     TbTools,
@@ -214,12 +213,6 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                         href: ROUTES.DASHBOARD.TOOLS.HWID_INSPECTOR,
                         icon: TbDeviceAnalytics,
                         id: 'hwid-inspector'
-                    },
-                    {
-                        name: t('constants.srh-inspector'),
-                        href: ROUTES.DASHBOARD.TOOLS.SRH_INSPECTOR,
-                        icon: TbReportAnalytics,
-                        id: 'srh-inspector'
                     },
                     {
                         name: t('constants.tb-reports'),

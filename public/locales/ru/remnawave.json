@@ -18,7 +18,6 @@
     "infra-billing": "Инфра-биллинг",
     "hwid-inspector": "Инспектор HWID",
     "tools": "Инструменты",
-    "srh-inspector": "Инспектор SRH",
     "response-rules": "Правила ответов",
     "remnawave-settings": "Настройки Wave",
     "node-plugins": "Плагины",
@@ -1028,13 +1027,6 @@
     "request-ip": "IP запроса",
     "response-type": "Тип ответа",
     "rule-name": "Название правила"
-  },
-  "srh-inspector-metrics": {
-    "widget": {
-      "requests": "Запросы",
-      "hourly-request-statistics": "Статистика запросов по часам",
-      "no-hourly-data-available": "Нет почасовых данных"
-    }
   },
   "linked-hosts-drawer": {
     "widget": {
