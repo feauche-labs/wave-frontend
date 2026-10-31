@@ -1610,5 +1610,6 @@
   "Changed": "Изменён",
   "New provider": "Новый провайдер",
   "Edit provider": "Изменить провайдера",
-  "audit: Updated a provider icon": "Обновление иконки провайдера"
+  "audit: Updated a provider icon": "Обновление иконки провайдера",
+  "Open the payment": "Открыть оплату"
 }

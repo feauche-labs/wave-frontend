@@ -22,6 +22,8 @@ import {
     incidentDuration,
     kindTitle,
     num,
+    paymentHint,
+    paymentHintText,
     statusLabel,
     stepText,
     timeLabel
@@ -31,6 +33,7 @@ import {
     TbAlertTriangle,
     TbArrowBackUp,
     TbCpu,
+    TbCreditCard,
     TbExternalLink,
     TbTrash,
     TbUsersGroup,
@@ -271,6 +274,8 @@ export function WaveEventPage() {
     const { incident, members, similar, node, wave } = data
     const status = statusLabel(incident)
     const isWave = incident.kind === 'wave'
+    // Подсказка про оплату — пока событие активно (после восстановления она уже не нужна).
+    const payment = incident.status === 'open' ? paymentHint(incident) : null
     const Icon = ICON[incident.kind]
     const iconColor =
         incident.status === 'resolved'
@@ -397,6 +402,39 @@ export function WaveEventPage() {
                             variant="light"
                         >
                             {wt('Open the wave')}
+                        </Button>
+                    </Group>
+                </Card>
+            )}
+
+            {payment && (
+                <Card mb="md" p="sm">
+                    <Group justify="space-between" wrap="nowrap">
+                        <Group gap="sm" wrap="nowrap">
+                            <ThemeIcon
+                                color={payment.overdue ? 'red' : 'yellow'}
+                                size="lg"
+                                variant="soft"
+                            >
+                                <TbCreditCard size={20} />
+                            </ThemeIcon>
+                            <div>
+                                <Text fw={600} size="sm">
+                                    {paymentHintText(payment).title}
+                                </Text>
+                                <Text c="dimmed" size="xs">
+                                    {paymentHintText(payment).text}
+                                </Text>
+                            </div>
+                        </Group>
+                        <Button
+                            color={payment.overdue ? 'red' : 'yellow'}
+                            component={Link}
+                            style={{ flexShrink: 0 }}
+                            to={`${ROUTES.DASHBOARD.CRM.INFRA_BILLING}?item=${payment.itemId}`}
+                            variant="light"
+                        >
+                            {wt('Open the payment')}
                         </Button>
                     </Group>
                 </Card>

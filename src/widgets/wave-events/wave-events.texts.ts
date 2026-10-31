@@ -63,11 +63,55 @@ export const kindTitle = (kind: TWaveIncidentKind): string =>
     })[kind]
 
 /** Короткая суть события — вторая строка в ленте. */
+export interface IWavePaymentHint {
+    itemId: string
+    kind: 'rent' | 'server'
+    overdue: boolean
+    paidUntil: string
+    providerName: null | string
+    title: string
+}
+
+/** «Окно оплаты» у события «Нода не на связи»: оплата сервера или аренды просрочена или подходит к сроку. */
+export function paymentHint(incident: TWaveIncident): IWavePaymentHint | null {
+    const p = incident.details.payment as IWavePaymentHint | undefined
+    return p && typeof p.paidUntil === 'string' && typeof p.itemId === 'string' ? p : null
+}
+
+/** Текст подсказки про оплату — дата срока, без «через час». */
+export function paymentHintText(p: IWavePaymentHint): { text: string; title: string } {
+    const when = new Date(p.paidUntil).toLocaleString(ru() ? 'ru-RU' : 'en-GB', {
+        day: 'numeric',
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit'
+    })
+    const what =
+        p.kind === 'rent' ? tr('Rent', 'Оплата аренды') : tr('Server payment', 'Оплата сервера')
+    const where = `«${p.title}»${p.providerName ? ` · ${p.providerName}` : ''}`
+    return p.overdue
+        ? {
+              title: `${what} ${tr('is overdue since', 'просрочена с')} ${when}`,
+              text: `${tr('Check whether this is the reason the node is down.', 'Проверьте, не в этом ли причина сбоя.')} ${where}`
+          }
+        : {
+              title: `${tr('Payment due', 'Срок оплаты')}: ${when}`,
+              text: `${tr('Check the payment: the provider may cut off a bit earlier than written.', 'Проверьте оплату: у провайдера деньги могут кончиться чуть раньше записанного.')} ${where}`
+          }
+}
+
 export function incidentSummary(incident: TWaveIncident & { members?: TWaveIncident[] }): string {
     const d = incident.details
     switch (incident.kind) {
-        case 'node_down':
-            return d.reason ? String(d.reason) : tr('No answer from the node', 'Нода не отвечает')
+        case 'node_down': {
+            const base = d.reason
+                ? String(d.reason)
+                : tr('No answer from the node', 'Нода не отвечает')
+            const payment = paymentHint(incident)
+            return payment
+                ? `${base} · ${payment.overdue ? tr('payment overdue', 'оплата просрочена') : tr('payment due soon', 'срок оплаты близко')}`
+                : base
+        }
         case 'cpu_high':
             return `${tr('Load', 'Нагрузка')} ${num(d.value, 2)} ${tr('per core', 'на ядро')} · ${tr('threshold', 'порог')} ${num(d.threshold, 1)}`
         case 'mem_high':
