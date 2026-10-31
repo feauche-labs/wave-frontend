@@ -12,7 +12,7 @@ export function EntityCardIcon({ children, highlight = true, ...props }: EntityC
             className={classes.icon}
             component="div"
             color={highlight ? 'teal' : 'gray'}
-            size={32}
+            size={40}
             variant="soft"
             {...props}
         >

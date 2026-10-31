@@ -1,4 +1,4 @@
-import { Button, Group, Switch, TagsInput } from '@mantine/core'
+import { Switch, TagsInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { TbBellRinging } from 'react-icons/tb'
@@ -11,8 +11,7 @@ import {
 import { wt } from '@shared/i18n/wave-translate'
 import { SettingsCardShared } from '@shared/ui/settings-card'
 
-import { useApplyWaveEnv } from './wave-apply'
-import { WaveColumn, WaveColumns, WaveRow } from './wave-settings-parts'
+import { useWaveEnvPart, WaveCheckRow, WaveFill, WaveRows } from './wave-settings-parts'
 
 const REMINDERS = [
     {
@@ -52,10 +51,9 @@ const fromItems = (items: TWaveEnvItems): TForm =>
 export function WaveUserNotificationsCardWidget({ items }: { items: TWaveEnvItems }) {
     const [initial] = useState(() => fromItems(items))
     const [form, setForm] = useState(initial)
-    const { apply, busy } = useApplyWaveEnv()
     const dirty = JSON.stringify(form) !== JSON.stringify(initial)
 
-    const save = () => {
+    const collect = (): null | Record<string, string> => {
         const values: Record<string, string> = {}
         for (const reminder of REMINDERS) {
             const { on, values: list } = form[reminder.key]
@@ -66,7 +64,7 @@ export function WaveUserNotificationsCardWidget({ items }: { items: TWaveEnvItem
                     message: `${wt(reminder.title)}: ${wt('only whole numbers')}`,
                     color: 'red'
                 })
-                return
+                return null
             }
             if (on && numbers.length === 0) {
                 notifications.show({
@@ -74,15 +72,17 @@ export function WaveUserNotificationsCardWidget({ items }: { items: TWaveEnvItem
                     message: `${wt(reminder.title)}: ${wt('add at least one value')}`,
                     color: 'red'
                 })
-                return
+                return null
             }
             values[reminder.enabledEnv] = String(on)
             values[reminder.listEnv] = numbers.length
                 ? JSON.stringify([...new Set(numbers)].sort((a, b) => a - b))
                 : ''
         }
-        void apply(values)
+        return values
     }
+
+    useWaveEnvPart('reminders', { dirty, collect, reset: () => setForm(initial) })
 
     return (
         <SettingsCardShared.Container>
@@ -94,58 +94,51 @@ export function WaveUserNotificationsCardWidget({ items }: { items: TWaveEnvItem
                 title={wt('User reminders')}
             />
             <SettingsCardShared.Content>
-                <WaveColumns cols={3}>
+                <WaveRows valueWidth={320}>
                     {REMINDERS.map((reminder) => (
-                        <WaveColumn key={reminder.key}>
-                            <WaveRow
-                                control={
-                                    <Switch
-                                        checked={form[reminder.key].on}
-                                        color="teal.8"
-                                        onChange={(e) => {
-                                            const on = e.currentTarget.checked
+                        <WaveCheckRow
+                            description={wt(reminder.hint)}
+                            key={reminder.key}
+                            title={wt(reminder.title)}
+                            toggle={
+                                <Switch
+                                    aria-label={wt(reminder.title)}
+                                    checked={form[reminder.key].on}
+                                    color="teal.8"
+                                    onChange={(e) => {
+                                        const on = e.currentTarget.checked
+                                        setForm((prev) => ({
+                                            ...prev,
+                                            [reminder.key]: { ...prev[reminder.key], on }
+                                        }))
+                                    }}
+                                    size="md"
+                                />
+                            }
+                            value={
+                                <WaveFill>
+                                    <TagsInput
+                                        aria-label={wt(reminder.title)}
+                                        disabled={!form[reminder.key].on}
+                                        onChange={(list) =>
                                             setForm((prev) => ({
                                                 ...prev,
-                                                [reminder.key]: { ...prev[reminder.key], on }
+                                                [reminder.key]: {
+                                                    ...prev[reminder.key],
+                                                    values: list
+                                                }
                                             }))
-                                        }}
-                                        size="md"
+                                        }
+                                        placeholder={wt('Number and Enter')}
+                                        splitChars={[',', ' ']}
+                                        value={form[reminder.key].values}
                                     />
-                                }
-                                description={wt(reminder.hint)}
-                                title={wt(reminder.title)}
-                            />
-                            <TagsInput
-                                disabled={!form[reminder.key].on}
-                                mt="md"
-                                onChange={(list) =>
-                                    setForm((prev) => ({
-                                        ...prev,
-                                        [reminder.key]: { ...prev[reminder.key], values: list }
-                                    }))
-                                }
-                                placeholder={wt('Number and Enter')}
-                                size="sm"
-                                splitChars={[',', ' ']}
-                                value={form[reminder.key].values}
-                            />
-                        </WaveColumn>
+                                </WaveFill>
+                            }
+                        />
                     ))}
-                </WaveColumns>
+                </WaveRows>
             </SettingsCardShared.Content>
-            <SettingsCardShared.Bottom>
-                <Group justify="flex-end" mt="sm">
-                    <Button
-                        color="teal"
-                        disabled={!dirty}
-                        loading={busy}
-                        onClick={save}
-                        variant="soft"
-                    >
-                        {wt('Save')}
-                    </Button>
-                </Group>
-            </SettingsCardShared.Bottom>
         </SettingsCardShared.Container>
     )
 }

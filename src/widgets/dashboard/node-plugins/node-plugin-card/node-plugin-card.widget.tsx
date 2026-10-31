@@ -56,6 +56,8 @@ export function NodePluginCardWidget(props: IProps) {
                     <EntityCardShared.Content tags={nodePlugin.tags} title={nodePlugin.name} />
                 </EntityCardShared.Header>
 
+                <EntityCardShared.Footer uuid={nodePlugin.uuid} />
+
                 <EntityCardShared.Actions>
                     <EntityCardShared.Menu>
                         <CopyButton timeout={2000} value={nodePlugin.uuid}>

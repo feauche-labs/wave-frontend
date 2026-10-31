@@ -43,6 +43,129 @@
     margin-right: 0;
 }
 
+/* Wave: плитка — значок и название сверху, под ними показатели и теги; плитки одной высоты */
+.card[data-layout='tile'] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    /* плитки в одном ряду тянутся до самой высокой */
+    height: 100%;
+    min-height: 84px;
+}
+
+.card[data-layout='tile'] .header {
+    flex: 1;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.card[data-layout='tile'] .content {
+    gap: 8px;
+    padding-top: 1px;
+}
+
+.card[data-layout='tile'] .title {
+    /* место под меню «⋯» и ручку перетаскивания — только у строки названия */
+    padding-right: 62px;
+    font-size: 15px;
+    line-height: 22px;
+}
+
+[data-drag-handle='hidden'] .card[data-layout='tile'] .title {
+    padding-right: 32px;
+}
+
+.card[data-layout='tile'] .meta {
+    order: 2;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 26px;
+}
+
+/* Показатели словами («1 инбаунд», «5 нод») — обычными буквами и с переносом, а не обрезанные капслоком */
+.card[data-layout='tile'] .meta > div {
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+
+.card[data-layout='tile'] .meta :global(.mantine-Badge-root) {
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.card[data-layout='tile'] .meta:empty {
+    display: none;
+}
+
+.card[data-layout='tile'] .tags {
+    order: 3;
+    margin-left: -6px;
+}
+
+.card[data-layout='tile'] .actions {
+    position: absolute;
+    top: 12px;
+    right: 40px;
+}
+
+[data-drag-handle='hidden'] .card[data-layout='tile'] .actions {
+    right: 10px;
+}
+
+.card[data-layout='tile'] .rail {
+    top: 14px;
+    bottom: 14px;
+    width: 3px;
+}
+
+/* Wave: низ плитки — ID и полезное, всегда прижат к низу */
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 30px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--mantine-color-dark-5);
+}
+
+.footerId {
+    display: inline-flex;
+    flex-shrink: 0;
+    white-space: nowrap;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 6px;
+    margin-left: -6px;
+    border-radius: var(--mantine-radius-sm);
+    color: var(--mantine-color-dimmed);
+    font-family: var(--mantine-font-family-monospace);
+    font-size: var(--mantine-font-size-xs);
+    transition:
+        color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.footerId:hover {
+    background: var(--mantine-color-dark-6);
+    color: var(--mantine-color-white);
+}
+
+.footerId[data-copied] {
+    color: var(--mantine-color-teal-4);
+}
+
+.footerExtra {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+}
+
 .card[data-clickable] {
     cursor: pointer;
 }

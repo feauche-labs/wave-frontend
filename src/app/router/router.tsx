@@ -2,7 +2,6 @@ import { LoginPage } from '@pages/auth/login'
 import { Oauth2CallbackPage } from '@pages/auth/oauth2-callback/oauth2-callback.page'
 import { ConfigProfilesPageConnector } from '@pages/dashboard/config-profiles/connectors'
 import { ConfigProfileByUuidPageConnector } from '@pages/dashboard/config-profiles/connectors/config-profile-by-uuid.page.connector'
-import { InfraBillingPageConnector } from '@pages/dashboard/crm/infra-billing/connectors/infra-billing.page.connector'
 import { ExternalSquadsPageConnector } from '@pages/dashboard/external-squads/connectors'
 import { HomePageConnector } from '@pages/dashboard/home/connectors'
 import { HostsPageConnector } from '@pages/dashboard/hosts/ui/connectors'
@@ -25,6 +24,12 @@ import { TemplateBasePageConnector } from '@pages/dashboard/templates/ui/connect
 import { TemplateEditorPageConnector } from '@pages/dashboard/templates/ui/connectors/template-editor-page.connector'
 import { TorrentBlockerReportsPageConnector } from '@pages/dashboard/torrent-blocker-reports/ui/connectors'
 import { UsersPageConnector } from '@pages/dashboard/users/ui/connectors'
+import { WaveBillingProvidersPage } from '@pages/dashboard/wave-billing/wave-billing-providers.page'
+import { WaveBillingPage } from '@pages/dashboard/wave-billing/wave-billing.page'
+import { WaveEventPage } from '@pages/dashboard/wave-events/wave-event.page'
+import { WaveEventsPage } from '@pages/dashboard/wave-events/wave-events.page'
+import { WaveLogsPage } from '@pages/dashboard/wave-logs/wave-logs.page'
+import { WaveSettingsPage } from '@pages/dashboard/wave-settings/wave-settings.page'
 import { NotFoundPageComponent } from '@pages/errors/4xx-error'
 import { ErrorPageComponent } from '@pages/errors/5xx-error'
 import {
@@ -41,7 +46,6 @@ import { AuthGuard } from '@shared/hocs/guards/auth-guard'
 import { ROUTES } from '../../shared/constants'
 import { AuthLayout } from '../layouts/auth'
 import { MainLayout } from '../layouts/dashboard/main-layout/layout'
-import { WaveSettingsPage } from '@pages/dashboard/wave-settings/wave-settings.page'
 
 const router = createBrowserRouter(
     createRoutesFromElements(
@@ -112,14 +116,20 @@ const router = createBrowserRouter(
                             path={ROUTES.DASHBOARD.MANAGEMENT.RESPONSE_RULES}
                         />
 
+                        {/* Wave: события по нодам (мониторинг). */}
+                        <Route
+                            element={<WaveEventsPage />}
+                            path={ROUTES.DASHBOARD.MANAGEMENT.NODE_EVENTS}
+                        />
+                        <Route
+                            element={<WaveEventPage />}
+                            path={ROUTES.DASHBOARD.MANAGEMENT.NODE_EVENT_BY_UUID}
+                        />
+
                         {/* Wave: свои настройки (разделы слева) вместо страницы Remnawave. */}
                         <Route
                             element={<WaveSettingsPage />}
                             path={ROUTES.DASHBOARD.MANAGEMENT.REMNAWAVE_SETTINGS}
-                        />
-                        <Route
-                            element={<Navigate replace to={ROUTES.DASHBOARD.MANAGEMENT.REMNAWAVE_SETTINGS} />}
-                            path="/dashboard/management/wave-preview"
                         />
 
                         <Route path={ROUTES.DASHBOARD.MANAGEMENT.NODE_PLUGINS.ROOT}>
@@ -150,6 +160,7 @@ const router = createBrowserRouter(
                             element={<HttpStatsPageConnector />}
                             path={ROUTES.DASHBOARD.TOOLS.HTTP_STATS}
                         />
+                        <Route element={<WaveLogsPage />} path={ROUTES.DASHBOARD.TOOLS.LOGS} />
                         <Route
                             element={<QuickOpenPage />}
                             path={ROUTES.DASHBOARD.TOOLS.QUICK_OPEN}
@@ -178,9 +189,14 @@ const router = createBrowserRouter(
                     </Route>
 
                     <Route path={ROUTES.DASHBOARD.CRM.ROOT}>
+                        {/* Wave: биллинг как в nodeservice вместо инфра-биллинга Ремны. */}
                         <Route
-                            element={<InfraBillingPageConnector />}
+                            element={<WaveBillingPage />}
                             path={ROUTES.DASHBOARD.CRM.INFRA_BILLING}
+                        />
+                        <Route
+                            element={<WaveBillingProvidersPage />}
+                            path={ROUTES.DASHBOARD.CRM.INFRA_PROVIDERS}
                         />
                     </Route>
                 </Route>

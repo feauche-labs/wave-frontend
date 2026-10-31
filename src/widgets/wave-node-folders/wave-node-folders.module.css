@@ -1,0 +1,106 @@
+/* Wave: шапка папки в списке нод — той же высоты ряда, скругления и фона, что карточка ноды */
+.header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 52px;
+    margin-bottom: 8px;
+    padding: 0 6px 0 14px;
+    border: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
+    border-radius: var(--mantine-radius-md);
+    background: linear-gradient(135deg, var(--mantine-color-dark-6), var(--mantine-color-dark-7));
+    transition: border-color 0.15s ease;
+}
+
+.header:hover {
+    border-color: var(--mantine-color-dark-3);
+}
+
+/* Вся шапка — кнопка «свернуть/развернуть», меню и ручка лежат поверх */
+.toggle {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+}
+
+.toggle:focus-visible {
+    outline: 2px solid var(--mantine-color-cyan-5);
+    outline-offset: -2px;
+}
+
+.title {
+    position: relative;
+    min-width: 0;
+    pointer-events: none;
+}
+
+.side {
+    position: relative;
+    flex-shrink: 0;
+    gap: 6px;
+}
+
+.side .online,
+.side .state {
+    margin-right: 10px;
+    pointer-events: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+    flex-shrink: 0;
+    color: var(--mantine-color-dimmed);
+    transform: rotate(90deg);
+    transition: transform 0.17s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.header[data-collapsed] .chevron {
+    transform: rotate(0deg);
+}
+
+/* Ручка перетаскивания — как у карточки ноды */
+.handle {
+    cursor: grab;
+    touch-action: none;
+}
+
+.handle:active {
+    cursor: grabbing;
+}
+
+/* Ноды внутри папки чуть сдвинуты вправо — видно, что они в папке */
+.inFolder {
+    padding-left: 18px;
+}
+
+/* Место, куда встанет перетаскиваемая строка, и куда она попадёт */
+.placeholder {
+    position: absolute;
+    inset: 0 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--mantine-color-cyan-6);
+    border-radius: var(--mantine-radius-md);
+    background: var(--mantine-color-cyan-light);
+    color: var(--mantine-color-cyan-2);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 500;
+    pointer-events: none;
+}
+
+@media (max-width: 48em) {
+    .side .online {
+        display: none;
+    }
+
+    .inFolder {
+        padding-left: 8px;
+    }
+}

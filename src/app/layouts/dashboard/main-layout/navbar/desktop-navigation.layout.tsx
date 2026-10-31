@@ -1,4 +1,4 @@
-import { Menu, Menubar } from '@mantine/core'
+import { Badge, Box, Menu, Menubar } from '@mantine/core'
 import clsx from 'clsx'
 import { ElementType, Fragment } from 'react'
 import { PiCaretDownBold } from 'react-icons/pi'
@@ -80,6 +80,9 @@ export const DesktopNavigation = () => {
                         >
                             <NavIcon icon={section.icon} />
                             <span>{section.header}</span>
+                            {section.alert && (
+                                <Box bg="red.6" h={7} style={{ borderRadius: 99 }} w={7} />
+                            )}
                             <PiCaretDownBold className={classes.caret} size={11} />
                         </Menubar.Target>
                         <Menubar.Dropdown>
@@ -115,6 +118,13 @@ export const DesktopNavigation = () => {
                                         component={Link}
                                         key={item.id}
                                         leftSection={<NavIcon icon={item.icon} />}
+                                        rightSection={
+                                            item.badge ? (
+                                                <Badge color="red" size="sm" variant="filled">
+                                                    {item.badge}
+                                                </Badge>
+                                            ) : undefined
+                                        }
                                         to={item.href}
                                         {...externalLinkProps(item.newTab)}
                                     >

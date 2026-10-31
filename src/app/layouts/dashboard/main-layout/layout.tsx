@@ -1,12 +1,12 @@
 import { useMediaQuery } from '@mantine/hooks'
+import { WaveApplyOverlay } from '@widgets/wave-settings/wave-apply'
+import { WaveSetupWizard } from '@widgets/wave-setup/wave-setup-wizard.widget'
 
 import { useIsMobile } from '@shared/hooks'
 import { HeaderControls } from '@shared/ui/header-buttons'
 import { QuickLauncher } from '@shared/ui/quick-launcher'
 
 import { useExperimentalFeature } from '@entities/dashboard/view-preferences-store'
-import { WaveApplyOverlay } from '@widgets/wave-settings/wave-apply'
-import { WaveSetupWizard } from '@widgets/wave-setup/wave-setup-wizard.widget'
 
 import { DASHBOARD_LINKS } from './layout-shared'
 import { CompactLayout } from './layout-variants/compact.layout'

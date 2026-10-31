@@ -17,6 +17,9 @@ export const ROUTES = {
             NODES: '/dashboard/management/nodes',
             NODES_STATS: '/dashboard/management/stats/nodes',
             NODES_METRICS: '/dashboard/management/metrics/nodes',
+            // Wave: события по нодам (мониторинг)
+            NODE_EVENTS: '/dashboard/management/events',
+            NODE_EVENT_BY_UUID: '/dashboard/management/events/:uuid',
             SUBSCRIPTION_SETTINGS: '/dashboard/management/subscription-settings',
             RESPONSE_RULES: '/dashboard/management/response-rules',
             CONFIG_PROFILES: '/dashboard/management/config-profiles',
@@ -35,6 +38,8 @@ export const ROUTES = {
             TORRENT_BLOCKER_REPORTS: '/dashboard/tools/torrent-blocker-reports',
             SESSIONS_EXPLORER: '/dashboard/tools/sessions-explorer',
             HTTP_STATS: '/dashboard/tools/http-stats',
+            // Wave: журнал действий
+            LOGS: '/dashboard/tools/logs',
             QUICK_OPEN: '/dashboard/tools/quick-open'
         },
         TEMPLATES: {
@@ -48,7 +53,8 @@ export const ROUTES = {
         },
         CRM: {
             ROOT: '/dashboard/crm',
-            INFRA_BILLING: '/dashboard/crm/infra-billing'
+            INFRA_BILLING: '/dashboard/crm/infra-billing',
+            INFRA_PROVIDERS: '/dashboard/crm/infra-billing/providers'
         }
     }
 } as const

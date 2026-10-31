@@ -16,7 +16,8 @@ export function EntityCardRoot(props: EntityCardProps) {
         <Card
             className={classes.card}
             data-clickable={onClick ? true : undefined}
-            data-layout="row"
+            // Wave: плитка вместо тонкой строки — профили, сквады, страницы подписки, шаблоны, плагины.
+            data-layout="tile"
             onClick={onClick}
             onKeyDown={
                 onClick
@@ -29,10 +30,10 @@ export function EntityCardRoot(props: EntityCardProps) {
                       }
                     : undefined
             }
-            pb={6}
-            pl={12}
-            pr={10}
-            pt={6}
+            pb={12}
+            pl={16}
+            pr={12}
+            pt={14}
             role={onClick ? 'button' : undefined}
             tabIndex={onClick ? 0 : undefined}
         >

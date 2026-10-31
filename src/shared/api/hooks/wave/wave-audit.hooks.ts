@@ -1,10 +1,10 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 
 import { instance } from '../../axios'
 import { handleRequestError } from '../../helpers'
 
-/** Wave: журнал действий — кто, что и когда менял. */
+/** Wave: «Логи» — кто, что и когда менял; по страницам, с фильтрами по столбцам. */
 const entrySchema = z.object({
     id: z.string(),
     createdAt: z.string(),
@@ -13,47 +13,49 @@ const entrySchema = z.object({
     action: z.string(),
     method: z.string(),
     path: z.string(),
+    section: z.string(),
     target: z.string().nullable(),
     ip: z.string().nullable(),
     status: z.number(),
     durationMs: z.number()
 })
 
-const pageSchema = z.object({
+const tableSchema = z.object({
     response: z.object({
         items: z.array(entrySchema),
-        nextBefore: z.string().nullable(),
-        actors: z.array(z.string())
+        total: z.number(),
+        actors: z.array(z.string()),
+        actions: z.array(z.string())
     })
 })
 
 export type TWaveAuditEntry = z.infer<typeof entrySchema>
 export type TWaveAuditPeriod = '30d' | '7d' | '90d' | 'today'
 
-export function useGetWaveAudit(filter: {
-    actor: null | string
+export interface IWaveAuditQuery {
+    action?: string
+    actor?: string
+    ip?: string
     period: TWaveAuditPeriod
-    q: string
-}) {
-    return useInfiniteQuery({
-        queryKey: ['wave', 'audit', filter],
-        initialPageParam: null as null | string,
-        queryFn: async ({ pageParam }) => {
+    result?: string
+    section?: string
+    size: number
+    start: number
+    target?: string
+}
+
+export function useGetWaveAuditTable(query: IWaveAuditQuery) {
+    return useQuery({
+        queryKey: ['wave', 'audit', query],
+        queryFn: async () => {
             try {
-                const { data } = await instance.get('/api/wave/audit', {
-                    params: {
-                        period: filter.period,
-                        actor: filter.actor ?? undefined,
-                        q: filter.q || undefined,
-                        before: pageParam ?? undefined
-                    }
-                })
-                return pageSchema.parse(data).response
+                const { data } = await instance.get('/api/wave/audit', { params: query })
+                return tableSchema.parse(data).response
             } catch (error) {
                 return handleRequestError(error)
             }
         },
-        getNextPageParam: (last) => last.nextBefore,
+        placeholderData: keepPreviousData,
         refetchInterval: 30_000
     })
 }

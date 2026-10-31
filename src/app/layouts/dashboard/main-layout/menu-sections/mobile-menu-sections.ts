@@ -10,6 +10,8 @@ import {
     PiUsers
 } from 'react-icons/pi'
 import {
+    TbActivityHeartbeat,
+    TbListDetails,
     TbApi,
     TbLink,
     TbCirclesRelation,
@@ -24,6 +26,7 @@ import {
     TbWebhook
 } from 'react-icons/tb'
 
+import { useGetWaveIncidentsSummary } from '@shared/api/hooks/wave/wave-incidents.hooks'
 import { ROUTES } from '@shared/constants'
 import { wt } from '@shared/i18n/wave-translate'
 import { Logo } from '@shared/ui'
@@ -33,6 +36,8 @@ import { MenuItem } from './interfaces'
 
 export const useMobileMenuSections = (): MenuItem[] => {
     const { t } = useTranslation()
+    // Wave: сколько событий по нодам активно — счётчик у «События» и точка у «Ноды».
+    const activeEvents = useGetWaveIncidentsSummary().data?.active ?? 0
 
     const menuSections: MenuItem[] = [
         {
@@ -86,12 +91,20 @@ export const useMobileMenuSections = (): MenuItem[] => {
                     href: ROUTES.DASHBOARD.MANAGEMENT.NODES,
                     icon: PiCpu,
                     id: 'nodes',
+                    alert: activeEvents > 0,
                     dropdownItems: [
                         {
                             name: t('constants.management'),
                             href: ROUTES.DASHBOARD.MANAGEMENT.NODES,
                             icon: HiServer,
                             id: 'management'
+                        },
+                        {
+                            name: wt('Events'),
+                            href: ROUTES.DASHBOARD.MANAGEMENT.NODE_EVENTS,
+                            icon: TbActivityHeartbeat,
+                            id: 'node-events',
+                            badge: activeEvents
                         },
                         {
                             name: `${t('constants.node-plugins')} β`,
@@ -210,6 +223,12 @@ export const useMobileMenuSections = (): MenuItem[] => {
             header: t('constants.tools'),
             id: 'tools',
             section: [
+                {
+                    name: wt('Logs'),
+                    href: ROUTES.DASHBOARD.TOOLS.LOGS,
+                    icon: TbListDetails,
+                    id: 'wave-logs'
+                },
                 {
                     name: t('constants.hwid-inspector'),
                     href: ROUTES.DASHBOARD.TOOLS.HWID_INSPECTOR,

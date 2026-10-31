@@ -1,5 +1,4 @@
 import {
-    Badge,
     Button,
     Checkbox,
     Group,
@@ -9,8 +8,7 @@ import {
     Stack,
     Switch,
     Text,
-    TextInput,
-    UnstyledButton
+    TextInput
 } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
@@ -25,9 +23,7 @@ import {
 import { wt } from '@shared/i18n/wave-translate'
 import { SettingsCardShared } from '@shared/ui/settings-card'
 
-import { useApplyWaveEnv } from './wave-apply'
-import { WaveColumn, WaveColumns, WaveRow } from './wave-settings-parts'
-import classes from './wave-settings.module.css'
+import { useWaveEnvPart, WaveCheckRow, WaveFill, WaveRows } from './wave-settings-parts'
 import {
     joinTelegramTarget,
     splitTelegramTarget,
@@ -63,6 +59,12 @@ function fromItems(items: TWaveEnvItems): IForm {
     } catch {
         disabledEvents = []
     }
+    // Старые выключатели Ремны о связи с нодой → выключатели мониторинга Wave (при сохранении старые уйдут).
+    const legacy: Record<string, string> = {
+        'node.connection_lost': 'wave.node_down',
+        'node.connection_restored': 'wave.node_up'
+    }
+    disabledEvents = [...new Set(disabledEvents.map((event) => legacy[event] ?? event))]
 
     const send = {} as IForm['send']
     const overrides = {} as IForm['overrides']
@@ -90,7 +92,6 @@ function fromItems(items: TWaveEnvItems): IForm {
 export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
     const [initial] = useState(() => fromItems(items))
     const [form, setForm] = useState(initial)
-    const { apply, busy } = useApplyWaveEnv()
     const { mutate: sendTest, isPending: testing } = useTestWaveTelegram()
 
     const [opened, setOpened] = useState<'proxy' | null | TWaveTelegramCategory>(null)
@@ -101,7 +102,10 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
     const off = !form.enabled
     const dirty = JSON.stringify(form) !== JSON.stringify(initial)
     const set = (patch: Partial<IForm>) => setForm((prev) => ({ ...prev, ...patch }))
-    const setOverride = (key: TWaveTelegramCategory, patch: Partial<{ chat: string; topic: string }>) =>
+    const setOverride = (
+        key: TWaveTelegramCategory,
+        patch: Partial<{ chat: string; topic: string }>
+    ) =>
         setForm((prev) => ({
             ...prev,
             overrides: { ...prev.overrides, [key]: { ...prev.overrides[key], ...patch } }
@@ -123,7 +127,7 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
         }))
     }
 
-    const save = () => {
+    const collect = (): null | Record<string, string> => {
         const main = joinTelegramTarget(form.chat, form.topic)
         if (form.enabled && !form.token && !tokenSaved) {
             notifications.show({
@@ -131,7 +135,7 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
                 message: wt('Enter the bot token'),
                 color: 'red'
             })
-            return
+            return null
         }
         const missingChat = WAVE_TELEGRAM_CATEGORIES.some(
             (category) => form.send[category.key] && !main && !form.overrides[category.key].chat
@@ -142,7 +146,7 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
                 message: wt('Enter the chat ID'),
                 color: 'red'
             })
-            return
+            return null
         }
 
         const values: Record<string, string> = {
@@ -161,8 +165,10 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
         if (form.token) values.TELEGRAM_BOT_TOKEN = form.token
         if (form.proxy) values.TELEGRAM_BOT_PROXY = form.proxy
 
-        void apply(values)
+        return values
     }
+
+    useWaveEnvPart('telegram', { dirty, collect, reset: () => setForm(initial) })
 
     const test = () => {
         const firstOverride = WAVE_TELEGRAM_CATEGORIES.map((c) => form.overrides[c.key]).find(
@@ -201,123 +207,155 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
                 title={wt('Telegram notifications')}
             />
             <SettingsCardShared.Content>
-                <WaveColumns cols={2}>
-                    <WaveColumn title={wt('Connection')}>
-                        <WaveRow
-                            control={
-                                <Switch
-                                    checked={form.enabled}
-                                    color="teal.8"
-                                    onChange={(e) => set({ enabled: e.currentTarget.checked })}
-                                    size="md"
-                                />
-                            }
-                            description={wt('Messages come from your bot to the chat you choose')}
-                            title={wt('Send notifications to Telegram')}
-                        />
-                        <Stack gap="sm" mt="md">
-                            <PasswordInput
-                                description={wt('Get it from @BotFather. Stored encrypted.')}
-                                disabled={off}
-                                label={wt('Bot token')}
-                                onChange={(e) => set({ token: e.currentTarget.value })}
-                                placeholder={
-                                    tokenSaved
-                                        ? wt('Saved — enter a new one to replace')
-                                        : '7123456789:AAH…'
-                                }
-                                value={form.token}
+                <WaveRows valueWidth={320}>
+                    <WaveCheckRow
+                        description={wt('Messages come from your bot to the chat you choose')}
+                        title={wt('Send notifications to Telegram')}
+                        toggle={
+                            <Switch
+                                aria-label={wt('Send notifications to Telegram')}
+                                checked={form.enabled}
+                                color="teal.8"
+                                onChange={(e) => set({ enabled: e.currentTarget.checked })}
+                                size="md"
                             />
-                            <SimpleGrid cols={2}>
-                                <TextInput
-                                    description={wt('Group, channel or your personal chat')}
+                        }
+                    />
+                    <WaveCheckRow
+                        description={wt('Get it from @BotFather. Stored encrypted.')}
+                        title={wt('Bot token')}
+                        value={
+                            <WaveFill>
+                                <PasswordInput
+                                    aria-label={wt('Bot token')}
                                     disabled={off}
-                                    label={wt('Chat ID')}
+                                    onChange={(e) => set({ token: e.currentTarget.value })}
+                                    placeholder={
+                                        tokenSaved
+                                            ? wt('Saved — enter a new one to replace')
+                                            : '7123456789:AAH…'
+                                    }
+                                    value={form.token}
+                                />
+                            </WaveFill>
+                        }
+                    />
+                    <WaveCheckRow
+                        description={wt('Group, channel or your personal chat')}
+                        title={wt('Chat ID')}
+                        value={
+                            <WaveFill>
+                                <TextInput
+                                    aria-label={wt('Chat ID')}
+                                    disabled={off}
                                     onChange={(e) => set({ chat: e.currentTarget.value })}
                                     placeholder="-1001234567890"
                                     value={form.chat}
                                 />
+                            </WaveFill>
+                        }
+                    />
+                    <WaveCheckRow
+                        description={wt('Only for groups with topics')}
+                        title={wt('Topic')}
+                        value={
+                            <WaveFill>
                                 <TextInput
-                                    description={wt('Only for groups with topics')}
+                                    aria-label={wt('Topic')}
                                     disabled={off}
-                                    label={wt('Topic')}
                                     onChange={(e) => set({ topic: e.currentTarget.value })}
                                     placeholder={wt('optional')}
                                     value={form.topic}
                                 />
-                            </SimpleGrid>
-                        </Stack>
-                    </WaveColumn>
-
-                    <WaveColumn title={wt('What to send')}>
-                        {WAVE_TELEGRAM_CATEGORIES.map((category) => {
-                            const on = form.send[category.key]
-                            const enabledCount = category.events.filter(
-                                ([event]) => !form.disabledEvents.includes(event)
-                            ).length
-                            const ownChat = form.overrides[category.key].chat !== ''
-                            return (
-                                <WaveRow
-                                    control={
-                                        <Group gap="sm" wrap="nowrap">
-                                            {on && !off && (
-                                                <Button
-                                                    color="gray"
-                                                    onClick={() => setOpened(category.key)}
-                                                    rightSection={<TbChevronRight size={14} />}
-                                                    size="compact-sm"
-                                                    variant="default"
-                                                >
-                                                    {`${enabledCount} ${wt('of')} ${category.events.length} · ${wt(ownChat ? 'own chat' : 'main chat')}`}
-                                                </Button>
-                                            )}
-                                            <Switch
-                                                checked={on}
-                                                color="teal.8"
-                                                disabled={off}
-                                                onChange={(e) => {
-                                                    const checked = e.currentTarget.checked
-                                                    setForm((prev) => ({
-                                                        ...prev,
-                                                        send: { ...prev.send, [category.key]: checked }
-                                                    }))
-                                                }}
-                                                size="md"
-                                            />
-                                        </Group>
-                                    }
-                                    description={wt(category.hint)}
-                                    key={category.key}
-                                    title={wt(category.label)}
-                                />
-                            )
-                        })}
-                    </WaveColumn>
-                </WaveColumns>
-
-                <UnstyledButton
-                    className={classes.linkRow}
-                    disabled={off}
-                    mt="xl"
-                    onClick={() => setOpened('proxy')}
-                >
-                    <div>
-                        <Text c="white" size="sm">
-                            {wt('If Telegram is blocked on the server')}
-                        </Text>
-                        <Text c="dimmed" size="xs">
-                            {wt('Proxy or your own Bot API server — usually not needed')}
-                        </Text>
-                    </div>
-                    <Group gap="sm" wrap="nowrap">
-                        {(proxySaved || form.proxy || isCustomApiRoot(form.apiRoot)) && (
-                            <Badge color="teal" variant="light">
-                                {wt('Configured')}
-                            </Badge>
-                        )}
-                        <TbChevronRight color="var(--mantine-color-dimmed)" size={16} />
-                    </Group>
-                </UnstyledButton>
+                            </WaveFill>
+                        }
+                    />
+                    {WAVE_TELEGRAM_CATEGORIES.map((category) => {
+                        const on = form.send[category.key]
+                        const enabledCount = category.events.filter(
+                            ([event]) => !form.disabledEvents.includes(event)
+                        ).length
+                        const ownChat = form.overrides[category.key].chat !== ''
+                        return (
+                            <WaveCheckRow
+                                description={wt(category.hint)}
+                                key={category.key}
+                                title={wt(category.label)}
+                                toggle={
+                                    <Switch
+                                        aria-label={wt(category.label)}
+                                        checked={on}
+                                        color="teal.8"
+                                        disabled={off}
+                                        onChange={(e) => {
+                                            const checked = e.currentTarget.checked
+                                            setForm((prev) => ({
+                                                ...prev,
+                                                send: { ...prev.send, [category.key]: checked }
+                                            }))
+                                        }}
+                                        size="md"
+                                    />
+                                }
+                                value={
+                                    <WaveFill>
+                                        <Button
+                                            color="gray"
+                                            disabled={off || !on}
+                                            fullWidth
+                                            justify="space-between"
+                                            onClick={() => setOpened(category.key)}
+                                            rightSection={<TbChevronRight size={14} />}
+                                            variant="default"
+                                        >
+                                            {`${enabledCount} ${wt('of')} ${category.events.length} · ${wt(ownChat ? 'own chat' : 'main chat')}`}
+                                        </Button>
+                                    </WaveFill>
+                                }
+                            />
+                        )
+                    })}
+                    <WaveCheckRow
+                        description={wt('Proxy or your own Bot API server — usually not needed')}
+                        title={wt('If Telegram is blocked on the server')}
+                        value={
+                            <WaveFill>
+                                <Button
+                                    color="gray"
+                                    disabled={off}
+                                    fullWidth
+                                    justify="space-between"
+                                    onClick={() => setOpened('proxy')}
+                                    rightSection={<TbChevronRight size={14} />}
+                                    variant="default"
+                                >
+                                    {proxySaved || form.proxy || isCustomApiRoot(form.apiRoot)
+                                        ? wt('Configured')
+                                        : wt('Not configured')}
+                                </Button>
+                            </WaveFill>
+                        }
+                    />
+                    <WaveCheckRow
+                        description={wt('Goes to the main chat — check that everything works')}
+                        title={wt('Test message')}
+                        value={
+                            <WaveFill>
+                                <Button
+                                    color="gray"
+                                    disabled={off}
+                                    fullWidth
+                                    leftSection={<TbSend size={16} />}
+                                    loading={testing}
+                                    onClick={test}
+                                    variant="light"
+                                >
+                                    {wt('Send')}
+                                </Button>
+                            </WaveFill>
+                        }
+                    />
+                </WaveRows>
 
                 <Modal
                     centered
@@ -423,7 +461,9 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
                                         checked={!form.disabledEvents.includes(event)}
                                         key={event}
                                         label={wt(label)}
-                                        onChange={(e) => toggleEvent(event, e.currentTarget.checked)}
+                                        onChange={(e) =>
+                                            toggleEvent(event, e.currentTarget.checked)
+                                        }
                                         size="sm"
                                     />
                                 ))}
@@ -441,29 +481,6 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
                     </Group>
                 </Modal>
             </SettingsCardShared.Content>
-            <SettingsCardShared.Bottom>
-                <Group justify="space-between" mt="sm">
-                    <Button
-                        color="gray"
-                        disabled={off}
-                        leftSection={<TbSend size={16} />}
-                        loading={testing}
-                        onClick={test}
-                        variant="light"
-                    >
-                        {wt('Send test message')}
-                    </Button>
-                    <Button
-                        color="teal"
-                        disabled={!dirty}
-                        loading={busy}
-                        onClick={save}
-                        variant="soft"
-                    >
-                        {wt('Save')}
-                    </Button>
-                </Group>
-            </SettingsCardShared.Bottom>
         </SettingsCardShared.Container>
     )
 }

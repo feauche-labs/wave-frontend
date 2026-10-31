@@ -60,6 +60,8 @@ export function SubpageConfigCardWidget(props: IProps) {
                     />
                 </EntityCardShared.Header>
 
+                <EntityCardShared.Footer uuid={subpageConfig.uuid} />
+
                 <EntityCardShared.Actions>
                     <EntityCardShared.Menu>
                         <CopyButton timeout={2000} value={subpageConfig.uuid}>

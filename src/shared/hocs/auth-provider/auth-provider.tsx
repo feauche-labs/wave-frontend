@@ -1,19 +1,12 @@
 import consola from 'consola/browser'
-import { createContext, ReactNode, useEffect, useMemo, useState } from 'react'
+import { ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { logoutEvents } from '@shared/emitters'
 import { resetAllStores } from '@shared/hocs/store-wrapper'
 
 import { removeToken, useToken } from '@entities/auth'
 
-interface AuthContextValues {
-    isAuthenticated: boolean
-    isInitialized: boolean
-    setIsAuthenticated: (isAuthenticated: boolean) => void
-}
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const AuthContext = createContext<AuthContextValues | null>(null)
+import { AuthContext } from './auth-context'
 
 interface AuthProviderProps {
     children: ReactNode

@@ -7,12 +7,10 @@ import {
     Group,
     Loader,
     Modal,
-    NumberInput,
     PasswordInput,
     Progress,
     SegmentedControl,
     Select,
-    SimpleGrid,
     Stack,
     Switch,
     Table,
@@ -24,7 +22,7 @@ import {
 import { TimeInput } from '@mantine/dates'
 import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { ReactNode, useEffect, useRef, useState } from 'react'
 import {
     TbAlertTriangle,
     TbArchive,
@@ -37,7 +35,8 @@ import {
     TbHistory,
     TbLock,
     TbPlayerPlay,
-    TbTrash
+    TbTrash,
+    TbSend
 } from 'react-icons/tb'
 
 import {
@@ -57,7 +56,14 @@ import { wt } from '@shared/i18n/wave-translate'
 import { SettingsCardShared } from '@shared/ui/settings-card'
 
 import { waitForPanel } from './wave-apply'
-import { WaveColumn, WaveColumns, WaveRow } from './wave-settings-parts'
+import {
+    WaveCheckRow,
+    WaveFill,
+    WaveNumberField,
+    WaveRows,
+    WaveSaveBar,
+    WaveSettingsGrid
+} from './wave-settings-parts'
 import classes from './wave-settings.module.css'
 
 const KIND_LABEL: Record<TWaveBackup['kind'], string> = {
@@ -716,14 +722,36 @@ function RestoreProgress({
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-/** Wave: расписание копий, отправка в Telegram и пароль. */
-export function WaveBackupScheduleCardWidget() {
+/** Wave: раздел «Резервные копии» — список, расписание, доставка и пароль; одна полоса «Сохранить». */
+export function WaveBackupsSection() {
     const { data } = useGetWaveBackups()
-    if (!data) return null
-    return <ScheduleForm key={JSON.stringify(data.settings)} settings={data.settings} />
+    return (
+        <ScheduleForm
+            key={data ? JSON.stringify(data.settings) : 'loading'}
+            list={<WaveBackupsCardWidget />}
+            settings={data?.settings ?? null}
+        />
+    )
 }
 
-function ScheduleForm({ settings }: { settings: TWaveBackupSettings }) {
+function ScheduleForm({
+    list,
+    settings: loaded
+}: {
+    list: ReactNode
+    settings: null | TWaveBackupSettings
+}) {
+    if (!loaded) return <>{list}</>
+    return <ScheduleFormLoaded list={list} settings={loaded} />
+}
+
+function ScheduleFormLoaded({
+    list,
+    settings
+}: {
+    list: ReactNode
+    settings: TWaveBackupSettings
+}) {
     const queryClient = useQueryClient()
     const { mutate: save, isPending } = useSaveWaveBackupSettings()
     const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -738,13 +766,12 @@ function ScheduleForm({ settings }: { settings: TWaveBackupSettings }) {
         otherChat: !!settings.chat,
         chat: settings.chat?.split(':')[0] ?? '',
         topic: settings.chat?.split(':')[1] ?? '',
-        password: '',
-        removePassword: false
+        encrypt: settings.hasPassword,
+        password: ''
     }))
     const [form, setForm] = useState(initial)
     const set = (patch: Partial<typeof form>) => setForm((prev) => ({ ...prev, ...patch }))
-    const dirty =
-        JSON.stringify(form) !== JSON.stringify(initial) || settings.timezone !== browserZone
+    const dirty = JSON.stringify(form) !== JSON.stringify(initial)
     const scheduled = form.enabled
 
     const submit = () => {
@@ -752,6 +779,14 @@ function ScheduleForm({ settings }: { settings: TWaveBackupSettings }) {
             notifications.show({
                 title: wt('Not saved'),
                 message: wt('Time must look like 03:00'),
+                color: 'red'
+            })
+            return
+        }
+        if (form.encrypt && !settings.hasPassword && !form.password) {
+            notifications.show({
+                title: wt('Not saved'),
+                message: wt('Enter a password to encrypt backups'),
                 color: 'red'
             })
             return
@@ -771,7 +806,11 @@ function ScheduleForm({ settings }: { settings: TWaveBackupSettings }) {
                     timezone: browserZone,
                     toTelegram: form.toTelegram,
                     chat,
-                    password: form.removePassword ? '' : form.password || undefined
+                    password: !form.encrypt
+                        ? settings.hasPassword
+                            ? ''
+                            : undefined
+                        : form.password || undefined
                 }
             },
             {
@@ -788,184 +827,213 @@ function ScheduleForm({ settings }: { settings: TWaveBackupSettings }) {
         )
     }
 
+    const toggle = (key: 'enabled' | 'encrypt' | 'otherChat' | 'toTelegram', disabled = false) => (
+        <Switch
+            checked={form[key]}
+            color="teal.8"
+            disabled={disabled}
+            onChange={(e) => set({ [key]: e.currentTarget.checked })}
+            size="md"
+        />
+    )
+
     return (
-        <SettingsCardShared.Container>
-            <SettingsCardShared.Header
-                description={wt('When to make backups and where to send them')}
-                icon={<TbCalendarTime size={24} />}
-                iconColor="teal"
-                iconVariant="soft"
-                title={wt('Schedule')}
-            />
-            <SettingsCardShared.Content>
-                <WaveColumns cols={3}>
-                    <WaveColumn>
-                        <WaveRow
-                            control={
-                                <Switch
-                                    checked={form.enabled}
-                                    color="teal.8"
-                                    onChange={(e) => set({ enabled: e.currentTarget.checked })}
-                                    size="md"
-                                />
-                            }
-                            description={`${wt('Time — by your clock')} (${browserZone})`}
-                            title={wt('Make backups on schedule')}
-                        />
-                        <Stack gap="sm" mt="md">
-                            <SegmentedControl
-                                data={[
-                                    { value: 'hours', label: wt('By hours') },
-                                    { value: 'day', label: wt('Every day') },
-                                    { value: 'week', label: wt('Every week') }
-                                ]}
-                                disabled={!scheduled}
-                                fullWidth
-                                onChange={(frequency) =>
-                                    set({ frequency: frequency as typeof form.frequency })
+        <Stack gap="md">
+            {list}
+            <WaveSettingsGrid>
+                <SettingsCardShared.Container>
+                    <SettingsCardShared.Header
+                        description={wt('When to make backups and where to send them')}
+                        icon={<TbCalendarTime size={24} />}
+                        iconColor="teal"
+                        iconVariant="soft"
+                        title={wt('Schedule')}
+                    />
+                    <SettingsCardShared.Content>
+                        <WaveRows valueWidth={320}>
+                            <WaveCheckRow
+                                description={`${wt('Time — by your clock')} (${browserZone})`}
+                                title={wt('Make backups on schedule')}
+                                toggle={toggle('enabled')}
+                            />
+                            <WaveCheckRow
+                                description={wt('From every hour to once a week')}
+                                title={wt('How often')}
+                                value={
+                                    <WaveFill>
+                                        <SegmentedControl
+                                            data={[
+                                                { value: 'hours', label: wt('By hours') },
+                                                { value: 'day', label: wt('Every day') },
+                                                { value: 'week', label: wt('Every week') }
+                                            ]}
+                                            disabled={!scheduled}
+                                            fullWidth
+                                            onChange={(frequency) =>
+                                                set({
+                                                    frequency: frequency as typeof form.frequency
+                                                })
+                                            }
+                                            value={form.frequency}
+                                        />
+                                    </WaveFill>
                                 }
-                                value={form.frequency}
                             />
-                            <SimpleGrid cols={form.frequency === 'week' ? 3 : 2}>
-                                {form.frequency === 'hours' && (
-                                    <NumberInput
-                                        description={wt('From every hour to once a day')}
-                                        disabled={!scheduled}
-                                        label={wt('Every')}
-                                        max={23}
-                                        min={1}
-                                        onChange={(v) => set({ everyHours: Number(v) || 1 })}
-                                        suffix={` ${wt('h')}`}
-                                        value={form.everyHours}
-                                    />
-                                )}
-                                {form.frequency === 'week' && (
-                                    <Select
-                                        allowDeselect={false}
-                                        data={WEEKDAYS.map((day, index) => ({
-                                            value: String(index + 1),
-                                            label: wt(day)
-                                        }))}
-                                        disabled={!scheduled}
-                                        label={wt('Day')}
-                                        onChange={(v) => v && set({ weekday: Number(v) })}
-                                        value={String(form.weekday)}
-                                    />
-                                )}
-                                {form.frequency !== 'hours' && (
-                                    <TimeInput
-                                        disabled={!scheduled}
-                                        label={wt('Time')}
-                                        onChange={(e) => set({ time: e.currentTarget.value })}
-                                        value={form.time}
-                                    />
-                                )}
-                                <NumberInput
-                                    description={wt('Older ones are deleted')}
-                                    disabled={!scheduled}
-                                    label={wt('Keep')}
-                                    max={500}
-                                    min={1}
-                                    onChange={(v) => set({ keep: Number(v) || 1 })}
-                                    suffix={` ${wt('copies')}`}
-                                    value={form.keep}
-                                />
-                            </SimpleGrid>
-                        </Stack>
-                    </WaveColumn>
-
-                    <WaveColumn>
-                        <WaveRow
-                            control={
-                                <Switch
-                                    checked={form.toTelegram}
-                                    color="teal.8"
-                                    onChange={(e) => set({ toTelegram: e.currentTarget.checked })}
-                                    size="md"
-                                />
-                            }
-                            description={wt(
-                                'To the same chat as notifications. Large files are sent in parts.'
-                            )}
-                            title={wt('Send backups to Telegram')}
-                        />
-                        <Stack gap="sm" mt="md">
-                            <Switch
-                                checked={form.otherChat}
-                                color="teal.8"
-                                disabled={!form.toTelegram}
-                                label={wt('Send to another chat')}
-                                onChange={(e) => set({ otherChat: e.currentTarget.checked })}
-                                size="sm"
-                            />
-                            <SimpleGrid cols={2}>
-                                <TextInput
-                                    disabled={!form.toTelegram || !form.otherChat}
-                                    label={wt('Chat ID')}
-                                    onChange={(e) => set({ chat: e.currentTarget.value })}
-                                    placeholder="-1001234567890"
-                                    value={form.chat}
-                                />
-                                <TextInput
-                                    disabled={!form.toTelegram || !form.otherChat}
-                                    label={wt('Topic')}
-                                    onChange={(e) => set({ topic: e.currentTarget.value })}
-                                    placeholder={wt('optional')}
-                                    value={form.topic}
-                                />
-                            </SimpleGrid>
-                        </Stack>
-                    </WaveColumn>
-
-                    <WaveColumn>
-                        <WaveRow
-                            description={wt(
-                                'Without it the backup is not encrypted. Keep the password — without it the backup cannot be restored.'
-                            )}
-                            title={wt('Backup password')}
-                        />
-                        <Stack gap="xs" mt="md">
-                            <PasswordInput
-                                disabled={form.removePassword}
-                                onChange={(e) => set({ password: e.currentTarget.value })}
-                                placeholder={
-                                    settings.hasPassword
-                                        ? wt('Saved — enter a new one to replace')
-                                        : wt('optional')
-                                }
-                                value={form.password}
-                            />
-                            {settings.hasPassword && (
-                                <Switch
-                                    checked={form.removePassword}
-                                    color="red"
-                                    label={wt('Make backups without a password')}
-                                    onChange={(e) =>
-                                        set({
-                                            removePassword: e.currentTarget.checked,
-                                            password: ''
-                                        })
+                            {form.frequency === 'hours' ? (
+                                <WaveCheckRow
+                                    description={wt('From every hour to once a day')}
+                                    title={wt('Every')}
+                                    value={
+                                        <WaveNumberField
+                                            disabled={!scheduled}
+                                            label={wt('Every')}
+                                            max={23}
+                                            min={1}
+                                            onChange={(value) => set({ everyHours: value || 1 })}
+                                            unit={wt('h')}
+                                            value={form.everyHours}
+                                        />
                                     }
-                                    size="sm"
+                                />
+                            ) : (
+                                <WaveCheckRow
+                                    description={
+                                        form.frequency === 'week'
+                                            ? wt('Day of the week and time')
+                                            : wt('Every day at this time')
+                                    }
+                                    title={wt('When')}
+                                    value={
+                                        <WaveFill>
+                                            <Group gap="xs" grow wrap="nowrap">
+                                                {form.frequency === 'week' && (
+                                                    <Select
+                                                        allowDeselect={false}
+                                                        aria-label={wt('Day')}
+                                                        data={WEEKDAYS.map((day, index) => ({
+                                                            value: String(index + 1),
+                                                            label: wt(day)
+                                                        }))}
+                                                        disabled={!scheduled}
+                                                        onChange={(v) =>
+                                                            v && set({ weekday: Number(v) })
+                                                        }
+                                                        value={String(form.weekday)}
+                                                    />
+                                                )}
+                                                <TimeInput
+                                                    aria-label={wt('Time')}
+                                                    disabled={!scheduled}
+                                                    onChange={(e) =>
+                                                        set({ time: e.currentTarget.value })
+                                                    }
+                                                    value={form.time}
+                                                />
+                                            </Group>
+                                        </WaveFill>
+                                    }
                                 />
                             )}
-                        </Stack>
-                    </WaveColumn>
-                </WaveColumns>
-            </SettingsCardShared.Content>
-            <SettingsCardShared.Bottom>
-                <Group justify="flex-end" mt="sm">
-                    <Button
-                        color="teal"
-                        disabled={!dirty}
-                        loading={isPending}
-                        onClick={submit}
-                        variant="soft"
-                    >
-                        {wt('Save')}
-                    </Button>
-                </Group>
-            </SettingsCardShared.Bottom>
-        </SettingsCardShared.Container>
+                            <WaveCheckRow
+                                description={wt('Older ones are deleted')}
+                                title={wt('Keep')}
+                                value={
+                                    <WaveNumberField
+                                        disabled={!scheduled}
+                                        label={wt('Keep')}
+                                        max={500}
+                                        min={1}
+                                        onChange={(value) => set({ keep: value || 1 })}
+                                        unit={wt('copies')}
+                                        value={form.keep}
+                                    />
+                                }
+                            />
+                        </WaveRows>
+                    </SettingsCardShared.Content>
+                </SettingsCardShared.Container>
+
+                <SettingsCardShared.Container>
+                    <SettingsCardShared.Header
+                        description={wt('Where backups go and how they are protected')}
+                        icon={<TbSend size={24} />}
+                        iconColor="blue"
+                        iconVariant="soft"
+                        title={wt('Delivery and password')}
+                    />
+                    <SettingsCardShared.Content>
+                        <WaveRows valueWidth={320}>
+                            <WaveCheckRow
+                                description={wt('Large files are sent in parts')}
+                                title={wt('Send backups to Telegram')}
+                                toggle={toggle('toTelegram')}
+                            />
+                            <WaveCheckRow
+                                description={wt('Off — to the same chat as notifications')}
+                                title={wt('Own chat for backups')}
+                                toggle={toggle('otherChat', !form.toTelegram)}
+                                value={
+                                    <WaveFill>
+                                        <Group gap="xs" wrap="nowrap">
+                                            <TextInput
+                                                aria-label={wt('Chat ID')}
+                                                disabled={!form.toTelegram || !form.otherChat}
+                                                onChange={(e) =>
+                                                    set({ chat: e.currentTarget.value })
+                                                }
+                                                placeholder="-1001234567890"
+                                                style={{ flex: 1 }}
+                                                value={form.chat}
+                                            />
+                                            <TextInput
+                                                aria-label={wt('Topic')}
+                                                disabled={!form.toTelegram || !form.otherChat}
+                                                onChange={(e) =>
+                                                    set({ topic: e.currentTarget.value })
+                                                }
+                                                placeholder={wt('Topic')}
+                                                value={form.topic}
+                                                w={90}
+                                            />
+                                        </Group>
+                                    </WaveFill>
+                                }
+                            />
+                            <WaveCheckRow
+                                description={wt(
+                                    'Keep the password — without it the backup cannot be restored'
+                                )}
+                                title={wt('Encrypt backups')}
+                                toggle={toggle('encrypt')}
+                                value={
+                                    <WaveFill>
+                                        <PasswordInput
+                                            aria-label={wt('Backup password')}
+                                            disabled={!form.encrypt}
+                                            onChange={(e) =>
+                                                set({ password: e.currentTarget.value })
+                                            }
+                                            placeholder={
+                                                settings.hasPassword
+                                                    ? wt('Saved — enter a new one to replace')
+                                                    : wt('Password')
+                                            }
+                                            value={form.password}
+                                        />
+                                    </WaveFill>
+                                }
+                            />
+                        </WaveRows>
+                    </SettingsCardShared.Content>
+                </SettingsCardShared.Container>
+            </WaveSettingsGrid>
+
+            <WaveSaveBar
+                dirty={dirty}
+                onReset={() => setForm(initial)}
+                onSave={submit}
+                pending={isPending}
+            />
+        </Stack>
     )
 }

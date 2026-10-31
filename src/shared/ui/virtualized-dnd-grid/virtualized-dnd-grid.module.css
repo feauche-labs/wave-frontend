@@ -12,9 +12,22 @@
     padding: 4px;
 }
 
-@container (min-width: 1000px) {
+/* Wave: плитки — 2, 3 или 4 в ряд по ширине */
+@container (min-width: 640px) {
     .item {
         width: 50%;
+    }
+}
+
+@container (min-width: 1000px) {
+    .item {
+        width: calc(100% / 3);
+    }
+}
+
+@container (min-width: 1360px) {
+    .item {
+        width: 25%;
     }
 }
 

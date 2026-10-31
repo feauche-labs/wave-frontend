@@ -11,12 +11,14 @@ import { Box, Container, Stack } from '@mantine/core'
 import { useListState } from '@mantine/hooks'
 import { GetNodesCommand } from '@remnawave/backend-contract'
 import { useWindowVirtualizer } from '@tanstack/react-virtual'
+import { WaveFolderNodesList } from '@widgets/wave-node-folders'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { TbCpu } from 'react-icons/tb'
 
 import { showModal } from '@shared/_modals/show-modal'
 import { queryClient } from '@shared/api'
 import { nodesQueryKeys, useGetNodes, useReorderNodes } from '@shared/api/hooks'
+import { useGetWaveNodeFolders } from '@shared/api/hooks/wave/wave-node-folders.hooks'
 import { useIsMobile } from '@shared/hooks'
 import { NO_TAG, TagFilterBar } from '@shared/ui'
 import { EmptyPageLayout } from '@shared/ui/layouts/empty-page'
@@ -41,6 +43,7 @@ export const NodesTableWidget = memo((props: IProps) => {
     const activeTag = useNodesActiveTag()
     const { setNodesActiveTag } = useViewPreferencesStoreActions()
     const isNodeIntegrationsEnabled = useExperimentalFeature('nodeIntegrations')
+    const { data: waveFolders } = useGetWaveNodeFolders()
 
     const visibleNodes = useMemo(() => {
         if (!nodes) return []
@@ -220,6 +223,24 @@ export const NodesTableWidget = memo((props: IProps) => {
 
     if (nodes.length === 0) {
         return <EmptyPageLayout icon={<TbCpu size={32} />} />
+    }
+
+    // Wave: есть папки и не выбран тег — ноды по папкам.
+    if (waveFolders && waveFolders.folders.length > 0 && activeTag === null) {
+        return (
+            <>
+                <TagFilterBar activeTag={activeTag} items={nodes} onChange={setNodesActiveTag} />
+                <WaveFolderNodesList
+                    folders={waveFolders}
+                    handleViewNode={handleViewNode}
+                    isMobile={isMobile}
+                    nodeNames={nodeNames}
+                    nodes={nodes}
+                    onDraggingChange={(dragging) => setIsPollingEnabled(!dragging)}
+                />
+                <NodesSpotlightSearchWidget nodes={nodes} />
+            </>
+        )
     }
 
     return (

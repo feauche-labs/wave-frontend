@@ -1,4 +1,4 @@
-import { Box, Divider, NavLink, Stack, Title } from '@mantine/core'
+import { Badge, Box, Divider, Group, NavLink, Stack, Title } from '@mantine/core'
 import { PiArrowRight } from 'react-icons/pi'
 import { NavLink as RouterLink, useLocation } from 'react-router'
 
@@ -32,7 +32,21 @@ export const MobileNavigation = (props: IProps) => {
                                     childrenOffset={0}
                                     className={classes.sectionLink}
                                     key={subItem.id}
-                                    label={subItem.name}
+                                    label={
+                                        subItem.alert ? (
+                                            <Group gap={8} wrap="nowrap">
+                                                {subItem.name}
+                                                <Box
+                                                    bg="red.6"
+                                                    h={7}
+                                                    style={{ borderRadius: 99, flexShrink: 0 }}
+                                                    w={7}
+                                                />
+                                            </Group>
+                                        ) : (
+                                            subItem.name
+                                        )
+                                    }
                                     leftSection={subItem.icon && <subItem.icon />}
                                     variant="light"
                                 >
@@ -51,6 +65,19 @@ export const MobileNavigation = (props: IProps) => {
                                                 )
                                             }
                                             onClick={onClose}
+                                            rightSection={
+                                                dropdownItem.badge ? (
+                                                    // Справа у выбранного пункта — точка Ремны; счётчик стоит левее неё.
+                                                    <Badge
+                                                        color="red"
+                                                        mr={14}
+                                                        size="sm"
+                                                        variant="filled"
+                                                    >
+                                                        {dropdownItem.badge}
+                                                    </Badge>
+                                                ) : undefined
+                                            }
                                             to={dropdownItem.href}
                                             variant="subtle"
                                         />

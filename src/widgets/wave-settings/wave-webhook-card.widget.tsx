@@ -1,7 +1,7 @@
-import { ActionIcon, Button, Group, PasswordInput, Switch, TextInput, Tooltip } from '@mantine/core'
+import { ActionIcon, Button, PasswordInput, Switch, TextInput, Tooltip } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
-import { TbRefresh, TbWebhook } from 'react-icons/tb'
+import { TbRefresh, TbSend, TbWebhook } from 'react-icons/tb'
 
 import {
     TWaveEnvItems,
@@ -12,8 +12,7 @@ import {
 import { wt } from '@shared/i18n/wave-translate'
 import { SettingsCardShared } from '@shared/ui/settings-card'
 
-import { useApplyWaveEnv } from './wave-apply'
-import { WaveColumn, WaveColumns, WaveRow } from './wave-settings-parts'
+import { useWaveEnvPart, WaveCheckRow, WaveFill, WaveRows } from './wave-settings-parts'
 
 /** Секрет подписи: только латинские буквы и цифры, 48 символов (нужно не меньше 32). */
 const generateSecret = () => {
@@ -30,19 +29,19 @@ export function WaveWebhookCardWidget({ items }: { items: TWaveEnvItems }) {
         secret: ''
     }))
     const [form, setForm] = useState(initial)
-    const { apply, busy } = useApplyWaveEnv()
     const { mutate: sendTest, isPending: testing } = useTestWaveWebhook()
     const secretSaved = items.WEBHOOK_SECRET_HEADER?.hasValue ?? false
-    const dirty = JSON.stringify(form) !== JSON.stringify(initial)
+    const off = !form.enabled
 
-    const save = () => {
-        const values: Record<string, string> = {
+    useWaveEnvPart('webhook', {
+        dirty: JSON.stringify(form) !== JSON.stringify(initial),
+        collect: () => ({
             WEBHOOK_ENABLED: String(form.enabled),
-            WEBHOOK_URL: form.url.trim()
-        }
-        if (form.secret) values.WEBHOOK_SECRET_HEADER = form.secret
-        void apply(values)
-    }
+            WEBHOOK_URL: form.url.trim(),
+            ...(form.secret ? { WEBHOOK_SECRET_HEADER: form.secret } : {})
+        }),
+        reset: () => setForm(initial)
+    })
 
     const test = () =>
         sendTest(
@@ -73,97 +72,105 @@ export function WaveWebhookCardWidget({ items }: { items: TWaveEnvItems }) {
                 title={wt('Webhook')}
             />
             <SettingsCardShared.Content>
-                <WaveColumns cols={3}>
-                    <WaveColumn>
-                        <WaveRow
-                            control={
-                                <Switch
-                                    checked={form.enabled}
-                                    color="teal.8"
+                <WaveRows valueWidth={320}>
+                    <WaveCheckRow
+                        description={wt(
+                            'Needed only if you have a bot or service that waits for events'
+                        )}
+                        title={wt('Send events to the webhook')}
+                        toggle={
+                            <Switch
+                                aria-label={wt('Send events to the webhook')}
+                                checked={form.enabled}
+                                color="teal.8"
+                                onChange={(e) => {
+                                    const enabled = e.currentTarget.checked
+                                    setForm((prev) => ({ ...prev, enabled }))
+                                }}
+                                size="md"
+                            />
+                        }
+                    />
+                    <WaveCheckRow
+                        description={wt('HTTPS address that will receive events')}
+                        title={wt('Address')}
+                        value={
+                            <WaveFill>
+                                <TextInput
+                                    aria-label={wt('Address')}
+                                    disabled={off}
                                     onChange={(e) => {
-                                        const enabled = e.currentTarget.checked
-                                        setForm((prev) => ({ ...prev, enabled }))
+                                        const url = e.currentTarget.value
+                                        setForm((prev) => ({ ...prev, url }))
                                     }}
-                                    size="md"
+                                    placeholder="https://bot.example.com/wave"
+                                    value={form.url}
                                 />
-                            }
-                            description={wt(
-                                'Needed only if you have a bot or service that waits for events'
-                            )}
-                            title={wt('Send events to the webhook')}
-                        />
-                    </WaveColumn>
-                    <WaveColumn>
-                        <TextInput
-                            description={wt('HTTPS address that will receive events')}
-                            disabled={!form.enabled}
-                            label={wt('Address')}
-                            onChange={(e) => {
-                                const url = e.currentTarget.value
-                                setForm((prev) => ({ ...prev, url }))
-                            }}
-                            placeholder="https://bot.example.com/wave"
-                            value={form.url}
-                        />
-                    </WaveColumn>
-                    <WaveColumn>
-                        <PasswordInput
-                            description={wt(
-                                'The receiver uses it to check that the event came from your panel'
-                            )}
-                            disabled={!form.enabled}
-                            label={wt('Signing secret')}
-                            onChange={(e) => {
-                                const secret = e.currentTarget.value
-                                setForm((prev) => ({ ...prev, secret }))
-                            }}
-                            placeholder={
-                                secretSaved ? wt('Saved — enter a new one to replace') : undefined
-                            }
-                            rightSection={
-                                <Tooltip label={wt('Generate new')}>
-                                    <ActionIcon
-                                        color="gray"
-                                        disabled={!form.enabled}
-                                        onClick={() =>
-                                            setForm((prev) => ({
-                                                ...prev,
-                                                secret: generateSecret()
-                                            }))
-                                        }
-                                        variant="subtle"
-                                    >
-                                        <TbRefresh size={16} />
-                                    </ActionIcon>
-                                </Tooltip>
-                            }
-                            value={form.secret}
-                        />
-                    </WaveColumn>
-                </WaveColumns>
+                            </WaveFill>
+                        }
+                    />
+                    <WaveCheckRow
+                        description={wt(
+                            'The receiver uses it to check that the event came from your panel'
+                        )}
+                        title={wt('Signing secret')}
+                        value={
+                            <WaveFill>
+                                <PasswordInput
+                                    aria-label={wt('Signing secret')}
+                                    disabled={off}
+                                    onChange={(e) => {
+                                        const secret = e.currentTarget.value
+                                        setForm((prev) => ({ ...prev, secret }))
+                                    }}
+                                    placeholder={
+                                        secretSaved
+                                            ? wt('Saved — enter a new one to replace')
+                                            : undefined
+                                    }
+                                    rightSection={
+                                        <Tooltip label={wt('Generate new')}>
+                                            <ActionIcon
+                                                color="gray"
+                                                disabled={off}
+                                                onClick={() =>
+                                                    setForm((prev) => ({
+                                                        ...prev,
+                                                        secret: generateSecret()
+                                                    }))
+                                                }
+                                                variant="subtle"
+                                            >
+                                                <TbRefresh size={16} />
+                                            </ActionIcon>
+                                        </Tooltip>
+                                    }
+                                    value={form.secret}
+                                />
+                            </WaveFill>
+                        }
+                    />
+                    <WaveCheckRow
+                        description={wt('A test event goes to the address above')}
+                        title={wt('Test event')}
+                        value={
+                            <WaveFill>
+                                <Button
+                                    color="gray"
+                                    disabled={off}
+                                    fullWidth
+                                    leftSection={<TbSend size={16} />}
+                                    loading={testing}
+                                    onClick={test}
+                                    variant="light"
+                                >
+                                    {wt('Send')}
+                                </Button>
+                            </WaveFill>
+                        }
+                    />
+                </WaveRows>
             </SettingsCardShared.Content>
-            <SettingsCardShared.Bottom>
-                <Group justify="space-between" mt="sm">
-                    <Button
-                        color="gray"
-                        disabled={!form.enabled}
-                        loading={testing}
-                        onClick={test}
-                        variant="light"
-                    >
-                        {wt('Send test event')}
-                    </Button>
-                    <Button
-                        color="teal"
-                        disabled={!dirty}
-                        loading={busy}
-                        onClick={save}
-                        variant="soft"
-                    >
-                        {wt('Save')}
-                    </Button>
-                </Group>
-            </SettingsCardShared.Bottom>
         </SettingsCardShared.Container>
     )
 }

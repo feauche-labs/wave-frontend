@@ -25,10 +25,18 @@ export const WAVE_TELEGRAM_CATEGORIES = [
         key: 'nodes',
         env: 'TELEGRAM_NOTIFY_NODES',
         label: 'Nodes',
-        hint: 'Node down and back online, node traffic',
+        hint: 'Failures, load, waves and node traffic',
+        // Связь с нодой, нагрузку и волны отслеживает мониторинг Wave (ключи wave.*): с подтверждением,
+        // восстановление приходит ответом. Мгновенные сообщения Ремны о связи выключены на сервере.
         events: [
-            ['node.connection_lost', 'Node unreachable'],
-            ['node.connection_restored', 'Node back online'],
+            ['wave.node_down', 'Node is not responding'],
+            ['wave.node_up', 'Node is back online (reply)'],
+            ['wave.wave', 'Wave: several nodes down together'],
+            ['wave.cpu_high', 'High load'],
+            ['wave.mem_high', 'Memory is full'],
+            ['wave.channel_high', 'Channel overloaded'],
+            ['wave.online_drop', 'Online dropped'],
+            ['wave.reminder', 'Reminders about failures that are not over'],
             ['node.traffic_notify', 'Node traffic limit'],
             ['node.created', 'Node created'],
             ['node.modified', 'Node changed'],
@@ -40,16 +48,13 @@ export const WAVE_TELEGRAM_CATEGORIES = [
     {
         key: 'crm',
         env: 'TELEGRAM_NOTIFY_CRM',
-        label: 'Node payments',
+        label: 'Billing',
         hint: 'Payment reminders',
+        // Напоминания биллинга Wave (как в nodeservice): «скоро оплата» без звука, «просрочено» — со звуком и
+        // раз в сутки, пока не продлят. Семь напоминаний Ремны (crm.infra_billing_*) выключены на сервере.
         events: [
-            ['crm.infra_billing_node_payment_in_7_days', 'Payment in 7 days'],
-            ['crm.infra_billing_node_payment_in_48hrs', 'Payment in 48 hours'],
-            ['crm.infra_billing_node_payment_in_24hrs', 'Payment in 24 hours'],
-            ['crm.infra_billing_node_payment_due_today', 'Payment due today'],
-            ['crm.infra_billing_node_payment_overdue_24hrs', 'Payment overdue by 24 hours'],
-            ['crm.infra_billing_node_payment_overdue_48hrs', 'Payment overdue by 48 hours'],
-            ['crm.infra_billing_node_payment_overdue_7_days', 'Payment overdue by 7 days']
+            ['wave.billing_soon', 'Payment soon'],
+            ['wave.billing_overdue', 'Payment overdue']
         ]
     },
     {

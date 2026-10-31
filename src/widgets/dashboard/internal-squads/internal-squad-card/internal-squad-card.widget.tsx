@@ -13,8 +13,8 @@ import {
 
 import { showModal } from '@shared/_modals/show-modal'
 import { WithDndSortable } from '@shared/hocs/with-dnd-sortable'
+import { waveCount } from '@shared/i18n/wave-count'
 import { EntityCardShared } from '@shared/ui/entity-card'
-import { formatInt } from '@shared/utils/misc'
 
 interface IProps {
     disableReordering?: boolean
@@ -70,9 +70,7 @@ export function InternalSquadCardWidget(props: IProps) {
                                         size="lg"
                                         variant="soft"
                                     >
-                                        {formatInt(inboundsCount, {
-                                            thousandSeparator: ','
-                                        })}
+                                        {waveCount(inboundsCount, 'inbounds')}
                                     </Badge>
                                 </Tooltip>
 
@@ -83,9 +81,7 @@ export function InternalSquadCardWidget(props: IProps) {
                                         size="lg"
                                         variant="soft"
                                     >
-                                        {formatInt(membersCount, {
-                                            thousandSeparator: ','
-                                        })}
+                                        {waveCount(membersCount, 'users')}
                                     </Badge>
                                 </Tooltip>
                             </Group>
@@ -93,6 +89,10 @@ export function InternalSquadCardWidget(props: IProps) {
                         title={internalSquad.name}
                     />
                 </EntityCardShared.Header>
+
+                <EntityCardShared.Footer uuid={internalSquad.uuid}>
+                    <EntityCardShared.Changed date={internalSquad.updatedAt} />
+                </EntityCardShared.Footer>
 
                 <EntityCardShared.Actions>
                     <EntityCardShared.Menu>

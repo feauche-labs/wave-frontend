@@ -92,83 +92,6 @@
     border: 1px solid rgb(255, 255, 255, 0.06);
 }
 
-/* Страница настроек: разделы списком слева (стоят на месте при прокрутке), карточки справа */
-.settingsLayout {
-    display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    align-items: start;
-    gap: 36px;
-}
-
-.rail {
-    position: sticky;
-    top: calc(var(--app-shell-header-height, 60px) + var(--mantine-spacing-md));
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.railTitle {
-    margin: 4px 14px 10px;
-    color: var(--mantine-color-dimmed);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-
-/* Пункты — в том же стиле, что меню в шапке */
-.railItem {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: 44px;
-    padding-inline: 14px;
-    border: 0;
-    border-radius: 8px;
-    background-color: transparent;
-    color: var(--mantine-color-dark-1);
-    font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: 500;
-    text-align: left;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-        color 0.15s ease,
-        background-color 0.15s ease;
-}
-
-.railItem:hover,
-.railItem:focus-visible {
-    color: var(--mantine-color-white);
-    background-color: rgb(255, 255, 255, 0.05);
-}
-
-.railItem[data-active],
-.railItem[data-active]:hover {
-    color: var(--mantine-color-white);
-    background-color: rgb(255, 255, 255, 0.08);
-}
-
-.railItem[data-active] svg {
-    color: var(--mantine-color-cyan-4);
-}
-
-.railDivider {
-    height: 1px;
-    margin: 12px 14px;
-    background: rgb(255, 255, 255, 0.06);
-}
-
-.setupGlyph {
-    color: var(--mantine-color-cyan-4);
-}
-
-.content {
-    min-width: 0;
-}
-
 /* Строка-кнопка «открыть ещё настройки» во всю ширину карточки */
 .linkRow {
     display: flex;
@@ -191,27 +114,102 @@
     cursor: not-allowed;
 }
 
-/* Узкий экран — список разделов встаёт строкой сверху и листается вбок */
-@media (max-width: 62em) {
-    .settingsLayout {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--mantine-spacing-md);
-    }
+/* Строка проверки: слева что это, справа — число одной ширины и переключатель на одной линии во всех строках */
+.checkRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--wave-value-w, 220px) 52px;
+    gap: 0 20px;
+    align-items: center;
+    /* Одна высота у всех строк во всех карточках — без исключений для первой и последней. */
+    height: 56px;
+}
 
-    .rail {
-        position: static;
-        flex-direction: row;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
+.checkRow + .checkRow {
+    border-top: 1px solid rgb(255, 255, 255, 0.06);
+}
 
-    .railTitle {
-        display: none;
-    }
+.checkValue {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+}
 
-    .railDivider {
-        width: 1px;
+/* Поле во всю ширину столбца значений (адрес, токен, список чисел) */
+.checkValue > .fill {
+    flex: 1;
+    min-width: 0;
+}
+
+.checkRange {
+    min-width: 64px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.checkToggle {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Одна полоса «Сохранить» на раздел: появляется при изменениях и прилипает к низу экрана */
+.saveBar {
+    position: sticky;
+    bottom: 12px;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid rgb(255, 255, 255, 0.1);
+    border-radius: var(--mantine-radius-md);
+    background: rgb(22, 27, 34, 0.92);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 -10px 40px rgb(0, 0, 0, 0.3);
+}
+
+.saveBarButton {
+    min-width: 140px;
+}
+
+@media (max-width: 48em) {
+    .checkRow {
+        grid-template-columns: minmax(0, 1fr) 52px;
+        gap: 10px 16px;
         height: auto;
-        margin: 6px;
+        padding-block: 10px;
+    }
+
+    .checkRow .checkValue {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: flex-start;
+    }
+
+    .saveBarButton {
+        flex: 1;
+    }
+}
+
+/* Сетка карточек раздела: две колонки на широком экране, одна — на узком */
+.settingsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+.settingsColumn {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+@media (max-width: 87.5em) {
+    .settingsGrid {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

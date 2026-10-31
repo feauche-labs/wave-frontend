@@ -1,4 +1,4 @@
-import { CopyButton, Menu } from '@mantine/core'
+import { CopyButton, Menu, Text } from '@mantine/core'
 import { GetSubscriptionTemplatesCommand } from '@remnawave/backend-contract'
 import { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -57,6 +57,12 @@ export function TemplatesCardWidget(props: IProps) {
                     </EntityCardShared.Icon>
                     <EntityCardShared.Content tags={template.tags} title={template.name} />
                 </EntityCardShared.Header>
+
+                <EntityCardShared.Footer uuid={template.uuid}>
+                    <Text c="dimmed" ff="monospace" size="xs">
+                        {template.encodedTemplateYaml ? 'YAML' : 'JSON'}
+                    </Text>
+                </EntityCardShared.Footer>
 
                 <EntityCardShared.Actions>
                     <EntityCardShared.Menu>

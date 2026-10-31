@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { HiChartPie, HiServer } from 'react-icons/hi'
 import { PiArrowsInCardinalFill, PiChartLine, PiListChecks, PiUsers } from 'react-icons/pi'
 import {
+    TbActivityHeartbeat,
+    TbListDetails,
     TbApi,
     TbLink,
     TbCirclesRelation,
@@ -20,6 +22,7 @@ import {
     TbWebhook
 } from 'react-icons/tb'
 
+import { useGetWaveIncidentsSummary } from '@shared/api/hooks/wave/wave-incidents.hooks'
 import { ROUTES } from '@shared/constants'
 import { wt } from '@shared/i18n/wave-translate'
 import { Logo } from '@shared/ui'
@@ -29,6 +32,8 @@ import { MenuItem } from './interfaces'
 
 export const useDesktopMenuSections = (): MenuItem[] => {
     const { t } = useTranslation()
+    // Wave: сколько событий по нодам активно — счётчик у «События» и точка у «Ноды».
+    const activeEvents = useGetWaveIncidentsSummary().data?.active ?? 0
 
     return useMemo<MenuItem[]>(
         () => [
@@ -73,6 +78,7 @@ export const useDesktopMenuSections = (): MenuItem[] => {
             {
                 header: t('constants.nodes'),
                 id: 'nodes',
+                alert: activeEvents > 0,
                 icon: HiServer,
                 section: [
                     {
@@ -80,6 +86,13 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                         href: ROUTES.DASHBOARD.MANAGEMENT.NODES,
                         icon: HiServer,
                         id: 'nodes-management'
+                    },
+                    {
+                        name: wt('Events'),
+                        href: ROUTES.DASHBOARD.MANAGEMENT.NODE_EVENTS,
+                        icon: TbActivityHeartbeat,
+                        id: 'node-events',
+                        badge: activeEvents
                     },
                     {
                         name: `${t('constants.node-plugins')} β`,
@@ -210,6 +223,12 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                 icon: TbTools,
                 section: [
                     {
+                        name: wt('Logs'),
+                        href: ROUTES.DASHBOARD.TOOLS.LOGS,
+                        icon: TbListDetails,
+                        id: 'wave-logs'
+                    },
+                    {
                         name: t('constants.hwid-inspector'),
                         href: ROUTES.DASHBOARD.TOOLS.HWID_INSPECTOR,
                         icon: TbDeviceAnalytics,
@@ -255,6 +274,6 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                 ]
             }
         ],
-        [t]
+        [t, activeEvents]
     )
 }

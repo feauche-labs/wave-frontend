@@ -12,10 +12,11 @@ import { showModal } from '@shared/_modals/show-modal'
 import { useGetComputedConfigProfile } from '@shared/api/hooks/config-profiles/config-profiles.query.hooks'
 import { ROUTES } from '@shared/constants'
 import { WithDndSortable } from '@shared/hocs/with-dnd-sortable'
+import { waveCount } from '@shared/i18n/wave-count'
 import { EntityCardShared } from '@shared/ui/entity-card'
+import { CountryFlag } from '@shared/ui/get-country-flag'
 import { XrayLogo } from '@shared/ui/logos'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
-import { formatInt } from '@shared/utils/misc'
 
 interface IProps {
     configProfile: GetConfigProfilesCommand.Response['response']['configProfiles'][number]
@@ -169,9 +170,7 @@ export function ConfigProfileCardWidget(props: IProps) {
                                         style={{ cursor: 'pointer' }}
                                         variant="soft"
                                     >
-                                        {formatInt(inboundsCount, {
-                                            thousandSeparator: ','
-                                        })}
+                                        {waveCount(inboundsCount, 'inbounds')}
                                     </Badge>
                                 </Tooltip>
 
@@ -192,9 +191,7 @@ export function ConfigProfileCardWidget(props: IProps) {
                                         }}
                                         variant="soft"
                                     >
-                                        {formatInt(nodesCount, {
-                                            thousandSeparator: ','
-                                        })}
+                                        {waveCount(nodesCount, 'nodes')}
                                     </Badge>
                                 </Tooltip>
                             </Group>
@@ -202,6 +199,26 @@ export function ConfigProfileCardWidget(props: IProps) {
                         title={configProfile.name}
                     />
                 </EntityCardShared.Header>
+
+                <EntityCardShared.Footer uuid={configProfile.uuid}>
+                    {configProfile.nodes.length > 0 && (
+                        <Group gap={4} wrap="nowrap">
+                            {configProfile.nodes.slice(0, 3).map((node) => (
+                                <Tooltip key={node.uuid} label={node.name} withArrow>
+                                    <span style={{ display: 'inline-flex' }}>
+                                        <CountryFlag countryCode={node.countryCode} />
+                                    </span>
+                                </Tooltip>
+                            ))}
+                            {configProfile.nodes.length > 3 && (
+                                <Text c="dimmed" size="xs">
+                                    +{configProfile.nodes.length - 3}
+                                </Text>
+                            )}
+                        </Group>
+                    )}
+                    <EntityCardShared.Changed date={configProfile.updatedAt} />
+                </EntityCardShared.Footer>
 
                 <EntityCardShared.Actions>
                     <EntityCardShared.Menu>
