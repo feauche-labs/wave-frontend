@@ -1,4 +1,15 @@
-import { ActionIcon, Badge, Box, Button, Card, Group, Menu, Text, ThemeIcon } from '@mantine/core'
+import {
+    ActionIcon,
+    Badge,
+    Box,
+    Button,
+    Card,
+    Checkbox,
+    Group,
+    Menu,
+    Text,
+    ThemeIcon
+} from '@mantine/core'
 import {
     TbArchive,
     TbArchiveOff,
@@ -68,7 +79,8 @@ export function WaveBillingCard({
     onDelete,
     onEdit,
     onExtend,
-    onHistory
+    onHistory,
+    selection
 }: {
     item: TWaveBillingItem
     now: number
@@ -77,15 +89,31 @@ export function WaveBillingCard({
     onEdit: () => void
     onExtend: () => void
     onHistory: () => void
+    /** Режим «выбрать несколько»: галочка у карточки, нажатие по карточке отмечает её. */
+    selection?: { checked: boolean; onToggle: () => void }
 }) {
     const archived = item.archivedAt !== null
     const hint = rubHint(item)
     const urgent = item.dueState === 'overdue' || item.dueState === 'today'
 
     return (
-        <Card className={classes.card} withBorder>
+        <Card
+            className={classes.card}
+            data-selectable={selection ? true : undefined}
+            data-selected={selection?.checked || undefined}
+            onClick={selection?.onToggle}
+            withBorder
+        >
             <WaveDueDot item={item} />
             <Group gap={10} wrap="nowrap">
+                {selection && (
+                    <Checkbox
+                        aria-label={tr('Select', 'Выбрать')}
+                        checked={selection.checked}
+                        onChange={selection.onToggle}
+                        onClick={(event) => event.stopPropagation()}
+                    />
+                )}
                 <WaveBillingIcon item={item} />
                 <Box miw={0} style={{ flex: 1 }}>
                     <Text c="white" fw={600} lh={1.3} truncate="end">

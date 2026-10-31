@@ -14,6 +14,10 @@ import {
 } from '@mantine/core'
 import { useInterval } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
+import {
+    WaveBillingBulkExtendModal,
+    WaveBillingSelectionBar
+} from '@widgets/wave-billing/wave-billing-bulk'
 import { WaveBillingCard } from '@widgets/wave-billing/wave-billing-card'
 import { WaveBillingExtendModal } from '@widgets/wave-billing/wave-billing-extend-modal'
 import { WaveBillingHistoryModal } from '@widgets/wave-billing/wave-billing-history-modal'
@@ -39,6 +43,7 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import {
     TbBuildingWarehouse,
+    TbChecks,
     TbCreditCard,
     TbDatabaseImport,
     TbPlus,
@@ -140,6 +145,21 @@ export function WaveBillingPage() {
     }, [])
 
     const [search, setSearch] = useState('')
+    // «Выбрать несколько» — продлить разом.
+    const [selecting, setSelecting] = useState(false)
+    const [selected, setSelected] = useState<Set<string>>(() => new Set())
+    const [bulkOpen, setBulkOpen] = useState(false)
+    const toggleSelected = (id: string) =>
+        setSelected((prev) => {
+            const next = new Set(prev)
+            if (next.has(id)) next.delete(id)
+            else next.add(id)
+            return next
+        })
+    const stopSelecting = () => {
+        setSelecting(false)
+        setSelected(new Set())
+    }
     const [kind, setKind] = useState<'all' | TWaveBillingKind>('all')
     const [period, setPeriod] = useState<TWaveBillingStatPeriod>('month')
     // Окна держат последнюю оплату и после закрытия — чтобы не мигали пустыми, пока уезжают.
@@ -441,6 +461,21 @@ export function WaveBillingPage() {
                                     value={kindItems.some((k) => k.value === kind) ? kind : 'all'}
                                 />
                             )}
+                            {view === 'items' && list.length > 1 && (
+                                <Button
+                                    color={selecting ? 'cyan' : 'gray'}
+                                    leftSection={<TbChecks size={16} />}
+                                    ml="auto"
+                                    onClick={() =>
+                                        selecting ? stopSelecting() : setSelecting(true)
+                                    }
+                                    variant="light"
+                                >
+                                    {selecting
+                                        ? tr('Done selecting', 'Закончить выбор')
+                                        : tr('Select several', 'Выбрать несколько')}
+                                </Button>
+                            )}
                         </Group>
 
                         {isLoading ? (
@@ -511,6 +546,14 @@ export function WaveBillingPage() {
                                         onEdit={() => setEditing(open(item))}
                                         onExtend={() => setExtending(open(item))}
                                         onHistory={() => setHistory(open(item))}
+                                        selection={
+                                            selecting && view === 'items'
+                                                ? {
+                                                      checked: selected.has(item.id),
+                                                      onToggle: () => toggleSelected(item.id)
+                                                  }
+                                                : undefined
+                                        }
                                     />
                                 ))}
                             </div>
@@ -536,6 +579,22 @@ export function WaveBillingPage() {
                 onClose={() => setHistory(close)}
                 opened={history.opened}
             />
+            <WaveBillingSelectionBar
+                count={selecting && view === 'items' ? selected.size : 0}
+                onClear={() => setSelected(new Set())}
+                onExtend={() => setBulkOpen(true)}
+            />
+            {bulkOpen && (
+                <WaveBillingBulkExtendModal
+                    items={(active?.items ?? []).filter((item) => selected.has(item.id))}
+                    onClose={() => setBulkOpen(false)}
+                    onDone={() => {
+                        setBulkOpen(false)
+                        stopSelecting()
+                    }}
+                    opened
+                />
+            )}
         </Page>
     )
 }
