@@ -207,7 +207,7 @@ export function WaveBillingPage() {
             ),
             labels: { confirm: tr('Yes, delete', 'Да, удалить'), cancel: tr('Cancel', 'Отмена') },
             centered: true,
-            cancelProps: { color: 'gray', variant: 'subtle' },
+            cancelProps: { variant: 'subtle' },
             confirmProps: { color: 'red', variant: 'soft' },
             onConfirm: () => void waveBilling.remove(item.id).catch(() => undefined)
         })

@@ -531,7 +531,6 @@ function RestoreModal({
                 onClose()
             }}
             opened={!!item}
-            radius="lg"
             title={wt('Restore from backup')}
         >
             {item && (
@@ -579,7 +578,6 @@ function RestoreModal({
                     />
                     <Group justify="flex-end">
                         <Button
-                            color="gray"
                             onClick={() => {
                                 reset()
                                 onClose()
@@ -590,6 +588,7 @@ function RestoreModal({
                         </Button>
                         <Button
                             color="red"
+                            variant="soft"
                             disabled={
                                 confirm.trim().toUpperCase() !== CONFIRM_WORD ||
                                 !adminPassword ||
@@ -632,7 +631,7 @@ function DeleteModal({
     }
 
     return (
-        <Modal centered onClose={onClose} opened={!!item} radius="lg" title={wt('Delete backup?')}>
+        <Modal centered onClose={onClose} opened={!!item} title={wt('Delete backup?')}>
             {item && (
                 <Stack gap="md">
                     <Text size="sm">
@@ -640,10 +639,15 @@ function DeleteModal({
                         {wt('will be deleted from the server. This cannot be undone.')}
                     </Text>
                     <Group justify="flex-end">
-                        <Button color="gray" onClick={onClose} variant="subtle">
+                        <Button onClick={onClose} variant="subtle">
                             {wt('Cancel')}
                         </Button>
-                        <Button color="red" loading={busy} onClick={() => void remove(item.name)}>
+                        <Button
+                            color="red"
+                            loading={busy}
+                            onClick={() => void remove(item.name)}
+                            variant="soft"
+                        >
                             {wt('Delete')}
                         </Button>
                     </Group>
@@ -680,7 +684,6 @@ function RestoreProgress({
             onClose={onClose}
             opened
             overlayProps={{ backgroundOpacity: 0.6, blur: 4 }}
-            radius="lg"
             size="sm"
             withCloseButton={failed}
         >

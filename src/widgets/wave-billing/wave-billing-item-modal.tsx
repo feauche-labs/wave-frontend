@@ -1,6 +1,5 @@
 import {
     ActionIcon,
-    Avatar,
     Box,
     Button,
     Card,
@@ -36,7 +35,6 @@ import {
 } from '@shared/api/hooks/wave/wave-billing.hooks'
 import { CountryFlag } from '@shared/ui/get-country-flag'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
-import { faviconResolver } from '@shared/utils/misc'
 
 import { WaveDateTimeField } from './wave-billing-fields'
 import classes from './wave-billing.module.css'
@@ -50,6 +48,7 @@ import {
     rub,
     tr
 } from './wave-billing.texts'
+import { WaveProviderAvatar } from './wave-provider-avatar'
 
 const Optional = () => (
     <Text c="dimmed" component="span" fw={400} size="xs">
@@ -349,18 +348,21 @@ function ItemForm({
                         }
                         leftSection={
                             provider ? (
-                                <Avatar
-                                    radius="sm"
-                                    size={20}
-                                    src={faviconResolver(provider.faviconLink)}
-                                >
-                                    {provider.name.slice(0, 1)}
-                                </Avatar>
+                                <WaveProviderAvatar provider={provider} size={20} />
                             ) : undefined
                         }
                         nothingFoundMessage={tr('Nothing found', 'Ничего не найдено')}
                         onChange={setProviderUuid}
                         placeholder={tr('No provider', 'Без провайдера')}
+                        renderOption={({ option }) => {
+                            const found = providerOf(option.value)
+                            return (
+                                <Group gap={8} wrap="nowrap">
+                                    {found && <WaveProviderAvatar provider={found} size={20} />}
+                                    <Text size="sm">{option.label}</Text>
+                                </Group>
+                            )
+                        }}
                         searchable
                         style={{ flex: 1 }}
                         value={providerUuid}

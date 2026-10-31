@@ -1,7 +1,6 @@
 import {
     ActionIcon,
     Anchor,
-    Avatar,
     Box,
     Button,
     Card,
@@ -18,6 +17,7 @@ import {
 } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import { nodesCount, paymentsCount, tr } from '@widgets/wave-billing/wave-billing.texts'
+import { WaveProviderAvatar } from '@widgets/wave-billing/wave-provider-avatar'
 import { useEffect, useMemo, useState } from 'react'
 import {
     TbArrowBackUp,
@@ -43,7 +43,6 @@ import {
 import { ROUTES } from '@shared/constants'
 import { Page, PageHeaderShared } from '@shared/ui'
 import { CountryFlag } from '@shared/ui/get-country-flag'
-import { faviconResolver } from '@shared/utils/misc'
 
 const hostOf = (url: null | string) => {
     if (!url) return null
@@ -52,22 +51,6 @@ const hostOf = (url: null | string) => {
     } catch {
         return url
     }
-}
-
-function ProviderAvatar({ provider, size }: { provider: TWaveBillingProvider; size: number }) {
-    return (
-        <Avatar
-            alt={provider.name}
-            color="cyan"
-            radius="md"
-            size={size}
-            src={faviconResolver(provider.faviconLink)}
-            style={{ flexShrink: 0 }}
-            variant="light"
-        >
-            {provider.name.slice(0, 1).toUpperCase()}
-        </Avatar>
-    )
 }
 
 /**
@@ -135,7 +118,7 @@ export function WaveBillingProvidersPage() {
             ),
             labels: { confirm: tr('Delete', 'Удалить'), cancel: tr('Cancel', 'Отмена') },
             centered: true,
-            cancelProps: { color: 'gray', variant: 'subtle' },
+            cancelProps: { variant: 'subtle' },
             confirmProps: { color: 'red', variant: 'soft' },
             onConfirm: () => deleteProvider({ route: { uuid: provider.uuid } })
         })
@@ -255,7 +238,7 @@ export function WaveBillingProvidersPage() {
                                                 : undefined
                                     }}
                                 >
-                                    <ProviderAvatar provider={provider} size={32} />
+                                    <WaveProviderAvatar provider={provider} size={32} />
                                     <Box miw={0} style={{ flex: 1 }}>
                                         <Text c="white" fw={600} size="sm" truncate="end">
                                             {provider.name}
@@ -319,7 +302,7 @@ function ProviderCard({
                 style={{ borderBottom: '1px solid var(--mantine-color-dark-4)' }}
                 wrap="wrap"
             >
-                <ProviderAvatar provider={provider} size={44} />
+                <WaveProviderAvatar provider={provider} size={44} />
                 <Box miw={0} style={{ flex: '1 1 160px' }}>
                     <Text c="white" fw={700} size="lg" truncate="end">
                         {provider.name}

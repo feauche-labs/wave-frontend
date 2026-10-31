@@ -1,3 +1,4 @@
+import { CreateInfraProviderCommand, UpdateInfraProviderCommand } from '@remnawave/backend-contract'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 
@@ -159,6 +160,23 @@ const providerRowSchema = providerSchema.extend({
     note: z.string().nullable()
 })
 
+const providerIconSchema = z.object({
+    dataUrl: z.string().nullable(),
+    sourceUrl: z.string().nullable(),
+    manual: z.boolean(),
+    pending: z.boolean(),
+    reason: z.string().nullable()
+})
+
+const iconPreviewSchema = z.object({
+    iconDataUrl: z.string().nullable(),
+    sourceUrl: z.string().nullable(),
+    reason: z.string().nullable()
+})
+
+export type TWaveProviderIcon = z.infer<typeof providerIconSchema>
+export type TWaveProviderIconPreview = z.infer<typeof iconPreviewSchema>
+
 export type TWaveBillingKind = z.infer<typeof kindSchema>
 export type TWaveBillingCurrency = z.infer<typeof currencySchema>
 export type TWaveBillingUnit = z.infer<typeof unitSchema>
@@ -294,6 +312,36 @@ export function useGetWaveBillingImport() {
     })
 }
 
+export const WAVE_PROVIDER_ICONS_KEY = [...WAVE_BILLING_KEY, 'provider-icons'] as const
+
+/** Иконки провайдеров (панель сама берёт их с сайта); пока какие-то ищутся — перечитываем. */
+export function useGetWaveProviderIcons() {
+    return useQuery({
+        queryKey: WAVE_PROVIDER_ICONS_KEY,
+        queryFn: () =>
+            call(
+                () => instance.get('/api/wave/billing/providers/icons'),
+                z.object({ items: z.record(z.string(), providerIconSchema) })
+            ),
+        staleTime: 60_000,
+        refetchInterval: (query) =>
+            Object.values(query.state.data?.items ?? {}).some((icon) => icon.pending)
+                ? 3_000
+                : false
+    })
+}
+
+/** «hetzner.com» → «https://hetzner.com/». */
+export function normalizeSiteUrl(value: string): null | string {
+    const raw = value.trim()
+    if (!raw) return null
+    try {
+        return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).href
+    } catch {
+        return null
+    }
+}
+
 /** После любой правки — перечитать всё о биллинге (списки, итоги, прогноз, историю). */
 const refresh = () => queryClient.invalidateQueries({ queryKey: WAVE_BILLING_KEY })
 
@@ -352,6 +400,44 @@ export const waveBilling = {
         )
         void refresh()
         return result
+    },
+    previewProviderIcon: (siteUrl: string, iconUrl: null | string) =>
+        call(
+            () => instance.post('/api/wave/billing/providers/icon-preview', { siteUrl, iconUrl }),
+            iconPreviewSchema
+        ),
+    refreshProviderIcon: async (uuid: string, iconUrl: null | string) => {
+        const icon = await call(
+            () => instance.post(`/api/wave/billing/providers/${uuid}/icon`, { iconUrl }),
+            providerIconSchema
+        )
+        void queryClient.invalidateQueries({ queryKey: WAVE_PROVIDER_ICONS_KEY })
+        return icon
+    },
+    /** Провайдер в Ремне: сайт — и ссылка на кабинет, и откуда брать значок (как в nodeservice). */
+    createProvider: async (name: string, site: string) => {
+        const created = await call(
+            () =>
+                instance.post(CreateInfraProviderCommand.url, {
+                    name,
+                    faviconLink: site,
+                    loginUrl: site
+                }),
+            z.object({ uuid: z.string() }).passthrough()
+        )
+        return created.uuid
+    },
+    updateProvider: async (uuid: string, name: string, site: null | string) => {
+        await call(
+            () =>
+                instance.patch(UpdateInfraProviderCommand.url, {
+                    uuid,
+                    name,
+                    faviconLink: site,
+                    loginUrl: site
+                }),
+            z.unknown()
+        )
     },
     saveProviderNote: async (uuid: string, note: null | string) => {
         await call(

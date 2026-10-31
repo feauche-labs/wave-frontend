@@ -1607,5 +1607,8 @@
   "the nodes stay, they just leave the folder.": "ноды останутся, просто выйдут из папки.",
   "Copy ID": "Скопировать ID",
   "ID copied": "ID скопирован",
-  "Changed": "Изменён"
+  "Changed": "Изменён",
+  "New provider": "Новый провайдер",
+  "Edit provider": "Изменить провайдера",
+  "audit: Updated a provider icon": "Обновление иконки провайдера"
 }

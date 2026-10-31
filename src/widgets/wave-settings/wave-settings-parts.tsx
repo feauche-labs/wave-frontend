@@ -175,12 +175,12 @@ export function WaveNumberField({
                 min={min}
                 onChange={(next) => onChange(Number(next) || 0)}
                 rightSection={
-                    <Text c="dimmed" size="xs" ta="left" w="100%">
+                    <Text c="dimmed" pl={6} size="xs" ta="left" w="100%">
                         {unit}
                     </Text>
                 }
-                // Единица — в своей постоянной части поля, число не наезжает на неё.
-                rightSectionWidth={64}
+                // Единица — в своей постоянной части поля, число не наезжает на неё и не слипается с ней.
+                rightSectionWidth={70}
                 step={step ?? 1}
                 styles={{ input: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' } }}
                 value={value}

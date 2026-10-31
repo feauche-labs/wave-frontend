@@ -95,7 +95,6 @@ export function WaveApplyOverlay() {
             onClose={() => undefined}
             opened={phase !== 'idle'}
             overlayProps={{ backgroundOpacity: 0.6, blur: 4 }}
-            radius="lg"
             size="sm"
             withCloseButton={false}
         >

@@ -198,7 +198,7 @@ export function WaveFolderNodesList({
             ),
             labels: { confirm: wt('Delete'), cancel: wt('Cancel') },
             centered: true,
-            cancelProps: { color: 'gray', variant: 'subtle' },
+            cancelProps: { variant: 'subtle' },
             confirmProps: { color: 'red', variant: 'soft' },
             onConfirm: () => {
                 // Ноды папки встают на её место в списке.

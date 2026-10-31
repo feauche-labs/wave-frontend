@@ -13,12 +13,12 @@ import { TbCursorText, TbServer } from 'react-icons/tb'
 import { useNiceMantineModal } from '@shared/_modals/use-nice-modal'
 import { queryClient } from '@shared/api'
 import { QueryKeys, useCreateInfraBillingNode } from '@shared/api/hooks'
+import { wt } from '@shared/i18n/wave-translate'
 import { SelectBillingNodeShared } from '@shared/ui/infra-billing/select-billing-node/select-billing-node.shared'
 import { SelectInfraProviderShared } from '@shared/ui/infra-billing/select-infra-provider/select-infra-provider.shared'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { handleFormErrors } from '@shared/utils/misc'
 import { toUtcDayISO } from '@shared/utils/time-utils'
-import { wt } from '@shared/i18n/wave-translate'
 
 enum Mode {
     NAME = 'name',

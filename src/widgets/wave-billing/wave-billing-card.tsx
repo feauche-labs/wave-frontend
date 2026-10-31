@@ -1,15 +1,4 @@
-import {
-    ActionIcon,
-    Avatar,
-    Badge,
-    Box,
-    Button,
-    Card,
-    Group,
-    Menu,
-    Text,
-    ThemeIcon
-} from '@mantine/core'
+import { ActionIcon, Badge, Box, Button, Card, Group, Menu, Text, ThemeIcon } from '@mantine/core'
 import {
     TbArchive,
     TbArchiveOff,
@@ -23,7 +12,6 @@ import {
 
 import { showModal } from '@shared/_modals/show-modal'
 import { TWaveBillingItem } from '@shared/api/hooks/wave/wave-billing.hooks'
-import { faviconResolver } from '@shared/utils/misc'
 
 import classes from './wave-billing.module.css'
 import {
@@ -38,6 +26,7 @@ import {
     rubHint,
     tr
 } from './wave-billing.texts'
+import { WaveProviderAvatar } from './wave-provider-avatar'
 
 /** Иконка провайдера (с его сайта), а без провайдера — плитка с иконкой вида оплаты. */
 export function WaveBillingIcon({
@@ -47,21 +36,7 @@ export function WaveBillingIcon({
     item: Pick<TWaveBillingItem, 'kind' | 'provider'>
     size?: number
 }) {
-    if (item.provider) {
-        return (
-            <Avatar
-                alt={item.provider.name}
-                color="cyan"
-                radius="md"
-                size={size}
-                src={faviconResolver(item.provider.faviconLink)}
-                style={{ flexShrink: 0 }}
-                variant="light"
-            >
-                {item.provider.name.slice(0, 1).toUpperCase()}
-            </Avatar>
-        )
-    }
+    if (item.provider) return <WaveProviderAvatar provider={item.provider} size={size} />
     const Icon = KIND_ICON[item.kind]
     return (
         <ThemeIcon color="gray" radius="md" size={size} style={{ flexShrink: 0 }} variant="light">

@@ -135,7 +135,6 @@ export function WaveSetupWizard() {
             opened={opened}
             overlayProps={{ backgroundOpacity: 0.65, blur: 6 }}
             padding={0}
-            radius="lg"
             size={1080}
             styles={{ body: { padding: 0 } }}
             withCloseButton={false}
