@@ -6,7 +6,8 @@ import i18n from 'i18next'
 const FORMS = {
     inbounds: { en: ['inbound', 'inbounds'], ru: ['инбаунд', 'инбаунда', 'инбаундов'] },
     nodes: { en: ['node', 'nodes'], ru: ['нода', 'ноды', 'нод'] },
-    users: { en: ['user', 'users'], ru: ['пользователь', 'пользователя', 'пользователей'] }
+    users: { en: ['user', 'users'], ru: ['пользователь', 'пользователя', 'пользователей'] },
+    cores: { en: ['core', 'cores'], ru: ['ядро', 'ядра', 'ядер'] }
 } as const
 
 export function waveCount(n: number, what: keyof typeof FORMS): string {

@@ -19,6 +19,8 @@ import {
 } from 'react-icons/pi'
 import { TbAlertCircle, TbPackage, TbPlugConnected } from 'react-icons/tb'
 
+import { waveCount } from '@shared/i18n/wave-count'
+import { wt, wtUnits } from '@shared/i18n/wave-translate'
 import { Logo } from '@shared/ui/logo'
 import { XrayLogo } from '@shared/ui/logos'
 import { prettifyBytesUtil, prettySiRealtimeBytesUtil } from '@shared/utils/bytes'
@@ -28,7 +30,6 @@ import { getNodeResetDaysUtil, getXrayUptimeUtil } from '@shared/utils/time-util
 import { NodeStatusBadgeWidget } from '../node-status-badge'
 import { IProps } from './interfaces'
 import classes from './NodeCard.module.css'
-import { wt, wtUnits } from '@shared/i18n/wave-translate'
 
 const getNodeColors = (node: IProps['node']) => {
     if (node.isDisabled) {
@@ -386,23 +387,23 @@ export const NodeCardWidget = memo((props: IProps) => {
                                 loadAvg ? (
                                     <Stack gap={0}>
                                         <Text fw={600} size="xs">
-                                            {`Load Average (${cpus} ${cpus === 1 ? 'core' : 'cores'})`}
+                                            {`${wt('Load average')} (${waveCount(cpus, 'cores')})`}
                                         </Text>
                                         <Text size="xs">
-                                            {`1 min: ${loadAvg[0].toFixed(2)} (${Math.round((loadAvg[0] / cpus) * 100)}%)`}
+                                            {`${wt('1 min')}: ${loadAvg[0].toFixed(2)} (${Math.round((loadAvg[0] / cpus) * 100)}%)`}
                                         </Text>
                                         <Text size="xs">
-                                            {`5 min: ${loadAvg[1].toFixed(2)} (${Math.round((loadAvg[1] / cpus) * 100)}%)`}
+                                            {`${wt('5 min')}: ${loadAvg[1].toFixed(2)} (${Math.round((loadAvg[1] / cpus) * 100)}%)`}
                                         </Text>
                                         <Text size="xs">
-                                            {`15 min: ${loadAvg[2].toFixed(2)} (${Math.round((loadAvg[2] / cpus) * 100)}%)`}
+                                            {`${wt('15 min')}: ${loadAvg[2].toFixed(2)} (${Math.round((loadAvg[2] / cpus) * 100)}%)`}
                                         </Text>
                                         <Text c="dimmed" mt={4} size="xs">
-                                            {'0–70% normal · 70–100% high · >100% overloaded'}
+                                            {wt('0–70% normal · 70–100% high · >100% overloaded')}
                                         </Text>
                                     </Stack>
                                 ) : (
-                                    'No data'
+                                    wt('No data')
                                 )
                             }
                             multiline
