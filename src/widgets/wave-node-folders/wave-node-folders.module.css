@@ -79,20 +79,53 @@
     padding-left: 18px;
 }
 
-/* Место, куда встанет перетаскиваемая строка, и куда она попадёт */
-.placeholder {
+/* Место, куда встанет перетаскиваемая строка, — её бледная копия, как в nodeservice */
+.ghost > [data-drag-overlay] {
+    opacity: 0.18 !important;
+}
+
+.header[data-ghost] {
+    opacity: 0.18;
+}
+
+/* Строка под курсором — с тенью; карточка ноды получает её от Ремны, шапка папки — здесь */
+.lifted {
+    position: relative;
+    transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Под заливкой карточки — сплошной фон, иначе сквозь неё видны строки ниже */
+.lifted > [data-drag-overlay] {
+    background-color: var(--mantine-color-dark-7) !important;
+}
+
+.header[data-lifted] {
+    border-color: var(--mantine-color-blue-4);
+    background: var(--mantine-color-dark-6);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
+}
+
+/* Куда ляжет нода: метка на верхнем крае строки под курсором */
+.dropHint {
     position: absolute;
-    inset: 0 0 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px dashed var(--mantine-color-cyan-6);
-    border-radius: var(--mantine-radius-md);
-    background: var(--mantine-color-cyan-light);
-    color: var(--mantine-color-cyan-2);
-    font-size: var(--mantine-font-size-sm);
-    font-weight: 500;
-    pointer-events: none;
+    top: -11px;
+    right: 56px;
+    z-index: 1;
+    padding: 2px 8px;
+    border: 1px solid var(--mantine-color-dark-3);
+    border-radius: var(--mantine-radius-sm);
+    background: var(--mantine-color-dark-6);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+    color: var(--mantine-color-gray-4);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+.dropHint[data-into] {
+    border-color: var(--mantine-color-cyan-7);
+    color: var(--mantine-color-cyan-3);
 }
 
 @media (max-width: 48em) {

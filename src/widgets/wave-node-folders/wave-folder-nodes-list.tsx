@@ -9,6 +9,7 @@ import {
     DragStartEvent
 } from '@dnd-kit/react'
 import { Box, Container, Text } from '@mantine/core'
+import { useReducedMotion } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
 import { GetNodesCommand } from '@remnawave/backend-contract'
 import { useWindowVirtualizer } from '@tanstack/react-virtual'
@@ -43,6 +44,9 @@ type TNode = GetNodesCommand.Response['response'][number]
 
 const COLLAPSED_KEY = 'wave-node-folders-collapsed'
 const EMPTY_NAMES: string[] = []
+/** Папка открывается и закрывается за 0,17 с — как в nodeservice. */
+const MOTION_MS = 170
+const MOTION_EASE = 'cubic-bezier(0.2, 0, 0, 1)'
 
 function readCollapsed(): Set<string> {
     try {
@@ -70,6 +74,15 @@ interface IDrag {
     startDepth: 0 | 1
 }
 
+/** Папку открывают или закрывают: её ноды выезжают из-под шапки или уезжают под неё. */
+interface IMotion {
+    folderId: string
+    /** Ноды папки сложены под шапкой: высота строки 0, прозрачные. */
+    folded: boolean
+    ids: ReadonlySet<string>
+    kind: 'close' | 'open'
+}
+
 /**
  * Wave: ноды с папками, как в nodeservice. Папки и ноды вне папок — в одном списке; папку и ноду тянут за ручку
  * справа. Ноду сдвигом вправо кладут в папку, влево — достают из неё. Свёрнутость папок помнит браузер, порядок
@@ -91,6 +104,10 @@ export function WaveFolderNodesList({
     onDraggingChange: (dragging: boolean) => void
 }) {
     const [collapsed, setCollapsed] = useState(readCollapsed)
+    const reduceMotion = useReducedMotion()
+    const [motion, setMotion] = useState<IMotion | null>(null)
+    // Номер текущего движения: отложенные шаги прежнего (папку нажали снова) ничего не делают.
+    const motionRef = useRef(0)
     const [editing, setEditing] = useState<null | string>(null)
     const nodeIds = useMemo(() => nodes.map((node) => node.uuid), [nodes])
     const byUuid = useMemo(() => new Map(nodes.map((node) => [node.uuid, node])), [nodes])
@@ -127,10 +144,22 @@ export function WaveFolderNodesList({
         if (listRef.current) setScrollMargin(listRef.current.offsetTop)
     }, [])
 
+    useEffect(
+        () => () => {
+            motionRef.current += 1
+        },
+        []
+    )
+
     const virtualizer = useWindowVirtualizer({
         count: rows.length,
-        estimateSize: (index) => (rows[index]?.kind === 'folder' ? 60 : isMobile ? 190 : 90),
-        overscan: 7,
+        estimateSize: (index) => {
+            const row = rows[index]
+            if (row && motion?.folded && motion.ids.has(row.id)) return 0
+            return row?.kind === 'folder' ? 60 : isMobile ? 190 : 90
+        },
+        // Пока папка открывается, соседние строки не пропадают на полпути, а доезжают.
+        overscan: motion ? 40 : 7,
         scrollMargin,
         getItemKey: (index) => rows[index]?.id ?? index
     })
@@ -174,18 +203,70 @@ export function WaveFolderNodesList({
         setRows(buildRows(result.order, next, collapsed))
     }
 
-    const toggle = (folderId: string) =>
-        setCollapsed((prev) => {
-            const next = new Set(prev)
-            if (next.has(folderId)) next.delete(folderId)
-            else next.add(folderId)
-            try {
-                localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]))
-            } catch {
-                // Браузер не даёт сохранить — папки просто откроются при следующем заходе.
-            }
-            return next
+    const saveCollapsed = (next: Set<string>) => {
+        setCollapsed(next)
+        try {
+            localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]))
+        } catch {
+            // Браузер не даёт сохранить — папки просто откроются при следующем заходе.
+        }
+    }
+
+    /** Какие папки закрыты, если доиграть текущее движение: закрываемая — уже закрыта. */
+    const settledCollapsed = () => {
+        const next = new Set(collapsed)
+        if (motion?.kind === 'close') next.add(motion.folderId)
+        return next
+    }
+
+    /** Шаг движения — через кадр (или через ms), если папку за это время не нажали снова. */
+    const later = (token: number, step: () => void, ms?: number) => {
+        const run = () => {
+            if (motionRef.current === token) step()
+        }
+        if (ms === undefined) requestAnimationFrame(() => requestAnimationFrame(run))
+        else window.setTimeout(run, ms)
+    }
+
+    const toggle = (folderId: string) => {
+        const token = ++motionRef.current
+        const current = settledCollapsed()
+        const opening = current.has(folderId)
+        const next = new Set(current)
+        if (opening) next.delete(folderId)
+        else next.add(folderId)
+        const ids = new Set(childrenOf(nodeIds, folders, folderId))
+        if (reduceMotion || !ids.size) {
+            setMotion(null)
+            saveCollapsed(next)
+            setRows(buildRows(nodeIds, folders, next))
+            return
+        }
+        // Открытие: ноды встают сложенными под шапкой и через кадр едут на место; закрытие — наоборот, а убираются
+        // из списка, когда доехали.
+        const shown = opening ? next : current
+        saveCollapsed(shown)
+        setRows(buildRows(nodeIds, folders, shown))
+        setMotion({
+            folderId,
+            folded: motion?.folderId === folderId ? motion.folded : opening,
+            ids,
+            kind: opening ? 'open' : 'close'
         })
+        later(token, () => {
+            setMotion((prev) => prev && { ...prev, folded: !opening })
+            later(
+                token,
+                () => {
+                    setMotion(null)
+                    if (opening) return
+                    saveCollapsed(next)
+                    setRows(buildRows(nodeIds, folders, next))
+                },
+                MOTION_MS + 30
+            )
+        })
+    }
 
     const deleteFolder = (folderId: string) =>
         modals.openConfirmModal({
@@ -219,13 +300,21 @@ export function WaveFolderNodesList({
         const id = String(event.operation.source?.id ?? '')
         const row = rows.find((candidate) => candidate.id === id)
         if (!row) return
+        // Папку ещё открывают или закрывают — доиграть сразу.
+        const settled = motion ? settledCollapsed() : collapsed
+        if (motion) {
+            motionRef.current += 1
+            setMotion(null)
+            saveCollapsed(settled)
+            if (row.kind === 'node') setRows(buildRows(nodeIds, folders, settled))
+        }
         draggingRef.current = true
         onDraggingChange(true)
         startXRef.current = pointerX(event.operation.activatorEvent) ?? 0
         setDx(0)
         setDrag({ id, kind: row.kind, startDepth: row.depth })
         // Папку переставляют среди папок и нод верхнего уровня — на время перетаскивания все папки свёрнуты.
-        if (row.kind === 'folder') setRows(buildRows(nodeIds, folders, collapsed, true))
+        if (row.kind === 'folder') setRows(buildRows(nodeIds, folders, settled, true))
     }
 
     const handleDragMove = (event: DragMoveEvent) => {
@@ -268,23 +357,22 @@ export function WaveFolderNodesList({
         if (row.kind === 'folder') {
             const folderId = folderOfHeader(row.id)
             return (
-                <div style={{ position: 'relative' }}>
-                    <WaveFolderHeader
-                        collapsed={collapsed.has(folderId) || drag?.kind === 'folder'}
-                        folderId={folderId}
-                        index={index}
-                        name={folderName.get(folderId) ?? ''}
-                        nodes={childrenOf(nodeIds, folders, folderId).flatMap(
-                            (uuid) => byUuid.get(uuid) ?? []
-                        )}
-                        onDelete={() => deleteFolder(folderId)}
-                        onEdit={() => setEditing(folderId)}
-                        onToggle={() => toggle(folderId)}
-                    />
-                    {isActive && (
-                        <div className={classes.placeholder}>{folderName.get(folderId)}</div>
+                <WaveFolderHeader
+                    collapsed={
+                        collapsed.has(folderId) ||
+                        drag?.kind === 'folder' ||
+                        (motion?.kind === 'close' && motion.folderId === folderId)
+                    }
+                    folderId={folderId}
+                    index={index}
+                    name={folderName.get(folderId) ?? ''}
+                    nodes={childrenOf(nodeIds, folders, folderId).flatMap(
+                        (uuid) => byUuid.get(uuid) ?? []
                     )}
-                </div>
+                    onDelete={() => deleteFolder(folderId)}
+                    onEdit={() => setEditing(folderId)}
+                    onToggle={() => toggle(folderId)}
+                />
             )
         }
 
@@ -294,7 +382,7 @@ export function WaveFolderNodesList({
         const depth = isActive && projection ? projection.depth : row.depth
         return (
             <Box className={depth === 1 ? classes.inFolder : undefined}>
-                <div style={{ position: 'relative' }}>
+                <div className={isActive ? classes.ghost : undefined}>
                     <NodeCardWidget
                         handleViewNode={handleViewNode}
                         index={index}
@@ -303,13 +391,6 @@ export function WaveFolderNodesList({
                         node={node}
                         pluginsName={names?.pluginsName}
                     />
-                    {isActive && projection && (
-                        <div className={classes.placeholder}>
-                            {projection.parent
-                                ? `${wt('Into the folder')} «${folderName.get(projection.parent) ?? ''}»`
-                                : wt('Outside folders')}
-                        </div>
-                    )}
                 </div>
             </Box>
         )
@@ -339,10 +420,19 @@ export function WaveFolderNodesList({
                             {virtualizer.getVirtualItems().map((virtualItem) => {
                                 const row = rows[virtualItem.index]
                                 if (!row) return null
+                                const moving = motion?.ids.has(row.id) ?? false
                                 return (
                                     <Box
                                         key={row.id}
                                         style={{
+                                            // Уходящие ноды гаснут быстрее, чем едут соседи, — не просвечивают сквозь них.
+                                            transition: motion
+                                                ? `transform ${MOTION_MS}ms ${MOTION_EASE}, opacity ${
+                                                      motion.kind === 'close' ? 110 : MOTION_MS
+                                                  }ms ${MOTION_EASE}`
+                                                : undefined,
+                                            opacity: moving && motion?.folded ? 0 : undefined,
+                                            pointerEvents: moving ? 'none' : undefined,
                                             position: 'absolute',
                                             marginLeft: isMobile ? '0px' : '16px',
                                             marginRight: isMobile ? '0px' : '16px',
@@ -364,7 +454,16 @@ export function WaveFolderNodesList({
                 </div>
                 <DragOverlay>
                     {dragged ? (
-                        <Container fluid pl={0} pr={0}>
+                        <div
+                            className={classes.lifted}
+                            style={{
+                                // Нода под курсором сдвигается вправо, когда ляжет в папку, и влево — когда выйдет.
+                                transform:
+                                    projection && drag
+                                        ? `translateX(${(projection.depth - drag.startDepth) * (isMobile ? 8 : 18)}px)`
+                                        : undefined
+                            }}
+                        >
                             <NodeCardWidget
                                 handleViewNode={handleViewNode}
                                 index={0}
@@ -376,10 +475,21 @@ export function WaveFolderNodesList({
                                 node={dragged}
                                 pluginsName={nodeNames.get(dragged.uuid)?.pluginsName}
                             />
-                        </Container>
+                            {projection && (
+                                <span
+                                    className={classes.dropHint}
+                                    data-into={projection.parent ? true : undefined}
+                                >
+                                    {projection.parent
+                                        ? `${wt('Into the folder')} «${folderName.get(projection.parent) ?? ''}»`
+                                        : wt('Outside folders')}
+                                </span>
+                            )}
+                        </div>
                     ) : draggedFolder ? (
                         <WaveFolderHeaderView
                             collapsed
+                            lifted
                             name={folderName.get(draggedFolder) ?? ''}
                             nodes={childrenOf(nodeIds, folders, draggedFolder).flatMap(
                                 (uuid) => byUuid.get(uuid) ?? []

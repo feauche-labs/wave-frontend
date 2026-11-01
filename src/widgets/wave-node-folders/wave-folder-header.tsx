@@ -26,8 +26,11 @@ export function folderSummary(nodes: TNode[]) {
 
 interface IViewProps {
     collapsed: boolean
+    /** Бледная копия на месте шапки, пока папку тянут. */
+    ghost?: boolean
     handleRef?: Ref<HTMLButtonElement>
-    hidden?: boolean
+    /** Копия под курсором — с тенью. */
+    lifted?: boolean
     name: string
     nodes: TNode[]
     onDelete?: () => void
@@ -39,8 +42,9 @@ interface IViewProps {
 /** Шапка папки без перетаскивания — и для списка, и для копии под курсором. */
 export function WaveFolderHeaderView({
     collapsed,
+    ghost,
     handleRef,
-    hidden,
+    lifted,
     name,
     nodes,
     onDelete,
@@ -55,8 +59,9 @@ export function WaveFolderHeaderView({
         <div
             className={classes.header}
             data-collapsed={collapsed || undefined}
+            data-ghost={ghost || undefined}
+            data-lifted={lifted || undefined}
             ref={rootRef}
-            style={hidden ? { opacity: 0 } : undefined}
         >
             {onToggle && (
                 <button
@@ -149,7 +154,10 @@ export function WaveFolderHeader({
     folderId,
     index,
     ...view
-}: Omit<IViewProps, 'handleRef' | 'hidden' | 'rootRef'> & { folderId: string; index: number }) {
+}: Omit<IViewProps, 'ghost' | 'handleRef' | 'lifted' | 'rootRef'> & {
+    folderId: string
+    index: number
+}) {
     const sortable = useSortable({
         id: headerId(folderId),
         index,
@@ -159,7 +167,7 @@ export function WaveFolderHeader({
         <WaveFolderHeaderView
             {...view}
             handleRef={sortable.handleRef}
-            hidden={sortable.isDragging}
+            ghost={sortable.isDragging}
             rootRef={sortable.ref}
         />
     )
