@@ -1,61 +1,291 @@
-/* Wave: главная — плитки показателей, тепловая карта онлайна, полосы загрузки */
-.tile {
-    height: 100%;
-}
+/* Wave: главная, «Статистика», «Ёмкость» — на цветах и рамках Ремны */
 
-.tileValue {
-    color: var(--mantine-color-white);
-    font-family: var(--mantine-font-family-monospace);
-    font-size: var(--mantine-font-size-xl);
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
+/* Крупное число в полосе итогов */
+.figure {
     overflow: hidden;
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
     text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
+/* Полоса итогов: числа через тонкие линии; линия у первого в строке прячется за край */
+.strip {
+    overflow: hidden;
+}
+
+.stripCell {
+    min-width: 0;
+    margin: -1px 0 0 -1px;
+    padding: 16px 20px;
+    border-top: 1px solid rgb(255 255 255 / 8%);
+    border-left: 1px solid rgb(255 255 255 / 8%);
+}
+
+.dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--dot-color);
+}
+
+.dot[data-live] {
+    animation: dotPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--dot-color) 25%, transparent);
+    }
+
+    50% {
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--dot-color) 6%, transparent);
+    }
+}
+
+.track {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 7%);
+}
+
+.fill {
+    height: 100%;
+    border-radius: 3px;
+}
+
+.empty {
+    display: grid;
+    place-items: center;
+    border: 1px dashed rgb(255 255 255 / 10%);
+    border-radius: var(--mantine-radius-sm);
+}
+
+/* «Требует внимания»: строки с цветной чертой слева */
+.attention {
+    position: relative;
+    padding: 12px 16px;
+}
+
+.attention + .attention {
+    border-top: 1px solid rgb(255 255 255 / 6%);
+}
+
+.attention::before {
+    position: absolute;
+    inset: 10px auto 10px 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--mantine-color-yellow-5);
+    content: '';
+}
+
+.attention[data-color='red']::before {
+    background: var(--mantine-color-red-5);
+}
+
+.attention[data-color='blue']::before {
+    background: var(--mantine-color-blue-5);
+}
+
+/* Тепловая карта: подпись дня + 24 часа */
 .heat {
     display: grid;
-    grid-template-columns: 28px repeat(24, minmax(0, 1fr));
+    grid-template-columns: 26px repeat(24, minmax(0, 1fr));
     gap: 3px;
 }
 
 .heatCell {
-    aspect-ratio: 1.6;
     min-height: 14px;
+    aspect-ratio: 1.6;
     border-radius: 4px;
+}
+
+.heatCell[data-empty] {
     background: rgb(255 255 255 / 3%);
 }
 
-.heatLabel {
+/* Строка ноды в таблице и на телефоне */
+.nodeRow {
+    cursor: pointer;
+    transition: background-color 120ms ease;
+}
+
+.nodeRow:hover {
+    background: rgb(255 255 255 / 3%);
+}
+
+.nodeLine {
     display: flex;
-    align-items: center;
-    color: var(--mantine-color-dimmed);
-    font-size: 11px;
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    text-align: left;
+    transition: background-color 120ms ease;
 }
 
-.heatHour {
-    color: var(--mantine-color-dimmed);
-    font-size: 10px;
-    text-align: center;
+.nodeLine + .nodeLine {
+    border-top: 1px solid rgb(255 255 255 / 6%);
 }
 
-.bar {
+.nodeLine:hover {
+    background: rgb(255 255 255 / 3%);
+}
+
+/* Карточка ноды в «Ёмкости» */
+.nodeTile {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid rgb(255 255 255 / 8%);
+    border-radius: var(--mantine-radius-md);
+    background: rgb(255 255 255 / 2%);
+    text-align: left;
+    transition:
+        border-color 150ms ease,
+        background-color 150ms ease;
+}
+
+.nodeTile:hover {
+    border-color: rgb(255 255 255 / 16%);
+    background: rgb(255 255 255 / 3.5%);
+}
+
+.nodeTile[data-down] {
+    border-color: color-mix(in srgb, var(--mantine-color-red-6) 40%, transparent);
+    background: color-mix(in srgb, var(--mantine-color-red-6) 6%, transparent);
+}
+
+.nodeTile[data-muted] {
+    opacity: 0.6;
+}
+
+.tileFoot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid rgb(255 255 255 / 6%);
+}
+
+/* Запас: занято сейчас / в пик — от предела */
+.capacity {
     position: relative;
-    height: 6px;
+    height: 8px;
     overflow: hidden;
-    border-radius: 3px;
+    border-radius: 4px;
     background: rgb(255 255 255 / 6%);
 }
 
-.barFill {
-    position: absolute;
-    inset: 0 auto 0 0;
-    border-radius: 3px;
+.capacity[data-thick] {
+    height: 14px;
+    border-radius: 7px;
 }
 
-.th {
+.capacityPeak,
+.capacityNow {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+}
+
+.capacityPeak {
+    background: color-mix(in srgb, var(--cap-color) 30%, transparent);
+}
+
+.capacityNow {
+    background: var(--cap-color);
+}
+
+.legendDot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 2px;
+}
+
+/* Сводка «Ёмкости»: слева запас парка, справа — кто ближе к пределу, пик, кто не отвечает */
+.hero {
+    background:
+        radial-gradient(
+            90% 160% at 0% 0%,
+            color-mix(in srgb, var(--mantine-color-cyan-6) 13%, transparent),
+            transparent 60%
+        ),
+        rgb(255 255 255 / 2%);
+}
+
+.heroGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+
+.heroValue {
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.heroSide {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    border-left: 1px solid rgb(255 255 255 / 8%);
+}
+
+.heroSide > * {
+    margin: 0;
+    border-left: none;
+}
+
+.heroSide > * + * {
+    border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+.heroSide > :first-child {
+    border-top: none;
+}
+
+@media (max-width: 62em) {
+    .heroGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .heroSide {
+        border-top: 1px solid rgb(255 255 255 / 8%);
+        border-left: none;
+    }
+}
+
+.attention[data-plain]::before {
+    display: none;
+}
+
+.nodeTile[role='button'] {
     cursor: pointer;
-    user-select: none;
-    white-space: nowrap;
+}
+
+.nodeTile:focus-visible {
+    outline: 2px solid var(--mantine-color-cyan-6);
+    outline-offset: 2px;
+}
+
+.nodeTile[role='button'] {
+    cursor: pointer;
+}
+
+.nodeTile:focus-visible {
+    outline: 2px solid var(--mantine-color-cyan-6);
+    outline-offset: 2px;
 }

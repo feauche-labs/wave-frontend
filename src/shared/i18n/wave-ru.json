@@ -1625,5 +1625,8 @@
   "audit: Added a reserve IP": "Добавление резервного IP",
   "audit: Removed a reserve IP": "Удаление резервного IP",
   "audit: Changed the order of reserve IPs": "Порядок резервных IP",
-  "audit: Switched a node to a reserve IP": "Переключение ноды на резервный IP"
+  "audit: Switched a node to a reserve IP": "Переключение ноды на резервный IP",
+  "Statistics": "Статистика",
+  "Capacity": "Ёмкость",
+  "Original home": "Оригинальная главная"
 }

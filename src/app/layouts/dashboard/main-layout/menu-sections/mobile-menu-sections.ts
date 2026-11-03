@@ -19,7 +19,10 @@ import {
     TbDeviceAnalytics,
     TbFlame,
     TbFolder,
+    TbChartBar,
+    TbGauge,
     TbHexagon,
+    TbLayoutDashboard,
     TbPackage,
     TbRadar2,
     TbRoute,
@@ -44,11 +47,30 @@ export const useMobileMenuSections = (): MenuItem[] => {
             header: t('constants.overview'),
             id: 'overview',
             section: [
+                // Wave: наша главная, статистика и ёмкость; главная Ремны, как была, — последним пунктом.
                 {
                     name: t('constants.home'),
                     href: ROUTES.DASHBOARD.HOME,
                     icon: PiStarDuotone,
                     id: 'home'
+                },
+                {
+                    name: wt('Statistics'),
+                    href: ROUTES.DASHBOARD.STATS,
+                    icon: TbChartBar,
+                    id: 'home-stats'
+                },
+                {
+                    name: wt('Capacity'),
+                    href: ROUTES.DASHBOARD.CAPACITY,
+                    icon: TbGauge,
+                    id: 'home-capacity'
+                },
+                {
+                    name: wt('Original home'),
+                    href: ROUTES.DASHBOARD.HOME_ORIGINAL,
+                    icon: TbLayoutDashboard,
+                    id: 'home-original'
                 }
             ]
         },

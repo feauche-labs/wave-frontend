@@ -28,6 +28,11 @@ import { WaveBillingProvidersPage } from '@pages/dashboard/wave-billing/wave-bil
 import { WaveBillingPage } from '@pages/dashboard/wave-billing/wave-billing.page'
 import { WaveEventPage } from '@pages/dashboard/wave-events/wave-event.page'
 import { WaveEventsPage } from '@pages/dashboard/wave-events/wave-events.page'
+import {
+    WaveCapacityPage,
+    WaveHomePage,
+    WaveStatsPage
+} from '@pages/dashboard/wave-home/wave-home.page'
 import { WaveLogsPage } from '@pages/dashboard/wave-logs/wave-logs.page'
 import { WaveSettingsPage } from '@pages/dashboard/wave-settings/wave-settings.page'
 import { NotFoundPageComponent } from '@pages/errors/4xx-error'
@@ -62,7 +67,11 @@ const router = createBrowserRouter(
 
                 <Route element={<MainLayout />} path={ROUTES.DASHBOARD.ROOT}>
                     <Route element={<Navigate replace to={ROUTES.DASHBOARD.HOME} />} index />
-                    <Route element={<HomePageConnector />} path={ROUTES.DASHBOARD.HOME} />
+                    {/* Wave: главная — наша (только важное); статистика и ёмкость рядом; главная Ремны — по своему адресу. */}
+                    <Route element={<WaveHomePage />} path={ROUTES.DASHBOARD.HOME} />
+                    <Route element={<WaveStatsPage />} path={ROUTES.DASHBOARD.STATS} />
+                    <Route element={<WaveCapacityPage />} path={ROUTES.DASHBOARD.CAPACITY} />
+                    <Route element={<HomePageConnector />} path={ROUTES.DASHBOARD.HOME_ORIGINAL} />
                     <Route element={<OpenEntityPage />} path={ROUTES.DASHBOARD.OPEN_ENTITY} />
 
                     <Route path={ROUTES.DASHBOARD.MANAGEMENT.ROOT}>

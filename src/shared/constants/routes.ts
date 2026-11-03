@@ -9,6 +9,10 @@ export const ROUTES = {
     DASHBOARD: {
         ROOT: '/dashboard',
         HOME: '/dashboard/home',
+        // Wave: статистика и ёмкость — пункты «Главной»; главная Ремны, как была, — там же, последним пунктом.
+        STATS: '/dashboard/stats',
+        CAPACITY: '/dashboard/capacity',
+        HOME_ORIGINAL: '/dashboard/home-original',
         OPEN_ENTITY: '/dashboard/open/:entity/:id',
         MANAGEMENT: {
             ROOT: '/dashboard/management',

@@ -20,12 +20,16 @@ const nowSchema = z.object({
         maintenance: z.number(),
         failing: z.number()
     }),
+    maintenanceNodes: z.array(
+        z.object({ uuid: z.string(), name: z.string(), until: z.string().nullable() })
+    ),
     online: z.object({
         now: n,
         typical: z.object({ low: z.number(), high: z.number() }).nullable()
     }),
     series: z.array(z.object({ t: z.string(), online: n, rxBps: n, txBps: n, memPercent: n })),
-    traffic: z.object({ rxBps: n, txBps: n })
+    /** Скорость сейчас, трафик с полуночи и вчера с полуночи до этого же часа (пояс панели). */
+    traffic: z.object({ rxBps: n, txBps: n, today: n, yesterday: n })
 })
 
 const window = z.object({ from: z.number(), to: z.number() }).nullable()
@@ -38,14 +42,21 @@ const statsSchema = z.object({
     collectedSince: z.string().nullable(),
     traffic: z.object({
         total: n,
+        /** Тот же срок раньше — для «+12 % к прошлой неделе». */
+        previous: n,
         days: z.array(
             z.object({
                 date: z.string(),
                 total: z.number(),
+                nodes: z.record(z.string(), z.number()),
                 from: z.string(),
                 to: z.string(),
                 partial: z.boolean()
             })
+        ),
+        /** По часам — только за сутки. */
+        hours: z.array(
+            z.object({ t: z.string(), total: z.number(), nodes: z.record(z.string(), z.number()) })
         )
     }),
     online: z.object({
@@ -54,7 +65,11 @@ const statsSchema = z.object({
         average: n,
         minimum: n,
         bucketSeconds: z.number(),
-        series: z.array(z.object({ t: z.string(), v: n }))
+        series: z.array(z.object({ t: z.string(), v: n })),
+        /** Тот же срок раньше по тем же корзинам; пусто — замеров тогда ещё не было. */
+        previous: z.array(n),
+        /** Онлайн каждой ноды по тем же корзинам — только за сутки. */
+        byNode: z.array(z.object({ uuid: z.string(), values: z.array(n) }))
     }),
     heatmap: z.object({
         cells: z.array(z.array(n)),
