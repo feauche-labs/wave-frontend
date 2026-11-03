@@ -1617,5 +1617,13 @@
   "5 min": "5 мин",
   "15 min": "15 мин",
   "0–70% normal · 70–100% high · >100% overloaded": "0–70% — норма · 70–100% — высокая · больше 100% — перегрузка",
-  "No data": "Нет данных"
+  "No data": "Нет данных",
+  "audit: Changed node thresholds": "Изменение порогов мониторинга ноды",
+  "audit: Put a node under maintenance": "Постановка ноды на обслуживание",
+  "audit: Ended node maintenance": "Окончание обслуживания ноды",
+  "audit: Changed the whitelist mark of a node": "Отметка «сервер белого списка»",
+  "audit: Added a reserve IP": "Добавление резервного IP",
+  "audit: Removed a reserve IP": "Удаление резервного IP",
+  "audit: Changed the order of reserve IPs": "Порядок резервных IP",
+  "audit: Switched a node to a reserve IP": "Переключение ноды на резервный IP"
 }

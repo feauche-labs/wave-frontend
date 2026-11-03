@@ -1,0 +1,61 @@
+/* Wave: главная — плитки показателей, тепловая карта онлайна, полосы загрузки */
+.tile {
+    height: 100%;
+}
+
+.tileValue {
+    color: var(--mantine-color-white);
+    font-family: var(--mantine-font-family-monospace);
+    font-size: var(--mantine-font-size-xl);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.heat {
+    display: grid;
+    grid-template-columns: 28px repeat(24, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.heatCell {
+    aspect-ratio: 1.6;
+    min-height: 14px;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 3%);
+}
+
+.heatLabel {
+    display: flex;
+    align-items: center;
+    color: var(--mantine-color-dimmed);
+    font-size: 11px;
+}
+
+.heatHour {
+    color: var(--mantine-color-dimmed);
+    font-size: 10px;
+    text-align: center;
+}
+
+.bar {
+    position: relative;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 6%);
+}
+
+.barFill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 3px;
+}
+
+.th {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}

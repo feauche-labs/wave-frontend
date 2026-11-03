@@ -3,7 +3,7 @@ import { UpdateNodeCommand } from '@remnawave/backend-contract'
 import { NodeDetailsCardWidget } from '@widgets/dashboard/nodes/node-details-card'
 import { NodeSystemCardWidget } from '@widgets/dashboard/nodes/node-system-card'
 import { motion } from 'motion/react'
-import { useEffect, useRef } from 'react'
+import { ReactNode, useEffect, useRef } from 'react'
 
 import { queryClient } from '@shared/api'
 import {
@@ -15,17 +15,22 @@ import {
     useGetNodeSecretKey,
     useUpdateNode
 } from '@shared/api/hooks'
-import { BaseNodeForm } from '@shared/ui/forms/nodes/base-node-form/base-node-form'
+import {
+    BaseNodeForm,
+    IWaveNodeFormParts
+} from '@shared/ui/forms/nodes/base-node-form/base-node-form'
 import { LoaderModalShared } from '@shared/ui/loader-modal'
 import { withNodeIpsErrors } from '@shared/ui/node-ips'
 
 interface IProps {
     nodeUuid: string
     onClose: () => void
+    /** Wave: окно ноды Wave вместо раскладки Ремны. */
+    wave?: (parts: IWaveNodeFormParts) => ReactNode
 }
 
 export const EditNodeByUuidModalContent = (props: IProps) => {
-    const { nodeUuid, onClose } = props
+    const { nodeUuid, onClose, wave } = props
 
     const isFormInitialized = useRef(false)
 
@@ -159,6 +164,7 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
             nodePlugins={nodePlugins.nodePlugins}
             nodeSystemCard={<NodeSystemCardWidget node={fetchedNode} />}
             secretKey={secretKey}
+            wave={wave}
         />
     )
 }

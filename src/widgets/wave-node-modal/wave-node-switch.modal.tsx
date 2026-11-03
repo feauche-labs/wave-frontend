@@ -1,0 +1,239 @@
+import { Alert, Box, Button, Group, Loader, Modal, Stack, Text, ThemeIcon } from '@mantine/core'
+import { GetNodeCommand } from '@remnawave/backend-contract'
+import { tr } from '@widgets/wave-billing/wave-billing.texts'
+import { useEffect, useState } from 'react'
+import { TbArrowsExchange, TbCheck, TbCpu, TbInfoCircle, TbServer, TbX } from 'react-icons/tb'
+
+import { queryClient } from '@shared/api'
+import { nodesQueryKeys } from '@shared/api/hooks'
+import { TWaveSwitchPlan, waveNodeReserve } from '@shared/api/hooks/wave/wave-node-reserve.hooks'
+import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
+
+import { reserveError } from './wave-node-reserve.texts'
+
+type TNode = GetNodeCommand.Response['response']
+type TPhase = 'done' | 'plan' | 'running'
+
+/**
+ * Wave: переключить ноду на резервный адрес. Сначала — что поменяется, потом — итог по шагам.
+ * Не сменился адрес ноды — хосты не трогаются.
+ */
+export function WaveNodeSwitchModal({
+    node,
+    onClose,
+    onSwitched,
+    to
+}: {
+    node: TNode
+    onClose: () => void
+    onSwitched?: (address: string) => void
+    to: null | string
+}) {
+    return (
+        <Modal
+            centered
+            onClose={onClose}
+            opened={to !== null}
+            size={560}
+            title={
+                <BaseOverlayHeader
+                    iconColor="cyan"
+                    IconComponent={TbArrowsExchange}
+                    iconVariant="soft"
+                    title={tr('Switch to a reserve IP', 'Переключить на резервный IP')}
+                />
+            }
+        >
+            {to && (
+                <SwitchBody
+                    key={to}
+                    node={node}
+                    onClose={onClose}
+                    onSwitched={onSwitched}
+                    to={to}
+                />
+            )}
+        </Modal>
+    )
+}
+
+function SwitchBody({
+    node,
+    onClose,
+    onSwitched,
+    to
+}: {
+    node: TNode
+    onClose: () => void
+    onSwitched?: (address: string) => void
+    to: string
+}) {
+    const [plan, setPlan] = useState<null | TWaveSwitchPlan>(null)
+    const [error, setError] = useState<null | string>(null)
+    const [phase, setPhase] = useState<TPhase>('plan')
+
+    useEffect(() => {
+        let alive = true
+        waveNodeReserve
+            .plan(node.uuid, to)
+            .then((value) => alive && setPlan(value))
+            .catch((reason: unknown) => alive && setError(reserveError(reason)))
+        return () => {
+            alive = false
+        }
+    }, [node.uuid, to])
+
+    const run = async () => {
+        setPhase('running')
+        try {
+            const result = await waveNodeReserve.switchTo(node.uuid, to)
+            setPlan(result)
+            if (result.steps[0]?.ok) onSwitched?.(result.to)
+            await queryClient.invalidateQueries({
+                queryKey: nodesQueryKeys.getNode({ uuid: node.uuid }).queryKey
+            })
+            void queryClient.invalidateQueries({ queryKey: nodesQueryKeys.getAllNodes.queryKey })
+        } catch (reason) {
+            setError(reserveError(reason))
+        } finally {
+            setPhase('done')
+        }
+    }
+
+    if (error) {
+        return (
+            <Stack gap="md">
+                <Alert color="red" icon={<TbX size={18} />} variant="light">
+                    {error}
+                </Alert>
+                <Group justify="flex-end">
+                    <Button onClick={onClose} variant="subtle">
+                        {tr('Close', 'Закрыть')}
+                    </Button>
+                </Group>
+            </Stack>
+        )
+    }
+
+    if (!plan) {
+        return (
+            <Group justify="center" py="xl">
+                <Loader size="sm" />
+            </Group>
+        )
+    }
+
+    const done = phase === 'done'
+    const failed = done && plan.steps.some((step) => step.ok === false)
+
+    return (
+        <Stack gap="md">
+            <Text size="sm">
+                {done
+                    ? failed
+                        ? tr(
+                              'Not everything worked out — see below.',
+                              'Получилось не всё — смотрите ниже.'
+                          )
+                        : tr(
+                              `«${node.name}» now works on ${plan.to}.`,
+                              `«${node.name}» теперь работает на ${plan.to}.`
+                          )
+                    : tr(
+                          `«${node.name}» will move from ${plan.from} to ${plan.to}. The node reconnects to the new address, hosts with the old address get the new one.`,
+                          `«${node.name}» переедет с ${plan.from} на ${plan.to}. Нода переподключится по новому адресу, хосты со старым адресом получат новый.`
+                      )}
+            </Text>
+
+            <Stack gap={6}>
+                {plan.steps.map((step, index) => {
+                    const Icon = step.kind === 'node' ? TbCpu : TbServer
+                    const status =
+                        step.ok === true
+                            ? { color: 'teal', text: tr('Done', 'Готово') }
+                            : step.ok === false
+                              ? {
+                                    color: 'red',
+                                    text:
+                                        step.error === 'skipped'
+                                            ? tr(
+                                                  'Not done — the node address did not change',
+                                                  'Не выполнялось — адрес ноды не сменился'
+                                              )
+                                            : tr('Failed', 'Не вышло')
+                                }
+                              : phase === 'running'
+                                ? { color: 'cyan', text: tr('Changing…', 'Меняю…') }
+                                : { color: 'gray', text: tr('Will change', 'Поменяется') }
+                    return (
+                        <Group gap="sm" key={`${step.kind}-${index}`} wrap="nowrap">
+                            <ThemeIcon
+                                color={step.kind === 'node' ? 'teal' : 'indigo'}
+                                size="md"
+                                variant="soft"
+                            >
+                                <Icon size={15} />
+                            </ThemeIcon>
+                            <Box miw={0} style={{ flex: 1 }}>
+                                <Text c="white" fw={500} size="sm" truncate="end">
+                                    {step.kind === 'node' ? tr('Node', 'Нода') : tr('Host', 'Хост')}{' '}
+                                    «{step.title}»
+                                </Text>
+                                <Text c="dimmed" ff="monospace" size="xs">
+                                    {step.detail}
+                                </Text>
+                            </Box>
+                            <Group gap={4} wrap="nowrap">
+                                {step.ok === true && (
+                                    <TbCheck color="var(--mantine-color-teal-5)" size={16} />
+                                )}
+                                {step.ok === false && (
+                                    <TbX color="var(--mantine-color-red-5)" size={16} />
+                                )}
+                                <Text c={status.color} size="xs">
+                                    {status.text}
+                                </Text>
+                            </Group>
+                        </Group>
+                    )
+                })}
+                {plan.steps.length === 1 && (
+                    <Text c="dimmed" size="xs">
+                        {tr('No hosts use the old address.', 'Хостов со старым адресом нет.')}
+                    </Text>
+                )}
+            </Stack>
+
+            <Alert color="gray" icon={<TbInfoCircle size={18} />} p="xs" variant="light">
+                {tr(
+                    'DNS records are not changed: if subscriptions go through a domain, update its A record yourself. The old address stays among the reserves, marked «Was the working address until…».',
+                    'DNS-записи не меняются: если подписки идут через домен, поменяйте его A-запись сами. Прежний адрес останется в резервных с пометкой «Был рабочим до …».'
+                )}
+            </Alert>
+
+            <Group gap="sm" justify="flex-end">
+                {done ? (
+                    <Button onClick={onClose} variant="subtle">
+                        {tr('Close', 'Закрыть')}
+                    </Button>
+                ) : (
+                    <>
+                        <Button disabled={phase === 'running'} onClick={onClose} variant="subtle">
+                            {tr('Cancel', 'Отмена')}
+                        </Button>
+                        <Button
+                            color="cyan"
+                            disabled={!!plan.blocked}
+                            leftSection={<TbArrowsExchange size={16} />}
+                            loading={phase === 'running'}
+                            onClick={run}
+                            variant="soft"
+                        >
+                            {tr('Switch', 'Переключить')}
+                        </Button>
+                    </>
+                )}
+            </Group>
+        </Stack>
+    )
+}

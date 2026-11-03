@@ -27,7 +27,7 @@ import {
     TbTimeline,
     TbTrash
 } from 'react-icons/tb'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 
 import {
     TWaveIncidentFilter,
@@ -82,7 +82,9 @@ function groupFeed(items: TWaveIncidentListItem[]) {
 export function WaveEventsPage() {
     const navigate = useNavigate()
     const [filter, setFilter] = useState<TWaveIncidentFilter>('all')
-    const [search, setSearch] = useState('')
+    // ?q= — поиск сразу задан (например, «Все» из окна ноды открывает события этой ноды).
+    const [searchParams] = useSearchParams()
+    const [search, setSearch] = useState(() => searchParams.get('q') ?? '')
     const [q] = useDebouncedValue(search.trim(), 400)
     const { data: summary, isLoading: summaryLoading } = useGetWaveIncidentsSummary()
     const [page, setPage] = useState(1)

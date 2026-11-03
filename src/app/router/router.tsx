@@ -29,7 +29,6 @@ import { WaveBillingPage } from '@pages/dashboard/wave-billing/wave-billing.page
 import { WaveEventPage } from '@pages/dashboard/wave-events/wave-event.page'
 import { WaveEventsPage } from '@pages/dashboard/wave-events/wave-events.page'
 import { WaveLogsPage } from '@pages/dashboard/wave-logs/wave-logs.page'
-import { NodeWindowPreviewPage } from '@pages/dashboard/wave-preview/node-window-preview.page'
 import { WaveSettingsPage } from '@pages/dashboard/wave-settings/wave-settings.page'
 import { NotFoundPageComponent } from '@pages/errors/4xx-error'
 import { ErrorPageComponent } from '@pages/errors/5xx-error'
@@ -131,12 +130,6 @@ const router = createBrowserRouter(
                         <Route
                             element={<WaveSettingsPage />}
                             path={ROUTES.DASHBOARD.MANAGEMENT.REMNAWAVE_SETTINGS}
-                        />
-
-                        {/* Wave: временная витрина окна ноды (убирается после выбора). */}
-                        <Route
-                            element={<NodeWindowPreviewPage />}
-                            path="/dashboard/management/wave-preview"
                         />
 
                         <Route path={ROUTES.DASHBOARD.MANAGEMENT.NODE_PLUGINS.ROOT}>

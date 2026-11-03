@@ -1,0 +1,232 @@
+/* Wave: окно ноды — паспорт слева, вкладки справа; на цветах и рамках Ремны */
+
+/* Окно целиком: постоянная высота, листается только содержимое вкладки. Края — вровень с краями окна Ремны. */
+.pw {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    height: min(840px, calc(100dvh - 90px));
+    margin: calc(-1 * var(--mantine-spacing-sm));
+    overflow: hidden;
+}
+
+/* Паспорт: чуть темнее окна, сверху мягкий отсвет цветом состояния */
+.pwSide {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px 18px 16px;
+    overflow-y: auto;
+    border-right: 1px solid rgb(255 255 255 / 6%);
+    background:
+        radial-gradient(
+            120% 60% at 0% 0%,
+            color-mix(in srgb, var(--state-color) 14%, transparent),
+            transparent 70%
+        ),
+        rgb(0 0 0 / 16%);
+}
+
+.pwDot {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--state-color);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--state-color) 18%, transparent);
+}
+
+.pwDot[data-live] {
+    animation: pwPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pwPulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--state-color) 20%, transparent);
+    }
+
+    50% {
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--state-color) 6%, transparent);
+    }
+}
+
+/* Сведения о сервере: подпись мелко, значение ниже */
+.pwFact + .pwFact {
+    margin-top: 11px;
+}
+
+.pwBtn {
+    border-color: rgb(255 255 255 / 8%);
+    background: rgb(255 255 255 / 3%);
+    font-weight: 500;
+}
+
+.pwBtn:hover {
+    background: rgb(255 255 255 / 6%);
+}
+
+.pwBtn[data-accent] {
+    border-color: color-mix(in srgb, var(--mantine-color-teal-6) 40%, transparent);
+    background: color-mix(in srgb, var(--mantine-color-teal-6) 12%, transparent);
+    color: var(--mantine-color-teal-3);
+}
+
+.pwBtn[data-on] {
+    border-color: color-mix(in srgb, var(--mantine-color-yellow-6) 40%, transparent);
+    background: color-mix(in srgb, var(--mantine-color-yellow-6) 12%, transparent);
+    color: var(--mantine-color-yellow-4);
+}
+
+.pwMain {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.pwTabBar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px 12px 20px;
+    border-bottom: 1px solid rgb(255 255 255 / 6%);
+}
+
+.body {
+    min-height: 0;
+    flex: 1;
+}
+
+.pwContent {
+    animation: pwFade 160ms ease both;
+}
+
+@keyframes pwFade {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Кнопки Ремны внизу («Ещё действия», «Сохранить») — вплотную, по краям правой части */
+.footer {
+    flex-shrink: 0;
+    padding: 0 var(--mantine-spacing-sm);
+}
+
+.footer > footer {
+    margin-top: 0 !important;
+}
+
+/* Крупные числа на «Статистике» — через тонкие линии */
+.pwNum {
+    padding: 0 24px;
+}
+
+.pwNum:first-child {
+    padding-left: 0;
+}
+
+.pwNum + .pwNum {
+    border-left: 1px solid rgb(255 255 255 / 8%);
+}
+
+/* Рамка графика */
+.panel {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid rgb(255 255 255 / 8%);
+    border-radius: var(--mantine-radius-md);
+    background: rgb(255 255 255 / 2%);
+}
+
+/* Метки «▲ пик ▼ минимум» у графика */
+.peaks {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 3px 10px;
+    border: 1px solid rgb(255 255 255 / 8%);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 3%);
+    white-space: nowrap;
+}
+
+.chartEmpty {
+    display: grid;
+    place-items: center;
+    border: 1px dashed rgb(255 255 255 / 10%);
+    border-radius: var(--mantine-radius-sm);
+}
+
+/* Строка списка (кто на ноде, события) */
+.row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: var(--mantine-radius-sm);
+    transition: background-color 120ms ease;
+}
+
+.row:hover {
+    background: rgb(255 255 255 / 4%);
+}
+
+.bar {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 6%);
+}
+
+.barFill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--mantine-color-cyan-6);
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+/* Узкий экран и телефон: всё одной прокруткой — паспорт с кнопками, под ним вкладки; «Сохранить» прилипает к низу */
+@media (max-width: 62em) {
+    .pw {
+        display: block;
+        height: auto;
+        overflow: visible;
+    }
+
+    .pwSide {
+        overflow: visible;
+        border-right: none;
+        border-bottom: 1px solid rgb(255 255 255 / 6%);
+    }
+
+    .pwMain {
+        display: block;
+    }
+
+    /* Кнопки Ремны всегда видны внизу экрана, пока листаете окно */
+    .footer {
+        position: sticky;
+        z-index: 5;
+        bottom: 0;
+    }
+
+    .pwNum {
+        padding: 0 14px;
+    }
+}
