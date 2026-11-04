@@ -46,6 +46,13 @@ export const ROUTES = {
             LOGS: '/dashboard/tools/logs',
             QUICK_OPEN: '/dashboard/tools/quick-open'
         },
+        // Wave: интеграции — DNS-записи (первым), DPI Checker, BS Checker
+        INTEGRATIONS: {
+            ROOT: '/dashboard/integrations',
+            DNS: '/dashboard/integrations/dns',
+            DPI: '/dashboard/integrations/dpi',
+            BS: '/dashboard/integrations/bschecker'
+        },
         TEMPLATES: {
             ROOT: '/dashboard/templates',
             TEMPLATES_BY_TYPE: '/dashboard/templates/:type',

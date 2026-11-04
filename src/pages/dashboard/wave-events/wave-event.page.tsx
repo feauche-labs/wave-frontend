@@ -1,5 +1,6 @@
 import {
     ActionIcon,
+    Anchor,
     Badge,
     Button,
     Card,
@@ -530,6 +531,11 @@ export function WaveEventPage() {
                                             <Text c="dimmed" size="xs">
                                                 {text.detail}
                                             </Text>
+                                        )}
+                                        {text.link && (
+                                            <Anchor component={Link} fz="xs" to={text.link.to}>
+                                                {text.link.label}
+                                            </Anchor>
                                         )}
                                     </Timeline.Item>
                                 )

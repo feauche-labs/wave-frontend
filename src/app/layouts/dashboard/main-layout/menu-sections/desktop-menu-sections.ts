@@ -1,4 +1,5 @@
 import { SUBSCRIPTION_TEMPLATE_TYPE } from '@remnawave/backend-contract'
+import { DnsIcon } from '@widgets/wave-integrations/integration-icons'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HiChartPie, HiServer } from 'react-icons/hi'
@@ -18,6 +19,7 @@ import {
     TbHexagon,
     TbLayoutDashboard,
     TbPackage,
+    TbPlugConnected,
     TbRadar2,
     TbRoute,
     TbStar,
@@ -279,6 +281,19 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                         href: ROUTES.DASHBOARD.TOOLS.QUICK_OPEN,
                         icon: TbLink,
                         id: 'quick-open'
+                    }
+                ]
+            },
+            {
+                header: wt('Integrations'),
+                id: 'integrations',
+                icon: TbPlugConnected,
+                section: [
+                    {
+                        name: wt('DNS records'),
+                        href: ROUTES.DASHBOARD.INTEGRATIONS.DNS,
+                        icon: DnsIcon,
+                        id: 'integrations-dns'
                     }
                 ]
             },

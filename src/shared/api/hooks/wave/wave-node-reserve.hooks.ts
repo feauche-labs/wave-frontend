@@ -95,7 +95,7 @@ const nodeCheckSchema = z.object({
 })
 
 const stepSchema = z.object({
-    kind: z.enum(['node', 'host']),
+    kind: z.enum(['node', 'host', 'dns']),
     title: z.string(),
     detail: z.string(),
     ok: z.boolean().nullable(),
@@ -106,6 +106,10 @@ const planSchema = z.object({
     from: z.string(),
     to: z.string(),
     blocked: z.string().nullable(),
+    /** DNS: подключён ли сервис записей и почему записи могли не прочитаться. */
+    dns: z
+        .object({ connected: z.boolean(), note: z.string().nullable() })
+        .default({ connected: false, note: null }),
     steps: z.array(stepSchema)
 })
 

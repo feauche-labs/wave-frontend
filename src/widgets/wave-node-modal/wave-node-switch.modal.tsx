@@ -2,7 +2,15 @@ import { Alert, Box, Button, Group, Loader, Modal, Stack, Text, ThemeIcon } from
 import { GetNodeCommand } from '@remnawave/backend-contract'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { useEffect, useState } from 'react'
-import { TbArrowsExchange, TbCheck, TbCpu, TbInfoCircle, TbServer, TbX } from 'react-icons/tb'
+import {
+    TbArrowsExchange,
+    TbCheck,
+    TbCpu,
+    TbInfoCircle,
+    TbServer,
+    TbWorld,
+    TbX
+} from 'react-icons/tb'
 
 import { queryClient } from '@shared/api'
 import { nodesQueryKeys } from '@shared/api/hooks'
@@ -147,7 +155,8 @@ function SwitchBody({
 
             <Stack gap={6}>
                 {plan.steps.map((step, index) => {
-                    const Icon = step.kind === 'node' ? TbCpu : TbServer
+                    const Icon =
+                        step.kind === 'node' ? TbCpu : step.kind === 'dns' ? TbWorld : TbServer
                     const status =
                         step.ok === true
                             ? { color: 'teal', text: tr('Done', 'Готово') }
@@ -155,7 +164,8 @@ function SwitchBody({
                               ? {
                                     color: 'red',
                                     text:
-                                        step.error === 'skipped'
+                                        step.error === 'skipped' ||
+                                        step.error === 'node_not_updated'
                                             ? tr(
                                                   'Not done — the node address did not change',
                                                   'Не выполнялось — адрес ноды не сменился'
@@ -168,7 +178,13 @@ function SwitchBody({
                     return (
                         <Group gap="sm" key={`${step.kind}-${index}`} wrap="nowrap">
                             <ThemeIcon
-                                color={step.kind === 'node' ? 'teal' : 'indigo'}
+                                color={
+                                    step.kind === 'node'
+                                        ? 'teal'
+                                        : step.kind === 'dns'
+                                          ? 'violet'
+                                          : 'indigo'
+                                }
                                 size="md"
                                 variant="soft"
                             >
@@ -176,12 +192,25 @@ function SwitchBody({
                             </ThemeIcon>
                             <Box miw={0} style={{ flex: 1 }}>
                                 <Text c="white" fw={500} size="sm" truncate="end">
-                                    {step.kind === 'node' ? tr('Node', 'Нода') : tr('Host', 'Хост')}{' '}
+                                    {step.kind === 'node'
+                                        ? tr('Node', 'Нода')
+                                        : step.kind === 'dns'
+                                          ? tr('DNS record', 'DNS-запись')
+                                          : tr('Host', 'Хост')}{' '}
                                     «{step.title}»
                                 </Text>
                                 <Text c="dimmed" ff="monospace" size="xs">
                                     {step.detail}
                                 </Text>
+                                {step.ok === false &&
+                                    step.kind === 'dns' &&
+                                    step.error &&
+                                    step.error !== 'skipped' &&
+                                    step.error !== 'node_not_updated' && (
+                                        <Text c="red.4" size="xs">
+                                            {step.error}
+                                        </Text>
+                                    )}
                             </Box>
                             <Group gap={4} wrap="nowrap">
                                 {step.ok === true && (
@@ -197,17 +226,38 @@ function SwitchBody({
                         </Group>
                     )
                 })}
-                {plan.steps.length === 1 && (
+                {!plan.steps.some((step) => step.kind === 'host') && (
                     <Text c="dimmed" size="xs">
                         {tr('No hosts use the old address.', 'Хостов со старым адресом нет.')}
                     </Text>
                 )}
             </Stack>
 
-            <Alert color="gray" icon={<TbInfoCircle size={18} />} p="xs" variant="light">
+            <Alert
+                color={plan.dns.note ? 'orange' : 'gray'}
+                icon={<TbInfoCircle size={18} />}
+                p="xs"
+                variant="light"
+            >
+                {plan.dns.note
+                    ? plan.dns.note
+                    : plan.dns.connected
+                      ? plan.steps.some((step) => step.kind === 'dns')
+                          ? tr(
+                                'DNS records with the old address change together with the node.',
+                                'DNS-записи со старым адресом поменяются вместе с нодой.'
+                            )
+                          : tr(
+                                'The connected DNS accounts have no records with the old address.',
+                                'В подключённых DNS-аккаунтах нет записей со старым адресом.'
+                            )
+                      : tr(
+                            'DNS services are not connected: if subscriptions go through a domain, change its A record yourself or connect Cloudflare / REG.RU in Integrations.',
+                            'DNS-сервисы не подключены: если подписки идут через домен, поменяйте его A-запись сами или подключите Cloudflare / REG.RU в «Интеграциях».'
+                        )}{' '}
                 {tr(
-                    'DNS records are not changed: if subscriptions go through a domain, update its A record yourself. The old address stays among the reserves, marked «Was the working address until…».',
-                    'DNS-записи не меняются: если подписки идут через домен, поменяйте его A-запись сами. Прежний адрес останется в резервных с пометкой «Был рабочим до …».'
+                    'The old address stays among the reserves, marked «Was the working address until…».',
+                    'Прежний адрес останется в резервных с пометкой «Был рабочим до …».'
                 )}
             </Alert>
 

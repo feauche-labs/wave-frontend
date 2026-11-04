@@ -1650,5 +1650,15 @@
   "Opens not everywhere in Russia — check once more in a minute": "Из России открывается не везде — проверить ещё раз через минуту",
   "Check from outside when the node is silent": "Проверять снаружи, когда нода не на связи",
   "Shows whether the server is off or only the link with the panel is lost": "Видно, выключен сервер или пропала только связь с панелью",
-  "Outside check": "Проверка снаружи"
+  "Outside check": "Проверка снаружи",
+  "Integrations": "Интеграции",
+  "DNS records": "DNS-записи",
+  "audit: Connected an integration": "Подключение интеграции",
+  "audit: Disconnected an integration": "Отключение интеграции",
+  "audit: Changed a DNS record": "Замена адреса DNS-записи",
+  "audit: Changed automatic replacement of a DNS record": "Автозамена DNS-записи",
+  "DNS record changes": "Замены DNS-записей",
+  "DNS record updated automatically": "DNS-запись обновлена сама",
+  "DNS record changed manually": "DNS-запись изменена вручную",
+  "DNS record not updated": "DNS-запись не обновлена"
 }

@@ -1,0 +1,42 @@
+/* Wave: DNS-записи — строки и карточки на цветах и рамках Ремны */
+
+.row {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: var(--mantine-radius-md);
+    transition: background 0.15s ease;
+}
+
+.row:hover {
+    background: rgb(255 255 255 / 4%);
+}
+
+.row:focus-visible {
+    outline: 2px solid var(--mantine-color-cyan-6);
+    outline-offset: -2px;
+}
+
+/* Столбцы строки: имя · адрес · нода · состояние · автозамена */
+.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1.4fr) 120px 90px;
+    gap: 12px;
+    align-items: center;
+}
+
+.head {
+    padding: 4px 12px 6px;
+}
+
+.divider {
+    height: 1px;
+    margin: 0 12px;
+    background: rgb(255 255 255 / 6%);
+}
+
+.attention {
+    padding: 10px 12px;
+    border-radius: var(--mantine-radius-md);
+    background: rgb(255 255 255 / 3%);
+}

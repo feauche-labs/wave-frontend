@@ -80,6 +80,18 @@ export const WAVE_TELEGRAM_CATEGORIES = [
         label: 'Torrent blocker',
         hint: 'Blocked torrent connections',
         events: [['torrent_blocker.report', 'Torrent blocker report']]
+    },
+    {
+        key: 'integrations',
+        env: 'TELEGRAM_NOTIFY_INTEGRATIONS',
+        label: 'Integrations',
+        hint: 'DNS record changes',
+        // Раздел Wave: замены DNS-записей — сама (адрес ноды сменился), вручную в панели и «не вышло».
+        events: [
+            ['wave.dns_auto', 'DNS record updated automatically'],
+            ['wave.dns_manual', 'DNS record changed manually'],
+            ['wave.dns_failed', 'DNS record not updated']
+        ]
     }
 ] as const
 

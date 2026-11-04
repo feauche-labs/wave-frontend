@@ -82,7 +82,7 @@ export const WAVE_SETUP_DEFAULTS: IWaveSetupValues = {
     tgTokenSaved: false,
     tgChat: '',
     tgTopic: '',
-    tgSend: ['users', 'nodes', 'crm', 'service'],
+    tgSend: ['users', 'nodes', 'crm', 'service', 'integrations'],
     bkFrequency: 'day',
     bkEveryHours: 6,
     bkTime: '03:00',

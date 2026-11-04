@@ -5,6 +5,7 @@ import {
     TWaveIncidentKind,
     TWaveIncidentStep
 } from '@shared/api/hooks/wave/wave-incidents.hooks'
+import { ROUTES } from '@shared/constants'
 
 /**
  * Wave: тексты событий нод — названия, шаги «Что происходило», длительности. Фразы с числами
@@ -199,10 +200,16 @@ export function statusLabel(incident: TWaveIncident): {
 }
 
 /** Шаг «Что происходило»: заголовок и строка подробностей. */
+/** Ссылка из события на запись (или на страницу) DNS. */
+const dnsLink = (record: unknown) => ({
+    label: record ? tr('Open the record', 'Открыть запись') : tr('Open DNS', 'Открыть DNS'),
+    to: `${ROUTES.DASHBOARD.INTEGRATIONS.DNS}${typeof record === 'string' && record ? `?record=${encodeURIComponent(record)}` : ''}`
+})
+
 export function stepText(
     step: TWaveIncidentStep,
     kind: TWaveIncidentKind
-): { detail?: string; title: string } {
+): { detail?: string; link?: { label: string; to: string }; title: string } {
     const d = step.data ?? {}
     const unit =
         kind === 'cpu_high'
@@ -336,7 +343,7 @@ export function stepText(
                     d.by === 'auto'
                         ? tr('automatically', 'само')
                         : `${tr('manually', 'вручную')}${d.user ? ` · ${d.user}` : ''}`
-                }`
+                }${d.dns ? ` · DNS: ${num(d.dns)}` : ''}`
             }
         case 'reserve_failed':
             return {
@@ -348,6 +355,98 @@ export function stepText(
                     d.reason && d.reason !== 'none_reachable'
                         ? `${tr('Remnawave did not change the address', 'Ремна не сменила адрес')}: ${d.reason}`
                         : `${tr('Checked addresses', 'Проверено адресов')}: ${num(d.tried)}`
+            }
+        case 'dns_auto':
+            return {
+                title: tr(
+                    `DNS record ${d.domain} updated automatically`,
+                    `DNS-запись ${d.domain} обновлена сама`
+                ),
+                detail: `${d.from} → ${d.to}`
+            }
+        case 'dns_auto_failed':
+            return {
+                title: tr(
+                    `Could not update DNS record ${d.domain}`,
+                    `Не удалось обновить DNS-запись ${d.domain}`
+                ),
+                detail: `${d.why ?? ''} ${tr('The panel will try again in a minute.', 'Панель повторит через минуту.')}`.trim(),
+                link: dnsLink(d.record)
+            }
+        case 'dns_old':
+            return {
+                title: tr(
+                    `DNS record ${d.domain} leads to the old address`,
+                    `DNS-запись ${d.domain} ведёт на старый адрес`
+                ),
+                detail: tr(
+                    `Automatic replacement is off for it. Replace ${d.from} with ${d.to} by hand or turn automatic replacement on.`,
+                    `Автозамена для неё не включена. Замените ${d.from} на ${d.to} вручную или включите автозамену.`
+                ),
+                link: dnsLink(d.record)
+            }
+        case 'dns_other':
+            return {
+                title: tr(
+                    `DNS record ${d.domain} leads to another address: ${d.content}`,
+                    `DNS-запись ${d.domain} ведёт на другой адрес: ${d.content}`
+                ),
+                detail: tr(
+                    'This is neither the old nor the new node address — check whether the record is needed.',
+                    'Это не прежний и не новый адрес ноды — проверьте, нужна ли запись.'
+                ),
+                link: dnsLink(d.record)
+            }
+        case 'dns_custom':
+            return {
+                title: tr(
+                    `DNS record ${d.domain} keeps its own address`,
+                    `DNS-запись ${d.domain} оставлена со своим адресом`
+                ),
+                detail: tr(
+                    `The node address is now ${d.address}, and the record leads to ${d.content} — it was set by hand.`,
+                    `Адрес ноды теперь ${d.address}, а запись ведёт на ${d.content} — его поставили вручную.`
+                ),
+                link: dnsLink(d.record)
+            }
+        case 'dns_already':
+            return {
+                title: tr(
+                    `DNS record ${d.domain} already leads to the new address`,
+                    `DNS-запись ${d.domain} уже ведёт на новый адрес`
+                )
+            }
+        case 'dns_none':
+            return {
+                title: tr(
+                    'The connected DNS accounts have no records of this node',
+                    'В подключённых DNS-аккаунтах нет записей этой ноды'
+                )
+            }
+        case 'dns_read_failed':
+            return {
+                title: tr('Could not read the DNS records', 'Не удалось прочитать DNS-записи'),
+                detail: `${d.why ?? ''} ${tr('The panel will try again in a minute.', 'Панель повторит через минуту.')}`.trim(),
+                link: dnsLink(null)
+            }
+        case 'dns_manual':
+            return {
+                title: tr(
+                    `DNS record ${d.domain} changed manually`,
+                    `DNS-запись ${d.domain} изменена вручную`
+                ),
+                detail: `${d.from} → ${d.to}`
+            }
+        case 'dns_own':
+            return {
+                title: tr(
+                    `DNS record ${d.domain}: own address set`,
+                    `DNS-запись ${d.domain}: поставлен свой адрес`
+                ),
+                detail: tr(
+                    `${d.from} → ${d.to} · instead of the address of node ${d.node}`,
+                    `${d.from} → ${d.to} · вместо адреса ноды ${d.node}`
+                )
             }
         case 'reserve_retry':
             return {
