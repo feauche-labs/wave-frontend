@@ -42,7 +42,30 @@ export function reserveError(error: unknown): string {
             'The node address is a domain — switch it in DNS.',
             'Адрес ноды — домен, переключают его в DNS.'
         ),
-        not_reserve: tr('This address is not in the reserve list.', 'Этого адреса нет в резервных.')
+        not_reserve: tr(
+            'This address is not in the reserve list.',
+            'Этого адреса нет в резервных.'
+        ),
+        not_checked: tr(
+            'Check the address first: switching only to an address that opened within the last day.',
+            'Сначала проверьте адрес: переключить можно только на тот, что открывался при проверке за последние сутки.'
+        ),
+        no_reserves: tr(
+            'Add at least one reserve address first.',
+            'Сначала добавьте хотя бы один резервный адрес.'
+        ),
+        check_not_public: tr(
+            'An address of an internal network — it cannot be checked from the internet.',
+            'Адрес внутренней сети — из интернета его не проверить.'
+        ),
+        check_limit: tr(
+            'Check-Host asks to wait — check again in a couple of minutes.',
+            'Check-Host просит подождать — проверьте ещё раз через пару минут.'
+        ),
+        check_failed: tr(
+            'Check-Host gave no result — try again in a couple of minutes.',
+            'Check-Host не дал итога — попробуйте ещё раз через пару минут.'
+        )
     }
     return texts[code] ?? (code || tr('Something went wrong.', 'Что-то пошло не так.'))
 }

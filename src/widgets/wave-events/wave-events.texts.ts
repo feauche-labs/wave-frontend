@@ -55,6 +55,8 @@ export function incidentDuration(incident: TWaveIncident): string {
 export const kindTitle = (kind: TWaveIncidentKind): string =>
     ({
         node_down: tr('Node is not responding', 'Нода не на связи'),
+        node_blocked: tr('Looks like a block', 'Похоже на блокировку'),
+        server_down: tr('Port is not responding', 'Порт не отвечает'),
         cpu_high: tr('High load', 'Высокая нагрузка'),
         mem_high: tr('Memory is full', 'Память заполнена'),
         channel_high: tr('Channel overloaded', 'Канал перегружен'),
@@ -100,9 +102,47 @@ export function paymentHintText(p: IWavePaymentHint): { text: string; title: str
           }
 }
 
+/** Итог проверки снаружи словами. */
+export const verdictLabel = (verdict: unknown): string =>
+    ({
+        reachable: tr('Opens from everywhere', 'Открывается отовсюду'),
+        russia_partial: tr('Partly unreachable from Russia', 'Из России открывается не везде'),
+        russia_unreachable: tr('Unreachable from Russia', 'Не открывается из России'),
+        port_unreachable: tr('Port is not responding anywhere', 'Порт не отвечает нигде')
+    })[String(verdict)] ?? tr('No full result', 'Нет полного результата')
+
+interface ICheckBriefPort {
+    foreignOk: number
+    foreignTotal: number
+    link: null | string
+    port: number
+    ruOk: number
+    ruTotal: number
+}
+
+/** «Порт 443 — Россия 0 из 3 · другие страны 3 из 3». */
+export function portCounts(port: Partial<ICheckBriefPort> | null | undefined): string {
+    if (!port || port.port === undefined) return ''
+    return `${tr('Port', 'Порт')} ${port.port} — ${tr('Russia', 'Россия')} ${num(port.ruOk)} ${tr('of', 'из')} ${num(port.ruTotal)} · ${tr('other countries', 'другие страны')} ${num(port.foreignOk)} ${tr('of', 'из')} ${num(port.foreignTotal)}`
+}
+
+/** Главный порт проверки из details.check / details.outside / details.checkBack события. */
+export const checkMainPort = (brief: unknown): ICheckBriefPort | null => {
+    const ports = (brief as { ports?: ICheckBriefPort[] } | null | undefined)?.ports
+    return Array.isArray(ports) && ports[0] ? ports[0] : null
+}
+
 export function incidentSummary(incident: TWaveIncident & { members?: TWaveIncident[] }): string {
     const d = incident.details
     switch (incident.kind) {
+        case 'node_blocked':
+        case 'server_down': {
+            const check = d.check as { verdict?: string } | undefined
+            const main = checkMainPort(check)
+            return [verdictLabel(check?.verdict), main ? portCounts(main).split(' — ')[1] : null]
+                .filter(Boolean)
+                .join(' · ')
+        }
         case 'node_down': {
             const base = d.reason
                 ? String(d.reason)
@@ -251,6 +291,73 @@ export function stepText(
                 title: tr(
                     'All nodes are back — the wave is over',
                     'Все ноды снова на связи — волна закончилась'
+                )
+            }
+        case 'outside_check': {
+            const partial = d.verdict === 'russia_partial' && Number(d.confirmed) === 1
+            return {
+                title: `${tr('Outside check', 'Проверка снаружи')}: ${verdictLabel(d.verdict).toLowerCase()}${
+                    partial
+                        ? ` · ${tr('confirmed by a repeat check', 'подтверждено повтором')}`
+                        : ''
+                }`,
+                detail: portCounts(d as Partial<ICheckBriefPort>) || undefined
+            }
+        }
+        case 'address_changed':
+            return {
+                title: tr('The node address was changed', 'Адрес ноды изменён'),
+                detail: `${d.from} → ${d.to} · ${tr('checking the new address', 'проверяем новый адрес')}`
+            }
+        case 'port_back_online_low':
+            return {
+                title: tr(
+                    'The port opens again — waiting for the online to come back',
+                    'Порт снова открывается — ждём, когда вернётся онлайн'
+                ),
+                detail: `${tr('Online', 'Онлайн')} ${num(d.online)} · ${tr('needed', 'нужно')} ${num(d.need)}`
+            }
+        case 'reach_back':
+            return {
+                title: tr('The node is reachable again', 'Нода снова доступна'),
+                detail: [
+                    portCounts(d as Partial<ICheckBriefPort>),
+                    d.online !== null && d.online !== undefined
+                        ? `${tr('online', 'онлайн')} ${num(d.online)}`
+                        : null
+                ]
+                    .filter(Boolean)
+                    .join(' · ')
+            }
+        case 'reserve_switched':
+            return {
+                title: tr('Switched to a reserve IP', 'Переключена на резервный IP'),
+                detail: `${d.from} → ${d.to} · ${
+                    d.by === 'auto'
+                        ? tr('automatically', 'само')
+                        : `${tr('manually', 'вручную')}${d.user ? ` · ${d.user}` : ''}`
+                }`
+            }
+        case 'reserve_failed':
+            return {
+                title: tr(
+                    'Reserve IPs do not respond — not switched',
+                    'Резервные IP не отвечают — не переключено'
+                ),
+                detail:
+                    d.reason && d.reason !== 'none_reachable'
+                        ? `${tr('Remnawave did not change the address', 'Ремна не сменила адрес')}: ${d.reason}`
+                        : `${tr('Checked addresses', 'Проверено адресов')}: ${num(d.tried)}`
+            }
+        case 'reserve_retry':
+            return {
+                title: tr(
+                    'Check-Host did not answer — reserve IPs not checked',
+                    'Check-Host не ответил — резервные IP не проверены'
+                ),
+                detail: tr(
+                    'The panel will try again in 10 minutes',
+                    'Панель попробует ещё раз через 10 минут'
                 )
             }
         case 'closed_manual':

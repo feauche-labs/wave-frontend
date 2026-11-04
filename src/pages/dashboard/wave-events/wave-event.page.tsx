@@ -17,6 +17,7 @@ import {
 import { modals } from '@mantine/modals'
 import { waveEventPath } from '@widgets/wave-events/wave-event-row'
 import {
+    checkMainPort,
     duration,
     groupTitle,
     incidentDuration,
@@ -26,8 +27,11 @@ import {
     paymentHintText,
     statusLabel,
     stepText,
-    timeLabel
+    timeLabel,
+    verdictLabel
 } from '@widgets/wave-events/wave-events.texts'
+import { WaveNodeCheckModal } from '@widgets/wave-node-modal/wave-node-check.modal'
+import { useState } from 'react'
 import {
     TbActivity,
     TbAlertTriangle,
@@ -35,9 +39,12 @@ import {
     TbCpu,
     TbCreditCard,
     TbExternalLink,
+    TbPlugConnectedX,
+    TbRadar,
     TbTrash,
     TbUsersGroup,
     TbWaveSine,
+    TbWorldOff,
     TbX
 } from 'react-icons/tb'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -65,6 +72,8 @@ const TONE_COLOR: Record<TWaveIncidentStep['tone'], string> = {
 
 const ICON = {
     node_down: TbAlertTriangle,
+    node_blocked: TbWorldOff,
+    server_down: TbPlugConnectedX,
     cpu_high: TbCpu,
     mem_high: TbCpu,
     channel_high: TbActivity,
@@ -91,6 +100,25 @@ function facts(incident: TWaveIncident): { label: string; value: string }[] {
         value: incident.telegram ? wt('Sent') : wt('Not sent')
     }
     switch (incident.kind) {
+        case 'node_blocked':
+        case 'server_down': {
+            const check = (d.checkBack ?? d.check) as { verdict?: string } | undefined
+            const main = checkMainPort(check)
+            return [
+                started,
+                lasted,
+                {
+                    label: main ? `${wt('Port')} ${main.port}` : wt('Port'),
+                    value: verdictLabel(check?.verdict)
+                },
+                {
+                    label: wt('Russia · other countries'),
+                    value: main
+                        ? `${num(main.ruOk)}/${num(main.ruTotal)} · ${num(main.foreignOk)}/${num(main.foreignTotal)}`
+                        : '—'
+                }
+            ]
+        }
         case 'node_down':
             return [
                 started,
@@ -260,6 +288,7 @@ export function WaveEventPage() {
     const navigate = useNavigate()
     const { data, isLoading } = useGetWaveIncident(uuid)
     const { close, remove } = useWaveIncidentActions()
+    const [checkOpened, setCheckOpened] = useState(false)
 
     if (isLoading || !data) {
         return (
@@ -310,11 +339,30 @@ export function WaveEventPage() {
             }
         })
 
+    // Проверка снаружи — у событий о связи и доступности: то же окно, что «Проверить › Адрес из России».
+    const outside =
+        !!incident.nodeUuid &&
+        !!node &&
+        (incident.kind === 'node_blocked' ||
+            incident.kind === 'server_down' ||
+            incident.kind === 'node_down')
+
     return (
         <Page title={isWave ? groupTitle(incident) : kindTitle(incident.kind)}>
             <PageHeaderShared
                 actions={
                     <Group gap="xs" wrap="nowrap">
+                        {outside && (
+                            <Button
+                                color="gray"
+                                leftSection={<TbRadar size={18} />}
+                                onClick={() => setCheckOpened(true)}
+                                size="md"
+                                variant="light"
+                            >
+                                {wt('Outside check')}
+                            </Button>
+                        )}
                         {incident.nodeUuid && node && (
                             <Button
                                 color="gray"
@@ -500,9 +548,14 @@ export function WaveEventPage() {
                                                   ? wt(
                                                         'Waiting for the node to answer several checks in a row'
                                                     )
-                                                  : wt(
-                                                        'Waiting for the value to go back to normal'
-                                                    )}
+                                                  : incident.kind === 'node_blocked' ||
+                                                      incident.kind === 'server_down'
+                                                    ? wt(
+                                                          'Checking every 5 minutes: waiting for the port to open and the online to come back'
+                                                      )
+                                                    : wt(
+                                                          'Waiting for the value to go back to normal'
+                                                      )}
                                         </Text>
                                     }
                                 />
@@ -532,6 +585,14 @@ export function WaveEventPage() {
                     </Stack>
                 </Grid.Col>
             </Grid>
+            {outside && incident.nodeUuid && (
+                <WaveNodeCheckModal
+                    nodeName={incident.nodeName ?? '—'}
+                    nodeUuid={incident.nodeUuid}
+                    onClose={() => setCheckOpened(false)}
+                    opened={checkOpened}
+                />
+            )}
         </Page>
     )
 }

@@ -8,6 +8,8 @@ import { handleRequestError } from '../../helpers'
 
 export const WAVE_INCIDENT_KINDS = [
     'node_down',
+    'node_blocked',
+    'server_down',
     'cpu_high',
     'mem_high',
     'channel_high',
@@ -79,6 +81,12 @@ const settingsSchema = z.object({
     waveEnabled: z.boolean(),
     waveMinNodes: z.number(),
     waveWindowMinutes: z.number(),
+    blockingEnabled: z.boolean(),
+    blockingPeriodHours: z.number(),
+    blockingPort: z.number(),
+    blockingOnDrop: z.boolean(),
+    blockingConfirmPartial: z.boolean(),
+    blockingOnDown: z.boolean(),
     reminderHours: z.number(),
     warnSilent: z.boolean(),
     repeatQuietMinutes: z.number(),

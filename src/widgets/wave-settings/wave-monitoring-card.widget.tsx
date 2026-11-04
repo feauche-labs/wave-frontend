@@ -2,7 +2,14 @@ import { Button, Group, Stack, Switch, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { ComponentType, useState } from 'react'
-import { TbBrandTelegram, TbCpu, TbPlugConnected, TbRestore, TbUsersGroup } from 'react-icons/tb'
+import {
+    TbBrandTelegram,
+    TbCpu,
+    TbPlugConnected,
+    TbRestore,
+    TbUsersGroup,
+    TbWorldSearch
+} from 'react-icons/tb'
 
 import {
     saveWaveMonitorSettings,
@@ -36,6 +43,12 @@ const DEFAULTS: Omit<TWaveMonitorSettings, 'timeZone'> = {
     waveEnabled: true,
     waveMinNodes: 2,
     waveWindowMinutes: 10,
+    blockingEnabled: true,
+    blockingPeriodHours: 24,
+    blockingPort: 0,
+    blockingOnDrop: true,
+    blockingConfirmPartial: true,
+    blockingOnDown: true,
     reminderHours: 8,
     warnSilent: true,
     repeatQuietMinutes: 10
@@ -171,6 +184,41 @@ const CARDS: ICard[] = [
                 title: 'Failed within',
                 description: 'Nodes that failed within this time count as one wave',
                 number: { key: 'waveWindowMinutes', min: 1, max: 120, unit: 'min' }
+            }
+        ]
+    },
+    {
+        title: 'Availability from Russia',
+        description: 'Check-Host opens the connection port from Russia and other countries',
+        Icon: TbWorldSearch,
+        color: 'grape',
+        rows: [
+            {
+                title: 'Check addresses on schedule',
+                description: 'Every address that often; while an event is open — every 5 minutes',
+                number: { key: 'blockingPeriodHours', min: 1, max: 168, unit: 'h' },
+                toggle: 'blockingEnabled'
+            },
+            {
+                title: 'Port to check',
+                description: '0 — the connection port of the node (usually 443)',
+                number: { key: 'blockingPort', min: 0, max: 65535, unit: '' }
+            },
+            {
+                title: 'Check when the online drops',
+                description: 'Tells a block, a dead server and just fewer people apart',
+                toggle: 'blockingOnDrop'
+            },
+            {
+                title: 'Repeat a partial block',
+                description: 'Opens not everywhere in Russia — check once more in a minute',
+                toggle: 'blockingConfirmPartial'
+            },
+            {
+                title: 'Check from outside when the node is silent',
+                description:
+                    'Shows whether the server is off or only the link with the panel is lost',
+                toggle: 'blockingOnDown'
             }
         ]
     },

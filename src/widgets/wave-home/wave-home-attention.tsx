@@ -20,7 +20,7 @@ import {
     PiWifiSlashDuotone,
     PiWrenchDuotone
 } from 'react-icons/pi'
-import { TbArrowsDownUp, TbWaveSine } from 'react-icons/tb'
+import { TbArrowsDownUp, TbPlugConnectedX, TbWaveSine, TbWorldOff } from 'react-icons/tb'
 import { useNavigate } from 'react-router'
 
 import { showModal } from '@shared/_modals/show-modal'
@@ -49,6 +49,8 @@ interface IAttention {
 
 const KIND_ICON: Record<TWaveIncidentKind, IconType> = {
     node_down: PiWifiSlashDuotone,
+    node_blocked: TbWorldOff,
+    server_down: TbPlugConnectedX,
     cpu_high: PiCpuDuotone,
     mem_high: PiMemoryDuotone,
     channel_high: TbArrowsDownUp,

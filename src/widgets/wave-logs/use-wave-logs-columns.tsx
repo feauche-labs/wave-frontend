@@ -1,7 +1,7 @@
 import { MRT_ColumnDef } from '@kastov/mantine-react-table-open'
 import { Badge, Group, Text, ThemeIcon, Tooltip } from '@mantine/core'
 import { useMemo } from 'react'
-import { TbKey, TbLogin, TbUserShield } from 'react-icons/tb'
+import { TbKey, TbLogin, TbRobot, TbUserShield } from 'react-icons/tb'
 
 import { TWaveAuditEntry } from '@shared/api/hooks/wave/wave-audit.hooks'
 import { wt } from '@shared/i18n/wave-translate'
@@ -75,13 +75,16 @@ export const useWaveLogsColumns = (lists: { actions: string[]; actors: string[] 
                             ? TbKey
                             : entry.actorType === 'admin'
                               ? TbUserShield
-                              : TbLogin
+                              : entry.actorType === 'system'
+                                ? TbRobot
+                                : TbLogin
                     return (
                         <Tooltip label={kind.label} withArrow>
                             <Group gap={6} wrap="nowrap">
                                 <Icon color={`var(--mantine-color-${kind.color}-4)`} size={16} />
                                 <Text size="sm" truncate="end">
-                                    {entry.actorName ?? '—'}
+                                    {entry.actorName ??
+                                        (entry.actorType === 'system' ? wt('Panel') : '—')}
                                 </Text>
                             </Group>
                         </Tooltip>

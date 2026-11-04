@@ -125,4 +125,6 @@ export const actorKind = (entry: TWaveAuditEntry) =>
         ? { label: wt('API token'), color: 'grape' }
         : entry.actorType === 'admin'
           ? { label: wt('Administrator'), color: 'cyan' }
-          : { label: wt('Login attempt'), color: 'gray' }
+          : entry.actorType === 'system'
+            ? { label: wt('The panel itself'), color: 'teal' }
+            : { label: wt('Login attempt'), color: 'gray' }

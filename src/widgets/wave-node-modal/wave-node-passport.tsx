@@ -18,7 +18,6 @@ import {
     Tooltip
 } from '@mantine/core'
 import { modals } from '@mantine/modals'
-import { notifications } from '@mantine/notifications'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { WaveProviderAvatar } from '@widgets/wave-billing/wave-provider-avatar'
 import { num } from '@widgets/wave-events/wave-events.texts'
@@ -42,7 +41,6 @@ import semver from 'semver'
 import { showModal } from '@shared/_modals/show-modal'
 import { useGetNodeMetadata } from '@shared/api/hooks'
 import { waveNodeMonitoring } from '@shared/api/hooks/wave/wave-node-monitoring.hooks'
-import { waveNodeReserve } from '@shared/api/hooks/wave/wave-node-reserve.hooks'
 import { OPEN_ENTITY } from '@shared/constants'
 import { useIsMobile } from '@shared/hooks'
 import { CopyEntityLinkButton } from '@shared/ui/copy-entity-link-button'
@@ -52,8 +50,8 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
 import { useExperimentalFeature } from '@entities/dashboard/view-preferences-store'
 
+import { WaveNodeCheckModal } from './wave-node-check.modal'
 import classes from './wave-node-modal.module.css'
-import { checkState } from './wave-node-reserve.texts'
 import { WaveNodeWhitelistToggle } from './wave-node-whitelist'
 import {
     INodeView,
@@ -173,7 +171,7 @@ export function WaveNodePassport({
     const traffic = useNodeTraffic(node)
     const isMobile = useIsMobile()
     const sshEnabled = useExperimentalFeature('sshTerminal')
-    const [checking, setChecking] = useState(false)
+    const [checkOpened, setCheckOpened] = useState(false)
     const [menu, setMenu] = useState<'check' | 'maintenance' | null>(null)
     const down = state.key === 'down'
     const info = node.system?.info
@@ -182,25 +180,6 @@ export function WaveNodePassport({
         node.versions?.xray ? `Xray ${node.versions.xray}` : null
     ].filter(Boolean)
 
-    const checkAddress = async () => {
-        setChecking(true)
-        try {
-            const result = await waveNodeReserve.checkPrimary(node.uuid)
-            const check = checkState(result.primaryCheck)
-            notifications.show({
-                color: check.color,
-                title: `${node.address} — ${check.label.toLowerCase()}`,
-                message: check.text || tr('Check finished', 'Проверка закончена')
-            })
-        } catch {
-            notifications.show({
-                color: 'red',
-                message: tr('Check-Host did not answer', 'Check-Host не ответил')
-            })
-        } finally {
-            setChecking(false)
-        }
-    }
     const startMaintenance = (minutes: null | number) =>
         void waveNodeMonitoring.startMaintenance(node.uuid, minutes)
 
@@ -388,9 +367,10 @@ export function WaveNodePassport({
                     <Menu
                         onChange={(opened) => setMenu(opened ? 'maintenance' : null)}
                         opened={menu === 'maintenance'}
-                        position="right-start"
+                        // На телефоне вправо некуда — меню под кнопкой, во всю её ширину.
+                        position={isMobile ? 'bottom' : 'right-start'}
                         shadow="md"
-                        width={220}
+                        width={isMobile ? 'target' : 220}
                         withinPortal
                     >
                         <Menu.Target>
@@ -442,9 +422,9 @@ export function WaveNodePassport({
                 <Menu
                     onChange={(opened) => setMenu(opened ? 'check' : null)}
                     opened={menu === 'check'}
-                    position="right-end"
+                    position={isMobile ? 'bottom' : 'right-end'}
                     shadow="md"
-                    width={290}
+                    width={isMobile ? 'target' : 290}
                     withinPortal
                 >
                     <Menu.Target>
@@ -453,7 +433,6 @@ export function WaveNodePassport({
                             fullWidth
                             justify="flex-start"
                             leftSection={<TbRadar size={16} />}
-                            loading={checking}
                             rightSection={<TbChevronRight size={14} />}
                             styles={MENU_BUTTON_STYLES}
                             variant="default"
@@ -463,7 +442,10 @@ export function WaveNodePassport({
                     </Menu.Target>
                     <Menu.Dropdown>
                         <Menu.Label>{tr('Is the node reachable', 'Доступна ли нода')}</Menu.Label>
-                        <Menu.Item leftSection={<TbRadar size={16} />} onClick={checkAddress}>
+                        <Menu.Item
+                            leftSection={<TbRadar size={16} />}
+                            onClick={() => setCheckOpened(true)}
+                        >
                             <Text fz="sm">{tr('Address from Russia', 'Адрес из России')}</Text>
                             <Text c="dimmed" fz="xs">
                                 {tr(
@@ -498,6 +480,13 @@ export function WaveNodePassport({
                     <GetActiveSessionsOnNodeFeature nodeUuid={node.uuid} />
                 </Group>
             </Stack>
+            <WaveNodeCheckModal
+                autoRun
+                nodeName={node.name}
+                nodeUuid={node.uuid}
+                onClose={() => setCheckOpened(false)}
+                opened={checkOpened}
+            />
         </Box>
     )
 }

@@ -8,7 +8,7 @@ import { handleRequestError } from '../../helpers'
 const entrySchema = z.object({
     id: z.string(),
     createdAt: z.string(),
-    actorType: z.enum(['admin', 'api', 'guest']),
+    actorType: z.enum(['admin', 'api', 'guest', 'system']),
     actorName: z.string().nullable(),
     action: z.string(),
     method: z.string(),
