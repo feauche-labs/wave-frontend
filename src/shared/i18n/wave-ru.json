@@ -1657,8 +1657,15 @@
   "audit: Disconnected an integration": "Отключение интеграции",
   "audit: Changed a DNS record": "Замена адреса DNS-записи",
   "audit: Changed automatic replacement of a DNS record": "Автозамена DNS-записи",
-  "DNS record changes": "Замены DNS-записей",
   "DNS record updated automatically": "DNS-запись обновлена сама",
   "DNS record changed manually": "DNS-запись изменена вручную",
-  "DNS record not updated": "DNS-запись не обновлена"
+  "DNS record not updated": "DNS-запись не обновлена",
+  "DNS record changes and DPI Checker results": "Замены DNS-записей и итоги проверок DPI Checker",
+  "DPI Checker check result": "Итог проверки DPI Checker",
+  "audit: Started a DPI check": "Запуск проверки DPI Checker",
+  "audit: Cancelled a DPI check": "Отмена проверки DPI Checker",
+  "audit: Changed the DPI check schedule": "Расписание проверок DPI Checker",
+  "audit: Changed the user for VLESS keys": "Пользователь для ключей VLESS",
+  "audit: Started a subnet probe": "Запуск зонда подсети",
+  "audit: Started scheduled DPI checks": "Проверки DPI Checker по расписанию"
 }

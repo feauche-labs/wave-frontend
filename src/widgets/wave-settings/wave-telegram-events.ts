@@ -85,12 +85,14 @@ export const WAVE_TELEGRAM_CATEGORIES = [
         key: 'integrations',
         env: 'TELEGRAM_NOTIFY_INTEGRATIONS',
         label: 'Integrations',
-        hint: 'DNS record changes',
-        // Раздел Wave: замены DNS-записей — сама (адрес ноды сменился), вручную в панели и «не вышло».
+        hint: 'DNS record changes and DPI Checker results',
+        // Раздел Wave: замены DNS-записей — сама (адрес ноды сменился), вручную в панели и «не вышло»; итоги
+        // проверок DPI Checker, запущенных из панели (вручную и по расписанию).
         events: [
             ['wave.dns_auto', 'DNS record updated automatically'],
             ['wave.dns_manual', 'DNS record changed manually'],
-            ['wave.dns_failed', 'DNS record not updated']
+            ['wave.dns_failed', 'DNS record not updated'],
+            ['wave.dpi_result', 'DPI Checker check result']
         ]
     }
 ] as const

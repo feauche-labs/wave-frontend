@@ -1,5 +1,5 @@
 import { SUBSCRIPTION_TEMPLATE_TYPE } from '@remnawave/backend-contract'
-import { DnsIcon } from '@widgets/wave-integrations/integration-icons'
+import { DnsIcon, DpiCheckerIcon } from '@widgets/wave-integrations/integration-icons'
 import { useTranslation } from 'react-i18next'
 import { HiChartPie, HiServer } from 'react-icons/hi'
 import {
@@ -293,6 +293,12 @@ export const useMobileMenuSections = (): MenuItem[] => {
                     href: ROUTES.DASHBOARD.INTEGRATIONS.DNS,
                     icon: DnsIcon,
                     id: 'integrations-dns'
+                },
+                {
+                    name: 'DPI Checker',
+                    href: ROUTES.DASHBOARD.INTEGRATIONS.DPI,
+                    icon: DpiCheckerIcon,
+                    id: 'integrations-dpi'
                 }
             ]
         }

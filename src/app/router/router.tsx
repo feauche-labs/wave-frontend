@@ -34,6 +34,7 @@ import {
     WaveStatsPage
 } from '@pages/dashboard/wave-home/wave-home.page'
 import { WaveDnsPage } from '@pages/dashboard/wave-integrations/wave-dns.page'
+import { WaveDpiPage } from '@pages/dashboard/wave-integrations/wave-dpi.page'
 import { WaveLogsPage } from '@pages/dashboard/wave-logs/wave-logs.page'
 import { WaveSettingsPage } from '@pages/dashboard/wave-settings/wave-settings.page'
 import { NotFoundPageComponent } from '@pages/errors/4xx-error'
@@ -74,6 +75,7 @@ const router = createBrowserRouter(
                     <Route element={<WaveCapacityPage />} path={ROUTES.DASHBOARD.CAPACITY} />
                     <Route element={<HomePageConnector />} path={ROUTES.DASHBOARD.HOME_ORIGINAL} />
                     <Route element={<WaveDnsPage />} path={ROUTES.DASHBOARD.INTEGRATIONS.DNS} />
+                    <Route element={<WaveDpiPage />} path={ROUTES.DASHBOARD.INTEGRATIONS.DPI} />
                     <Route
                         element={<Navigate replace to={ROUTES.DASHBOARD.INTEGRATIONS.DNS} />}
                         path={ROUTES.DASHBOARD.INTEGRATIONS.ROOT}

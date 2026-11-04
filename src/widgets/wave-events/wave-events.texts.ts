@@ -199,13 +199,21 @@ export function statusLabel(incident: TWaveIncident): {
     return { color: 'gray', label: other[by] ?? tr('Finished', 'Завершено') }
 }
 
-/** Шаг «Что происходило»: заголовок и строка подробностей. */
 /** Ссылка из события на запись (или на страницу) DNS. */
 const dnsLink = (record: unknown) => ({
     label: record ? tr('Open the record', 'Открыть запись') : tr('Open DNS', 'Открыть DNS'),
     to: `${ROUTES.DASHBOARD.INTEGRATIONS.DNS}${typeof record === 'string' && record ? `?record=${encodeURIComponent(record)}` : ''}`
 })
 
+/** Ссылка из события на итог проверки (или на страницу) DPI Checker. */
+const dpiLink = (check: unknown) => ({
+    label: check
+        ? tr('Open the check', 'Открыть проверку')
+        : tr('Open DPI Checker', 'Открыть DPI Checker'),
+    to: `${ROUTES.DASHBOARD.INTEGRATIONS.DPI}${typeof check === 'string' && check ? `?check=${encodeURIComponent(check)}` : ''}`
+})
+
+/** Шаг «Что происходило»: заголовок и строка подробностей. */
 export function stepText(
     step: TWaveIncidentStep,
     kind: TWaveIncidentKind
@@ -447,6 +455,31 @@ export function stepText(
                     `${d.from} → ${d.to} · instead of the address of node ${d.node}`,
                     `${d.from} → ${d.to} · вместо адреса ноды ${d.node}`
                 )
+            }
+        case 'dpi_started':
+            return {
+                title: tr('DPI Checker check started', 'Запущена проверка DPI Checker'),
+                detail: [
+                    d.mode === 'vpn' ? tr('by VLESS key', 'по ключу VLESS') : tr('by IP', 'по IP'),
+                    Number(d.pops) > 0
+                        ? `${tr('points', 'точек')}: ${num(d.pops)}`
+                        : tr('optimal points', 'оптимальные точки'),
+                    d.cost !== null && d.cost !== undefined ? `${num(d.cost, 3)} $` : null
+                ]
+                    .filter(Boolean)
+                    .join(' · '),
+                link: dpiLink(d.check)
+            }
+        case 'dpi_result':
+            return {
+                title: `${tr('DPI Checker result', 'Итог DPI Checker')}: ${d.verdict ?? '—'}`,
+                detail: [
+                    d.mode === 'vpn' ? tr('by VLESS key', 'по ключу VLESS') : tr('by IP', 'по IP'),
+                    d.source === 'schedule'
+                        ? tr('on schedule', 'по расписанию')
+                        : tr('from the panel', 'из панели')
+                ].join(' · '),
+                link: dpiLink(d.check)
             }
         case 'reserve_retry':
             return {
