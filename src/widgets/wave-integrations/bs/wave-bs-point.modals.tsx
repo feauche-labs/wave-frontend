@@ -29,7 +29,7 @@ import {
 import { useIsMobile } from '@shared/hooks'
 
 import { BsExitState } from './wave-bs-parts'
-import { until } from './wave-bs.texts'
+import { failText, probeErrorText, until } from './wave-bs.texts'
 
 /**
  * Wave: окна точек BS Checker — настройки подключения точки WebSocket (секреты: путь работает как пароль), история
@@ -42,8 +42,6 @@ export interface IBsPointApi {
     rentalCheck: (id: string) => Promise<TBsRentalCheck>
     rentalCheckResult: (id: string, checkId: string) => Promise<TBsRentalCheck>
 }
-
-const failText = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 function Copy({ value }: { value: string }) {
     return (
@@ -371,6 +369,11 @@ export function BsHistoryModal({
                 <Group justify="center" py="xl">
                     <Loader color="cyan" size="sm" />
                 </Group>
+            ) : query.isError ? (
+                // Сбой — словами, а не «пока ничего не записано».
+                <Alert color="red" variant="light">
+                    {failText(query.error)}
+                </Alert>
             ) : query.data?.length ? (
                 <Stack gap={0}>
                     {query.data.map((item, index) => (
@@ -467,6 +470,10 @@ function RentalCheckBody({ api, rental }: { api: IBsPointApi; rental: TBsRental 
         }
     }, [api, rental.id])
     const done = check && !['pending', 'running'].includes(check.status)
+    // Имя ноды у выхода — как в карточке аренды.
+    const nodeOf = (ip: string, port: number) =>
+        rental.targets.find((target) => target.host === ip && target.port === port)?.node?.name ??
+        null
     return (
         <Stack gap="sm">
             {error ? (
@@ -487,8 +494,15 @@ function RentalCheckBody({ api, rental }: { api: IBsPointApi; rental: TBsRental 
             {check?.results.map((row) => (
                 <Group gap="sm" justify="space-between" key={`${row.ip}:${row.port}`} wrap="nowrap">
                     <Stack gap={0} miw={0}>
-                        <Text c="white" ff="monospace" fz="sm">
-                            {row.ip}:{row.port}
+                        <Text c="white" fz="sm" truncate="end">
+                            {nodeOf(row.ip, row.port) && (
+                                <Text component="span" inherit>
+                                    {nodeOf(row.ip, row.port)} ·{' '}
+                                </Text>
+                            )}
+                            <Text component="span" ff="monospace" inherit>
+                                {row.ip}:{row.port}
+                            </Text>
                         </Text>
                         <Text c="dimmed" fz={12}>
                             {[
@@ -498,7 +512,9 @@ function RentalCheckBody({ api, rental }: { api: IBsPointApi; rental: TBsRental 
                                 typeof row.rtt_ms === 'number'
                                     ? tr(`${row.rtt_ms} ms`, `${row.rtt_ms} мс`)
                                     : null,
-                                row.ok === false ? (row.text ?? row.err ?? null) : null
+                                row.ok === false
+                                    ? (row.text ?? (row.err ? probeErrorText(row.err) : null))
+                                    : null
                             ]
                                 .filter(Boolean)
                                 .join(' · ')}

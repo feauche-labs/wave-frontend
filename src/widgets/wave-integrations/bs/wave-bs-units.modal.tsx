@@ -194,6 +194,12 @@ function Body({
                                                 withArrow
                                             >
                                                 <UnstyledButton
+                                                    aria-label={`${name} · ${district.label()}${
+                                                        list.length
+                                                            ? ''
+                                                            : ` · ${tr('unavailable now', 'сейчас недоступна')}`
+                                                    }`}
+                                                    aria-pressed={picked}
                                                     disabled={!list.length}
                                                     onClick={() => toggle(list)}
                                                     w="100%"

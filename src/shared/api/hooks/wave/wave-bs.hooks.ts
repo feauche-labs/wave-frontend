@@ -462,14 +462,19 @@ export function useGetWaveBsConnect(id: null | string) {
 }
 
 const refreshPoints = () => queryClient.invalidateQueries({ queryKey: [...WAVE_BS_KEY, 'points'] })
+/** Баланс, точки проверки и история — заново. */
+const refreshWorkspace = () => queryClient.invalidateQueries({ queryKey: WAVE_BS_KEY })
 
 export const waveBs = {
     preview: (body: IBsPreviewBody) =>
         call(() => instance.post(`${BASE}/preview`, body), previewSchema),
     execute: async (id: string) => {
-        const run = await call(() => instance.post(`${BASE}/runs/${id}/execute`), runSchema)
-        void queryClient.invalidateQueries({ queryKey: WAVE_BS_KEY })
-        return run
+        try {
+            return await call(() => instance.post(`${BASE}/runs/${id}/execute`), runSchema)
+        } finally {
+            // И при обрыве: проверка могла уйти — история и баланс должны это показать.
+            void queryClient.invalidateQueries({ queryKey: WAVE_BS_KEY })
+        }
     },
     prepareTargets: (id: string, targets: IBsTargetInput[]) =>
         call(() => instance.post(`${BASE}/rentals/${id}/changes`, { targets }), changeSchema),
@@ -491,5 +496,7 @@ export const waveBs = {
         call(() => instance.post(`${BASE}/rentals/${id}/check`), rentalCheckSchema),
     rentalCheckResult: (id: string, checkId: string) =>
         call(() => instance.get(`${BASE}/rentals/${id}/check/${checkId}`), rentalCheckSchema),
-    refreshPoints
+    run: (id: string) => call(() => instance.get(`${BASE}/runs/${id}`), runSchema),
+    refreshPoints,
+    refreshWorkspace
 }

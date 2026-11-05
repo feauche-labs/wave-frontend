@@ -14,14 +14,12 @@ import { useIsMobile } from '@shared/hooks'
 
 import { BsCheckerIcon } from '../integration-icons'
 import { keyProblem } from '../key-check'
-import { credits } from './wave-bs.texts'
+import { credits, failText } from './wave-bs.texts'
 
 /**
  * Wave: подключение BS Checker — ключ API (bsk_live…, хранится в панели зашифрованным, обратно в браузер не
  * приходит) и баланс в Cred. Для правки выходов мостов ключу нужно право «Может менять адреса точек аренды».
  */
-
-const failText = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 function Body({ demo, status }: { demo: boolean; status: null | TWaveIntegrationStatus }) {
     const connected = !!status?.connected

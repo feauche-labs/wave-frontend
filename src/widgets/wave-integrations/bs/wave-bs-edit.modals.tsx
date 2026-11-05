@@ -32,7 +32,7 @@ import { useIsMobile } from '@shared/hooks'
 
 import { IBsNodeOption } from './wave-bs-check-form'
 import { BsExitState } from './wave-bs-parts'
-import { privateAddress } from './wave-bs.texts'
+import { failText, privateAddress } from './wave-bs.texts'
 
 /**
  * Wave: правка выходов мостов BS Checker. Список заменяется целиком и только после подтверждения «было → станет»;
@@ -51,7 +51,6 @@ export interface IBsEditApi {
 }
 
 const MANUAL = '__manual__'
-const failText = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 interface IRow {
     backup: boolean
@@ -79,18 +78,48 @@ const describe = (
         })
         .join(', ')
 
+type TConfirm = Parameters<typeof modals.openConfirmModal>[0]
+
+/** Что окну правки нужно от стража закрытия: открыть вопрос и сообщить о правках и отправке. */
+interface IGuard {
+    ask: (props: TConfirm) => void
+    onBusy: (value: boolean) => void
+    onDirty: (value: boolean) => void
+}
+
 /**
  * Закрытие окна правки — кликом мимо, Esc, крестиком или кнопкой «Закрыть». Если в окне есть несохранённые правки,
- * сначала спрашиваем: случайный клик не должен стирать введённое.
+ * сначала спрашиваем: случайный клик не должен стирать введённое. Пока идёт отправка, окно не закрывается — иначе
+ * изменение применится без окна с итогом. Esc ловят все открытые окна разом: пока открыт вопрос из окна правки
+ * (ask), само окно на Esc не закрывается — закрывается только вопрос.
  */
 function useCloseGuard(onClose: () => void) {
     const dirty = useRef(false)
+    const busy = useRef(false)
+    const asking = useRef(false)
     const onDirty = useCallback((value: boolean) => {
         dirty.current = value
     }, [])
-    const close = () => {
-        if (!dirty.current) return onClose()
+    const onBusy = useCallback((value: boolean) => {
+        busy.current = value
+    }, [])
+    const ask = useCallback((props: TConfirm) => {
+        asking.current = true
         modals.openConfirmModal({
+            ...props,
+            onClose: () => {
+                props.onClose?.()
+                // Тот же Esc ещё дойдёт до окна правки — отметку снимаем уже после него.
+                window.setTimeout(() => {
+                    asking.current = false
+                }, 0)
+            }
+        })
+    }, [])
+    const close = () => {
+        if (asking.current || busy.current) return
+        if (!dirty.current) return onClose()
+        ask({
             title: tr('Close without saving?', 'Закрыть без сохранения?'),
             children: (
                 <Text size="sm">
@@ -110,13 +139,21 @@ function useCloseGuard(onClose: () => void) {
             onConfirm: onClose
         })
     }
-    return { close, onDirty }
+    return { ask, close, onBusy, onDirty }
 }
 
-/** Сообщает окну, есть ли несохранённые правки; при закрытии окна — сбрасывает отметку. */
-function useReportDirty(dirty: boolean, onDirty: (value: boolean) => void) {
+/** Сообщает стражу, есть ли несохранённые правки и идёт ли отправка; при закрытии окна — сбрасывает отметки. */
+function useReportGuard(guard: IGuard, dirty: boolean, busy: boolean) {
+    const { onBusy, onDirty } = guard
     useEffect(() => onDirty(dirty), [dirty, onDirty])
-    useEffect(() => () => onDirty(false), [onDirty])
+    useEffect(() => onBusy(busy), [busy, onBusy])
+    useEffect(
+        () => () => {
+            onDirty(false)
+            onBusy(false)
+        },
+        [onBusy, onDirty]
+    )
 }
 
 /** Вес запасного в окне не правится — отправляем прежний (если он в пределах), иначе 1: лишней правки в истории не будет. */
@@ -168,15 +205,15 @@ type TPhase =
 
 function ExitsBody({
     api,
+    guard,
     nodes,
     onClose,
-    onDirty,
     point
 }: {
     api: IBsEditApi
+    guard: IGuard
     nodes: IBsNodeOption[]
     onClose: () => void
-    onDirty: (value: boolean) => void
     point: TBsWs
 }) {
     const defaultPort = String(point.exits[0]?.port ?? 443)
@@ -202,9 +239,12 @@ function ExitsBody({
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
     const [phase, setPhase] = useState<TPhase>({ kind: 'edit' })
-    useReportDirty(
+    // Одно изменение — одна отправка: двойной клик по «Заменить» второй раз не отправит.
+    const sending = useRef(false)
+    useReportGuard(
+        guard,
         phase.kind === 'edit' && JSON.stringify({ rows, balancing, health }) !== initial,
-        onDirty
+        busy
     )
     const [verify, setVerify] = useState<null | TBsVerify>(null)
     const [reverted, setReverted] = useState(false)
@@ -258,16 +298,24 @@ function ExitsBody({
     useEffect(() => {
         if (!changeId) return
         let stop = false
+        let misses = 0
         const tick = async () => {
             try {
                 const next = await api.verify(point.id, changeId)
                 if (stop) return
+                misses = 0
+                setError('')
                 setVerify(next)
                 setNow(Date.now())
                 if (!next.done && Date.now() - startedAt < 90_000)
                     timer.current = setTimeout(() => void tick(), 4_000)
             } catch (failure) {
-                if (!stop) setError(failText(failure))
+                if (stop) return
+                // Один сбой связи — не повод бросать: ещё три попытки, потом ошибка и «Проверить снова».
+                misses++
+                if (misses <= 3 && Date.now() - startedAt < 90_000)
+                    timer.current = setTimeout(() => void tick(), 4_000)
+                else setError(failText(failure))
             }
         }
         void tick()
@@ -292,6 +340,8 @@ function ExitsBody({
                 health_check: options.health
             })
             const go = async () => {
+                if (sending.current) return
+                sending.current = true
                 setBusy(true)
                 try {
                     const result = await api.executeChange(change.id)
@@ -301,12 +351,13 @@ function ExitsBody({
                 } catch (failure) {
                     setError(failText(failure))
                 } finally {
+                    sending.current = false
                     setBusy(false)
                 }
             }
             if (!confirm) return void (await go())
             setBusy(false)
-            modals.openConfirmModal({
+            guard.ask({
                 title: tr('Replace the point servers?', 'Заменить серверы точки?'),
                 children: (
                     <Stack gap={6}>
@@ -452,10 +503,20 @@ function ExitsBody({
                                 'Usually the node port is closed to the point addresses — the commands are in «Connection settings».',
                                 'Обычно порт на ноде закрыт для адресов точки — команды в «Настройках подключения».'
                             )}`
-                          : tr(
-                                `The point checked the servers — all ${verify.total} work.`,
-                                `Точка проверила серверы — все ${verify.total} работают.`
-                            )}
+                          : verify.working < verify.total
+                            ? tr(
+                                  `The point checked the servers — ${verify.working} of ${verify.total} work, the rest are in reserve.`,
+                                  `Точка проверила серверы — работают ${verify.working} из ${verify.total}, остальные в резерве.`
+                              )
+                            : verify.total === 1
+                              ? tr(
+                                    'The point checked the server — it works.',
+                                    'Точка проверила сервер — он работает.'
+                                )
+                              : tr(
+                                    `The point checked the servers — all ${verify.total} work.`,
+                                    `Точка проверила серверы — все ${verify.total} работают.`
+                                )}
                 </Text>
                 {error && (
                     <Alert color="red" variant="light">
@@ -467,23 +528,33 @@ function ExitsBody({
                         <Button
                             color="gray"
                             loading={busy}
-                            onClick={() =>
-                                void api
-                                    .executeChange(phase.change.id)
-                                    .then((next) =>
-                                        setPhase({ ...phase, result: next, startedAt: Date.now() })
-                                    )
-                                    .catch((failure: unknown) => setError(failText(failure)))
-                            }
+                            onClick={async () => {
+                                if (sending.current) return
+                                sending.current = true
+                                setBusy(true)
+                                setError('')
+                                try {
+                                    const next = await api.executeChange(phase.change.id)
+                                    setPhase({ ...phase, result: next, startedAt: Date.now() })
+                                } catch (failure) {
+                                    setError(failText(failure))
+                                } finally {
+                                    sending.current = false
+                                    setBusy(false)
+                                }
+                            }}
                             variant="light"
                         >
                             {tr('Get the result of the change', 'Получить итог изменения')}
                         </Button>
                     )}
-                    {(failing.length > 0 || timedOut) && (
+                    {(failing.length > 0 || timedOut || !!error) && (
                         <Button
                             color="gray"
-                            onClick={() => setPhase({ ...phase, startedAt: Date.now() })}
+                            onClick={() => {
+                                setError('')
+                                setPhase({ ...phase, startedAt: Date.now() })
+                            }}
                             variant="light"
                         >
                             {tr('Check again', 'Проверить снова')}
@@ -530,10 +601,15 @@ function ExitsBody({
                 </Group>
                 <Text c="dimmed" fz={12}>
                     {failing.length
-                        ? tr(
-                              'Open the port and check again — it is free. Returning the previous list is one more change of 48 a day.',
-                              'Откройте порт и проверьте снова — это бесплатно. Возврат прежнего списка — ещё одно изменение из 48 в сутки.'
-                          )
+                        ? reverted
+                            ? tr(
+                                  'Open the port and check again — it is free.',
+                                  'Откройте порт и проверьте снова — это бесплатно.'
+                              )
+                            : tr(
+                                  'Open the port and check again — it is free. Returning the previous list is one more change of 48 a day.',
+                                  'Откройте порт и проверьте снова — это бесплатно. Возврат прежнего списка — ещё одно изменение из 48 в сутки.'
+                              )
                         : tr(
                               'The window can be closed — the result appears on the point card too.',
                               'Окно можно закрыть — итог появится и в карточке точки.'
@@ -667,7 +743,7 @@ function ExitsBody({
                             <Group gap="lg" mt={{ base: 0, sm: 24 }}>
                                 <Switch
                                     checked={row.backup}
-                                    disabled={balancing === 'sticky'}
+                                    disabled={balancing === 'sticky' && !row.backup}
                                     label={tr('Backup', 'Запасной')}
                                     onChange={(event) =>
                                         update(index, { backup: event.currentTarget.checked })
@@ -779,9 +855,9 @@ export function BsExitsModal({
             {point && (
                 <ExitsBody
                     api={api}
+                    guard={guard}
                     nodes={nodes}
                     onClose={guard.close}
-                    onDirty={guard.onDirty}
                     point={point}
                 />
             )}
@@ -793,15 +869,15 @@ export function BsExitsModal({
 
 function TargetsBody({
     api,
+    guard,
     nodes,
     onClose,
-    onDirty,
     rental
 }: {
     api: IBsEditApi
+    guard: IGuard
     nodes: IBsNodeOption[]
     onClose: () => void
-    onDirty: (value: boolean) => void
     rental: TBsRental
 }) {
     const tcp = rental.proto === 'tcp'
@@ -819,7 +895,8 @@ function TargetsBody({
     const [error, setError] = useState('')
     const [result, setResult] = useState<null | TBsChangeResult>(null)
     const [initial] = useState(() => JSON.stringify(rows))
-    useReportDirty(!result && JSON.stringify(rows) !== initial, onDirty)
+    // Одно изменение — одна отправка: двойной клик по «Заменить адреса» второй раз не отправит.
+    const sending = useRef(false)
     const [changeId, setChangeId] = useState<null | string>(null)
 
     const fieldError = (row: (typeof rows)[number]) => {
@@ -849,13 +926,18 @@ function TargetsBody({
     const update = (index: number, patch: Partial<(typeof rows)[number]>) =>
         setRows((list) => list.map((row, at) => (at === index ? { ...row, ...patch } : row)))
 
+    useReportGuard(guard, !result && JSON.stringify(rows) !== initial, busy)
+
     const execute = async (id: string) => {
+        if (sending.current) return
+        sending.current = true
         setBusy(true)
         try {
             setResult(await api.executeChange(id))
         } catch (failure) {
             setError(failText(failure))
         } finally {
+            sending.current = false
             setBusy(false)
         }
     }
@@ -876,7 +958,7 @@ function TargetsBody({
                 }))
             )
             setBusy(false)
-            modals.openConfirmModal({
+            guard.ask({
                 title: tr(
                     'Replace the exit addresses of the point?',
                     'Заменить выходные адреса точки?'
@@ -1129,9 +1211,9 @@ export function BsTargetsModal({
             {rental && (
                 <TargetsBody
                     api={api}
+                    guard={guard}
                     nodes={nodes}
                     onClose={guard.close}
-                    onDirty={guard.onDirty}
                     rental={rental}
                 />
             )}

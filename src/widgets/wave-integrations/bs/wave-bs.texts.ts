@@ -204,3 +204,71 @@ export const privateAddress = (address: string) => {
         (a === 192 && b === 168)
     )
 }
+
+/** Форма слова по числу — без самого числа: «1 точку … она», «2 точки … они», «5 точек … они». */
+export const formOf = (n: number, forms: [string, string, string]) => {
+    const mod10 = n % 10
+    const mod100 = n % 100
+    return mod10 === 1 && mod100 !== 11
+        ? forms[0]
+        : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+          ? forms[1]
+          : forms[2]
+}
+
+/** Текст ошибки запроса; нет ответа панели («Request failed» без текста) — по-русски, что делать. */
+export const failText = (error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error)
+    return !message || message === 'Request failed'
+        ? tr(
+              'No answer from the panel — check the connection and try again.',
+              'Панель не ответила — проверьте связь и повторите.'
+          )
+        : message
+}
+
+/**
+ * Ошибка точки проверки словами. Сервис присылает её по-английски («connection reset after TLS», «i/o timeout»):
+ * знакомые — переводим, незнакомую — общей фразой (исходный текст — в подсказке).
+ */
+export function probeErrorText(raw: string): string {
+    const text = raw.toLowerCase()
+    if (/reset/.test(text))
+        return /tls|handshake/.test(text)
+            ? tr(
+                  'The connection is reset after the TLS handshake',
+                  'Связь сбрасывается после рукопожатия TLS'
+              )
+            : tr('The connection is reset', 'Связь сбрасывается')
+    if (/refused/.test(text)) return tr('The port is closed', 'Порт закрыт')
+    if (/timeout|timed out|deadline/.test(text))
+        return tr('No answer in time', 'Нет ответа за отведённое время')
+    if (/no route|unreachable/.test(text))
+        return tr(
+            'The address is unreachable from the operator network',
+            'Адрес недоступен из сети оператора'
+        )
+    if (/no such host|resolve|dns/.test(text))
+        return tr('The domain could not be resolved', 'Не удалось разрешить домен')
+    if (/tls|handshake|certificate|x509/.test(text))
+        return tr('The TLS handshake failed', 'Рукопожатие TLS не удалось')
+    return tr('The point reported an error', 'Точка сообщила об ошибке')
+}
+
+/** Срок точки: «до 7 ноября»; осталось 3 дня и меньше без автопродления — с пометкой, сколько осталось. */
+export function expiryView(
+    iso: null | string | undefined,
+    autorenew: boolean | null = null,
+    now = Date.now()
+): { soon: boolean; text: null | string } {
+    const text = until(iso)
+    const left = daysLeft(iso, now)
+    if (!text || left === null || autorenew === true || left > 3) return { soon: false, text }
+    return {
+        soon: true,
+        text:
+            left <= 0
+                ? `${text} · ${tr('ends today', 'истекает сегодня')}`
+                : `${text} · ${tr('left', 'осталось')} ${plural(left, ['day', 'days'], ['день', 'дня', 'дней'])}`
+    }
+}

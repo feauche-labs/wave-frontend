@@ -1,4 +1,7 @@
 import {
+    ActionIcon,
+    Alert,
+    Badge,
     Box,
     Button,
     Card,
@@ -7,11 +10,12 @@ import {
     Skeleton,
     Stack,
     Text,
-    ThemeIcon
+    ThemeIcon,
+    Tooltip
 } from '@mantine/core'
 import { plural, tr } from '@widgets/wave-billing/wave-billing.texts'
 import { ReactNode, useLayoutEffect } from 'react'
-import { TbRefresh, TbRoute, TbShieldCheck } from 'react-icons/tb'
+import { TbAlertTriangle, TbRefresh, TbRoute, TbShieldCheck } from 'react-icons/tb'
 
 import { TBsAccount, TBsPoints, TBsRun } from '@shared/api/hooks/wave/wave-bs.hooks'
 import { useIsMobile } from '@shared/hooks'
@@ -23,7 +27,8 @@ import { credits } from './wave-bs.texts'
 
 /**
  * Wave: страница BS Checker — две колонки, разделённые линией: слева проверка белых списков (форма и история), справа
- * мосты. Заголовки колонок остаются на виду при прокрутке; на телефоне — один раздел за раз, переключатель сверху.
+ * мосты. Заголовки колонок остаются на виду при прокрутке; на телефоне — один раздел за раз, на виду остаётся
+ * переключатель (раздел не выгружается: введённое в форме и идущая проверка не теряются).
  */
 
 export interface IBsViewProps {
@@ -35,10 +40,15 @@ export interface IBsViewProps {
     form: ReactNode
     onOpenRun: (run: TBsRun) => void
     onRefreshPoints?: () => void
+    onRetryRuns?: () => void
     points: null | TBsPoints
+    /** Мосты не загрузились — текст ошибки. */
+    pointsError?: null | string
     pointsLoading?: boolean
     refreshingPoints?: boolean
     runs: TBsRun[]
+    /** История не загрузилась — текст ошибки. */
+    runsError?: null | string
     runsLoading?: boolean
 }
 
@@ -47,7 +57,8 @@ const isSection = (value: unknown): value is TSection => value === 'bridges' || 
 
 const CHECK_COLOR = 'cyan'
 const BRIDGE_COLOR = 'violet'
-const stickyTop = 'calc(var(--app-shell-header-height, 0px) + 4px)'
+// Вплотную к шапке приложения: своя верхняя полоса с фоном закрывает то, что уезжает под неё.
+const stickyTop = 'var(--app-shell-header-height, 0px)'
 
 /** Сводка мостов для заголовка: сколько точек и сколько серверов не отвечает. */
 function bridgeSummary(points: null | TBsPoints) {
@@ -73,17 +84,19 @@ const downText = (down: number) =>
         ['сервер не отвечает', 'сервера не отвечают', 'серверов не отвечают']
     )
 
-/** Заголовок колонки: остаётся на виду при прокрутке, снизу — цвет раздела. */
+/** Заголовок колонки: на компьютере остаётся на виду при прокрутке, снизу — цвет раздела. */
 function StickyHead({
     color,
     icon,
     right,
+    sticky,
     subtitle,
     title
 }: {
     color: string
     icon: ReactNode
     right?: ReactNode
+    sticky: boolean
     subtitle: string
     title: string
 }) {
@@ -92,9 +105,7 @@ function StickyHead({
             pb="sm"
             pt={4}
             style={{
-                position: 'sticky',
-                top: stickyTop,
-                zIndex: 3,
+                ...(sticky ? { position: 'sticky', top: stickyTop, zIndex: 3 } : {}),
                 background: 'var(--mantine-color-body)',
                 borderBottom: `2px solid var(--mantine-color-${color}-7)`
             }}
@@ -113,9 +124,33 @@ function StickyHead({
                         </Text>
                     </Stack>
                 </Group>
-                {right}
+                {right && <Box style={{ flexShrink: 0 }}>{right}</Box>}
             </Group>
         </Box>
+    )
+}
+
+/** Сбой загрузки — словами и кнопкой «Повторить», а не пустым списком. */
+function LoadError({ message, onRetry }: { message: string; onRetry?: () => void }) {
+    return (
+        <Alert color="red" icon={<TbAlertTriangle size={16} />} variant="light">
+            <Group gap="sm" justify="space-between" wrap="nowrap">
+                <Text fz="sm" miw={0}>
+                    {message}
+                </Text>
+                {onRetry && (
+                    <Button
+                        color="red"
+                        onClick={onRetry}
+                        size="xs"
+                        style={{ flexShrink: 0 }}
+                        variant="subtle"
+                    >
+                        {tr('Retry', 'Повторить')}
+                    </Button>
+                )}
+            </Group>
+        </Alert>
     )
 }
 
@@ -132,6 +167,7 @@ export function BsView(props: IBsViewProps) {
         <StickyHead
             color={CHECK_COLOR}
             icon={<TbShieldCheck size={20} />}
+            sticky={!isMobile}
             right={
                 props.account && (
                     <Text c="white" fw={600} fz="sm" style={{ whiteSpace: 'nowrap' }}>
@@ -154,11 +190,17 @@ export function BsView(props: IBsViewProps) {
                     <Text c="white" fw={700}>
                         {tr('Check history', 'История проверок')}
                     </Text>
-                    <Text c="dimmed" fz="sm">
-                        {props.runs.length}
-                    </Text>
+                    {!props.runsError && (
+                        <Text c="dimmed" fz="sm">
+                            {props.runs.length}
+                        </Text>
+                    )}
                 </Group>
-                {props.runsLoading ? (
+                {props.runsError ? (
+                    <Box p="xs">
+                        <LoadError message={props.runsError} onRetry={props.onRetryRuns} />
+                    </Box>
+                ) : props.runsLoading ? (
                     <Stack gap="xs" p="xs">
                         <Skeleton h={44} radius="md" />
                         <Skeleton h={44} radius="md" />
@@ -174,7 +216,22 @@ export function BsView(props: IBsViewProps) {
             color={BRIDGE_COLOR}
             icon={<TbRoute size={20} />}
             right={
-                props.onRefreshPoints && (
+                props.onRefreshPoints &&
+                (isMobile ? (
+                    // На телефоне места нет — только значок с подсказкой.
+                    <Tooltip label={tr('Refresh', 'Обновить')}>
+                        <ActionIcon
+                            aria-label={tr('Refresh', 'Обновить')}
+                            color="gray"
+                            loading={props.refreshingPoints}
+                            onClick={props.onRefreshPoints}
+                            size="lg"
+                            variant="subtle"
+                        >
+                            <TbRefresh size={18} />
+                        </ActionIcon>
+                    </Tooltip>
+                ) : (
                     <Button
                         color="gray"
                         leftSection={<TbRefresh size={15} />}
@@ -185,19 +242,31 @@ export function BsView(props: IBsViewProps) {
                     >
                         {tr('Refresh', 'Обновить')}
                     </Button>
-                )
+                ))
             }
-            subtitle={`${summary.counts}${summary.down ? ` · ${downText(summary.down)}` : ''}`}
+            sticky={!isMobile}
+            subtitle={
+                props.pointsError && !props.points
+                    ? tr('not loaded', 'не загрузились')
+                    : `${summary.counts}${summary.down ? ` · ${downText(summary.down)}` : ''}`
+            }
             title={tr('Bridges', 'Мосты')}
         />
     )
     const bridgeBody = (
-        <BsBridges
-            actions={props.bridgeActions}
-            data={props.points}
-            hideHeader
-            loading={props.pointsLoading}
-        />
+        <Stack gap="md">
+            {props.pointsError && (
+                <LoadError message={props.pointsError} onRetry={props.onRefreshPoints} />
+            )}
+            {(props.points || !props.pointsError) && (
+                <BsBridges
+                    actions={props.bridgeActions}
+                    data={props.points}
+                    hideHeader
+                    loading={props.pointsLoading}
+                />
+            )}
+        </Stack>
     )
 
     // На телефоне — один раздел за раз: переключатель сверху вместо длинной общей ленты.
@@ -218,9 +287,17 @@ export function BsView(props: IBsViewProps) {
                             { value: 'check', label: tr('Check', 'Проверка') },
                             {
                                 value: 'bridges',
-                                label: summary.down
-                                    ? `${tr('Bridges', 'Мосты')} · ${summary.down} ⚠`
-                                    : tr('Bridges', 'Мосты')
+                                // Сколько серверов не отвечает — красным счётчиком, как точка у «Ноды».
+                                label: (
+                                    <Group gap={6} justify="center" wrap="nowrap">
+                                        {tr('Bridges', 'Мосты')}
+                                        {summary.down > 0 && (
+                                            <Badge circle color="red" size="sm" variant="filled">
+                                                {summary.down}
+                                            </Badge>
+                                        )}
+                                    </Group>
+                                )
                             }
                         ]}
                         fullWidth
@@ -228,17 +305,14 @@ export function BsView(props: IBsViewProps) {
                         value={section}
                     />
                 </Box>
-                {section === 'check' ? (
-                    <>
-                        {checkHead}
-                        {checkBody}
-                    </>
-                ) : (
-                    <>
-                        {bridgeHead}
-                        {bridgeBody}
-                    </>
-                )}
+                <Stack display={section === 'check' ? undefined : 'none'} gap="md">
+                    {checkHead}
+                    {checkBody}
+                </Stack>
+                <Stack display={section === 'bridges' ? undefined : 'none'} gap="md">
+                    {bridgeHead}
+                    {bridgeBody}
+                </Stack>
             </Stack>
         )
 

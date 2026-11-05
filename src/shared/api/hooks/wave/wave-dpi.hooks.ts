@@ -198,12 +198,15 @@ export function useGetWaveDpiCheck(id: null | string) {
         queryKey: [...WAVE_DPI_KEY, 'check', id],
         enabled: !!id,
         queryFn: () => call(() => instance.get(`${BASE}/checks/${id}`), checkSchema),
-        // Пока идёт — каждые 5 секунд; ошибка (неверный номер, сервис не ответил) — не опрашивать дальше.
-        refetchInterval: (query) =>
-            query.state.status !== 'error' &&
-            ['pending', 'active', 'running'].includes(query.state.data?.status ?? 'pending')
+        // Пока идёт — каждые 5 секунд. Ошибка с самого начала (неверный номер, сервис не ответил) — не опрашивать;
+        // сбой посреди идущей проверки — опрашивать дальше, иначе окно застынет на «Идёт».
+        refetchInterval: (query) => {
+            const { data, status } = query.state
+            if (status === 'error' && !data) return false
+            return ['pending', 'active', 'running'].includes(data?.status ?? 'pending')
                 ? 5_000
                 : false
+        }
     })
 }
 

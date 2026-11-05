@@ -61,11 +61,14 @@ export function WaveDnsView(props: IDnsViewProps) {
         }))
         .filter((zone) => zone.records.length || !narrowing)
 
-    // Заодно забываем домены, которых больше нет, — список в памяти браузера не растёт.
+    // Заодно забываем домены, которых больше нет, — список в памяти браузера не растёт. Пока какой-то аккаунт не
+    // прочитался, его домены просто не пришли: тогда ничего не забываем.
     const zoneKeys = new Set(data.domains.map((domain) => `${domain.provider}|${domain.name}`))
     const toggle = (key: string) =>
         setClosedList((prev) => {
-            const kept = prev.filter((item) => item !== key && zoneKeys.has(item))
+            const kept = prev.filter(
+                (item) => item !== key && (data.errors.length > 0 || zoneKeys.has(item))
+            )
             return prev.includes(key) ? kept : [...kept, key]
         })
 

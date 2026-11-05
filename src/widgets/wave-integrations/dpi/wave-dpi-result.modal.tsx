@@ -165,7 +165,17 @@ export function WaveDpiResultModal({
             }
         >
             {check ? (
-                <Body check={check} onClose={onClose} />
+                <>
+                    {query.isError && (
+                        <Text c="red.4" fz={12.5} mb="xs">
+                            {tr(
+                                'The last update failed — trying again in a few seconds.',
+                                'Последнее обновление не удалось — пробую снова через несколько секунд.'
+                            )}
+                        </Text>
+                    )}
+                    <Body check={check} onClose={onClose} />
+                </>
             ) : query.isError ? (
                 <Text c="red.4">{(query.error as Error).message}</Text>
             ) : (

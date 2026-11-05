@@ -157,6 +157,8 @@ function Body({
 
     // Вставленный ключ цену не дёргает на каждый символ: считаем, когда ввод остановился.
     const [typedKey] = useDebouncedValue(key.trim(), 600)
+    // Пока вставленный ключ не «устоялся», цена и запуск — ещё по прежнему ключу: запуск ждёт.
+    const keySettled = mode !== 'vpn' || fromUser || typedKey === key.trim()
     const keyReady = mode === 'ip' || (fromUser ? !!keyPreview : typedKey.startsWith('vless://'))
     // «Все» при пустом списке точек сервер понял бы как «оптимальные» — цена была бы не за то, что выбрано.
     const pointsReady =
@@ -175,7 +177,7 @@ function Body({
     const price = estimate.data ?? null
 
     const start = async () => {
-        if (!body) return
+        if (!body || !keySettled) return
         setBusy(true)
         setError('')
         try {
@@ -407,7 +409,7 @@ function Body({
                 </Button>
                 <Button
                     color="cyan"
-                    disabled={!price || !price.affordable}
+                    disabled={!price || !price.affordable || !keySettled}
                     leftSection={<TbPlayerPlay size={16} />}
                     loading={busy}
                     onClick={() => void start()}

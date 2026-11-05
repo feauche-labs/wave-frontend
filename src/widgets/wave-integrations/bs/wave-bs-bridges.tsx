@@ -10,8 +10,9 @@ import {
     Stack,
     Text
 } from '@mantine/core'
-import { tr } from '@widgets/wave-billing/wave-billing.texts'
+import { daysCount, plural, tr } from '@widgets/wave-billing/wave-billing.texts'
 import { when } from '@widgets/wave-home/wave-home-parts'
+import { Fragment } from 'react'
 import {
     TbAlertTriangle,
     TbHistory,
@@ -25,7 +26,7 @@ import { TBsPoints, TBsRental, TBsWs } from '@shared/api/hooks/wave/wave-bs.hook
 import { useIsMobile } from '@shared/hooks'
 
 import { BsExitState, BsRentalStateBadge, BsTraffic, BsWsStateBadge } from './wave-bs-parts'
-import { until } from './wave-bs.texts'
+import { expiryView, formOf, until } from './wave-bs.texts'
 
 /**
  * Wave: мосты BS Checker — карточки точек WebSocket и аренды TCP/UDP: куда ведут выходы (ваши ноды), работают ли
@@ -89,32 +90,55 @@ function ExitLine({
     )
 }
 
+/** Строка фактов точки; срок, который вот-вот кончится, — оранжевым. */
+function Facts({ items }: { items: (null | { text: string; warn?: boolean })[] }) {
+    const list = items.filter((item): item is { text: string; warn?: boolean } => !!item)
+    return (
+        <>
+            {list.map((item, index) => (
+                <Fragment key={item.text}>
+                    {index > 0 && ' · '}
+                    {item.warn ? (
+                        <Text c="orange.4" component="span" inherit>
+                            {item.text}
+                        </Text>
+                    ) : (
+                        item.text
+                    )}
+                </Fragment>
+            ))}
+        </>
+    )
+}
+
 export function BsWsCard({ actions, point }: { actions: IBsBridgeActions; point: TBsWs }) {
+    const expiry = expiryView(point.expires_at, point.autorenew?.enabled ?? null)
+    const renew = !point.autorenew
+        ? null
+        : !point.autorenew.enabled
+          ? tr('no autorenewal', 'без автопродления')
+          : point.autorenew.days
+            ? tr(
+                  `autorenewal for ${daysCount(point.autorenew.days)}`,
+                  `автопродление на ${daysCount(point.autorenew.days)}`
+              )
+            : tr('autorenewal', 'автопродление')
     const facts = [
-        point.mbit ? tr(`${point.mbit} Mbit/s`, `${point.mbit} Мбит/с`) : null,
-        [
-            until(point.expires_at),
-            point.autorenew
-                ? point.autorenew.enabled
-                    ? tr(
-                          `autorenewal for ${point.autorenew.days ?? 30} days`,
-                          `автопродление на ${point.autorenew.days ?? 30} дней`
-                      )
-                    : tr('no autorenewal', 'без автопродления')
-                : null
-        ]
-            .filter(Boolean)
-            .join(' · '),
+        point.mbit ? { text: tr(`${point.mbit} Mbit/s`, `${point.mbit} Мбит/с`) } : null,
+        expiry.text ? { text: expiry.text, warn: expiry.soon } : null,
+        renew ? { text: renew } : null,
         point.cert?.expires_at
-            ? `${tr('certificate', 'сертификат')} ${until(point.cert.expires_at)}`
+            ? { text: `${tr('certificate', 'сертификат')} ${until(point.cert.expires_at)}` }
             : null,
         typeof point.traffic?.used_gb === 'number'
-            ? tr(
-                  `traffic ${point.traffic.used_gb.toLocaleString('en-US', { maximumFractionDigits: 1 })} GB`,
-                  `трафик ${point.traffic.used_gb.toLocaleString('ru-RU', { maximumFractionDigits: 1 })} ГБ`
-              )
+            ? {
+                  text: tr(
+                      `traffic ${point.traffic.used_gb.toLocaleString('en-US', { maximumFractionDigits: 1 })} GB`,
+                      `трафик ${point.traffic.used_gb.toLocaleString('ru-RU', { maximumFractionDigits: 1 })} ГБ`
+                  )
+              }
             : null
-    ].filter(Boolean)
+    ]
     return (
         <Card p="md">
             <Group gap="sm" justify="space-between" mb={6} wrap="nowrap">
@@ -132,7 +156,7 @@ export function BsWsCard({ actions, point }: { actions: IBsBridgeActions; point:
                 <BsWsStateBadge point={point} />
             </Group>
             <Text c="dimmed" fz={12.5} mb="sm">
-                {facts.join(' · ')}
+                <Facts items={facts} />
             </Text>
             <Text c="dimmed" fw={600} fz={12} tt="uppercase">
                 {tr('Servers — your nodes', 'Серверы — ваши ноды')}
@@ -164,16 +188,16 @@ export function BsWsCard({ actions, point }: { actions: IBsBridgeActions; point:
             {point.bridges.length > 0 && (
                 <Text c="dimmed" fz={12} mt={6}>
                     {tr(
-                        `Open the node port only to the point addresses: ${point.bridges.length}${
+                        `Open the node port only to the point addresses (${plural(point.bridges.length, ['address', 'addresses'], ['адрес', 'адреса', 'адресов'])}${
                             point.bridges_changed_at
                                 ? `, updated ${when(Date.parse(point.bridges_changed_at))}`
                                 : ''
-                        }. The commands are in «Connection settings».`,
-                        `Порт ноды открывайте только адресам точки: ${point.bridges.length}${
+                        }). The commands are in «Connection settings».`,
+                        `Порт ноды открывайте только адресам точки (${plural(point.bridges.length, ['address', 'addresses'], ['адрес', 'адреса', 'адресов'])}${
                             point.bridges_changed_at
                                 ? `, обновлены ${when(Date.parse(point.bridges_changed_at))}`
                                 : ''
-                        }. Команды — в «Настройках подключения».`
+                        }). Команды — в «Настройках подключения».`
                     )}
                 </Text>
             )}
@@ -241,6 +265,7 @@ export function BsRentalCard({
 }) {
     const isMobile = useIsMobile()
     const name = rental.label || tr('Entry point', 'Точка входа')
+    const rentalExpiry = expiryView(rental.expires_at)
     // На телефоне адрес входа — строкой ниже, иначе обрезаются тип и имя.
     return (
         <Card p="md">
@@ -259,9 +284,14 @@ export function BsRentalCard({
                 <BsRentalStateBadge rental={rental} />
             </Group>
             <Text c="dimmed" fz={12.5} mb={6}>
-                {[isMobile ? rental.endpoint : null, until(rental.expires_at)]
-                    .filter(Boolean)
-                    .join(' · ')}
+                <Facts
+                    items={[
+                        isMobile ? { text: rental.endpoint } : null,
+                        rentalExpiry.text
+                            ? { text: rentalExpiry.text, warn: rentalExpiry.soon }
+                            : null
+                    ]}
+                />
             </Text>
             <BsTraffic traffic={rental.traffic} />
             <Text c="dimmed" fw={600} fz={12} mt="sm" tt="uppercase">
@@ -419,7 +449,7 @@ export function BsBridges({
                         <Text c="dimmed" fz={12.5}>
                             {tr(
                                 `BS Checker sent ${data.unreadable} more points in an unclear form — they are not shown.`,
-                                `Ещё ${data.unreadable} BS Checker прислал в непонятном виде — они не показаны.`
+                                `Ещё ${data.unreadable} ${formOf(data.unreadable, ['точку', 'точки', 'точек'])} BS Checker прислал в непонятном виде — ${formOf(data.unreadable, ['она не показана', 'они не показаны', 'они не показаны'])}.`
                             )}
                         </Text>
                     )}

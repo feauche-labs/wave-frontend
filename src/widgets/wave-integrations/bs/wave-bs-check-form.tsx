@@ -16,7 +16,7 @@ import {
 import { useDebouncedValue } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { TbAlertTriangle, TbPlayerPlay } from 'react-icons/tb'
 
 import {
@@ -29,7 +29,7 @@ import {
 import { useIsMobile } from '@shared/hooks'
 
 import { BsUnitsModal } from './wave-bs-units.modal'
-import { credits, pointsCount, privateAddress } from './wave-bs.texts'
+import { credits, failText, formOf, pointsCount, privateAddress } from './wave-bs.texts'
 
 /**
  * Wave: форма проверки BS Checker — нода (или адрес вручную), её подключение из профиля (порт и имена SNI), TCP /
@@ -40,6 +40,10 @@ export interface IBsCheckApi {
     connections: (nodeUuid: string) => Promise<TBsConnections>
     execute: (id: string) => Promise<TBsRun>
     preview: (body: IBsPreviewBody) => Promise<TBsPreview>
+    /** Заново прочитать баланс и точки проверки. */
+    refresh: () => Promise<unknown>
+    /** Запуск по номеру — если он уже ушёл (до запуска сервер отвечает «не найдена»). */
+    run: (id: string) => Promise<TBsRun>
 }
 
 export interface IBsNodeOption {
@@ -116,6 +120,7 @@ export function BsCheckForm({
     })
     const [unitsOpen, setUnitsOpen] = useState(false)
     const [running, setRunning] = useState(false)
+    const [refreshing, setRefreshing] = useState(false)
     const [error, setError] = useState('')
 
     const node = nodes.find((item) => item.uuid === target) ?? null
@@ -156,7 +161,14 @@ export function BsCheckForm({
               ...(sni ? { sniHost } : {})
           }
         : null
-    const [debounced] = useDebouncedValue(body, 500)
+    // Ждём полсекунды тишины по строке, а не по объекту: новый объект на каждой отрисовке сбрасывал бы таймер
+    // и перерисовывал форму без конца.
+    const bodyKey = body ? JSON.stringify(body) : ''
+    const [debouncedKey] = useDebouncedValue(bodyKey, 500)
+    const debounced = useMemo(
+        () => (debouncedKey ? (JSON.parse(debouncedKey) as IBsPreviewBody) : null),
+        [debouncedKey]
+    )
     const price = useQuery({
         queryKey: ['wave-bs-price', debounced],
         enabled: !!debounced,
@@ -164,7 +176,7 @@ export function BsCheckForm({
         retry: false,
         staleTime: 240_000
     })
-    const settled = JSON.stringify(debounced) === JSON.stringify(body)
+    const settled = debouncedKey === bodyKey
     const preview = settled ? (price.data ?? null) : null
     const affordable = !preview || balance === null || preview.costCredits <= balance
 
@@ -176,8 +188,16 @@ export function BsCheckForm({
             onStarted(await api.execute(preview.id))
             void price.refetch()
         } catch (failure) {
-            setError(failure instanceof Error ? failure.message : String(failure))
-            void price.refetch()
+            // Связь могла оборваться, когда проверка уже ушла: сначала ищем её по номеру — новая цена дала бы
+            // новый номер, и повторное нажатие запустило бы вторую платную проверку.
+            const sent = await api.run(preview.id).catch(() => null)
+            if (sent) {
+                onStarted(sent)
+                void price.refetch()
+            } else {
+                setError(failText(failure))
+                void price.refetch()
+            }
         } finally {
             setRunning(false)
         }
@@ -293,7 +313,7 @@ export function BsCheckForm({
                                                         item.names.length > 1
                                                             ? tr(
                                                                   `${item.names.length} SNI names`,
-                                                                  `${item.names.length} имён SNI`
+                                                                  `${item.names.length} ${formOf(item.names.length, ['имя', 'имени', 'имён'])} SNI`
                                                               )
                                                             : item.names[0]
                                                               ? `SNI ${item.names[0]}`
@@ -404,9 +424,24 @@ export function BsCheckForm({
                 </Button>
             </Group>
             {unitsError && (
-                <Text c="yellow.4" fz={12.5}>
-                    {unitsError}
-                </Text>
+                <Group gap="xs" justify="space-between" wrap="nowrap">
+                    <Text c="yellow.4" fz={12.5} miw={0}>
+                        {unitsError}
+                    </Text>
+                    <Button
+                        color="gray"
+                        loading={refreshing}
+                        onClick={() => {
+                            setRefreshing(true)
+                            void api.refresh().finally(() => setRefreshing(false))
+                        }}
+                        size="xs"
+                        style={{ flexShrink: 0 }}
+                        variant="light"
+                    >
+                        {tr('Refresh', 'Обновить')}
+                    </Button>
+                </Group>
             )}
 
             <Group gap="sm" justify="space-between" wrap={isMobile ? 'wrap' : 'nowrap'}>
@@ -422,13 +457,20 @@ export function BsCheckForm({
                                 'Choose the points — the price appears here.',
                                 'Выберите точки — цена появится здесь.'
                             )
+                        ) : blockedPrivate ? (
+                            tr(
+                                'A private address cannot be checked — choose a node with a public address or enter one by hand.',
+                                'Частный адрес не проверить — выберите ноду с публичным адресом или впишите адрес вручную.'
+                            )
                         ) : !(tcp || icmp) ? (
                             tr(
                                 'Turn on TCP or ICMP — SNI is checked in addition.',
                                 'Включите TCP или ICMP — SNI проверяется в дополнение.'
                             )
+                        ) : !Number.isInteger(port) || port < 1 || port > 65_535 ? (
+                            tr('Enter a port from 1 to 65,535.', 'Укажите порт от 1 до 65 535.')
                         ) : (
-                            tr('Fill in the port and the SNI name.', 'Заполните порт и имя SNI.')
+                            tr('Enter the SNI name.', 'Укажите имя SNI.')
                         )
                     ) : price.isError ? (
                         (price.error as Error).message

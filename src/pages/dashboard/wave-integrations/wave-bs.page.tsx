@@ -22,6 +22,7 @@ import {
 } from '@widgets/wave-integrations/bs/wave-bs-point.modals'
 import { BsResultModal } from '@widgets/wave-integrations/bs/wave-bs-result.modal'
 import { BsView } from '@widgets/wave-integrations/bs/wave-bs-views'
+import { failText } from '@widgets/wave-integrations/bs/wave-bs.texts'
 import { BsCheckerIcon } from '@widgets/wave-integrations/integration-icons'
 import { useState } from 'react'
 import { TbPlugConnected } from 'react-icons/tb'
@@ -66,12 +67,12 @@ const get = async <T,>(path: string, schema: z.ZodType<T>): Promise<T> => {
     }
 }
 
-const failText = (error: unknown) => (error instanceof Error ? error.message : String(error))
-
 const CHECK_API: IBsCheckApi = {
     connections: (uuid) => get(`/nodes/${uuid}/connections`, z.custom<TBsConnections>()),
     preview: (body) => waveBs.preview(body),
-    execute: (id) => waveBs.execute(id)
+    execute: (id) => waveBs.execute(id),
+    refresh: () => waveBs.refreshWorkspace(),
+    run: (id) => waveBs.run(id)
 }
 
 const EDIT_API: IBsEditApi = {
@@ -130,7 +131,10 @@ export function WaveBsPage() {
     const runParam = params.get('run')
     const nodeParam = params.get('node')
     const linked = useGetWaveBsRun(connected && !opened ? runParam : null)
-    const shownRun = opened ?? linked.data ?? null
+    // Открытая проверка — свежая из истории (она обновляется, пока проверка идёт), иначе как открыли.
+    const fresh = (run: null | TBsRun) =>
+        run ? ((history.data ?? []).find((item) => item.id === run.id) ?? run) : null
+    const shownRun = fresh(opened) ?? fresh(linked.data ?? null)
     const closeRun = () => {
         setOpened(null)
         if (runParam)
@@ -263,10 +267,13 @@ export function WaveBsPage() {
                     }
                     onOpenRun={setOpened}
                     onRefreshPoints={() => void refreshPoints()}
+                    onRetryRuns={() => void history.refetch()}
                     points={points.data ?? null}
+                    pointsError={points.isError ? failText(points.error) : null}
                     pointsLoading={points.isLoading}
                     refreshingPoints={refreshing}
                     runs={history.data ?? []}
+                    runsError={history.isError ? failText(history.error) : null}
                     runsLoading={history.isLoading}
                 />
             ) : (
@@ -291,6 +298,7 @@ export function WaveBsPage() {
                 />
             )}
             <BsResultModal
+                error={!opened && linked.isError ? failText(linked.error) : null}
                 loading={linked.isLoading}
                 onClose={closeRun}
                 onRepeat={(run) => {
@@ -304,7 +312,7 @@ export function WaveBsPage() {
                     })
                 }}
                 onRetry={(run) => void retry(run)}
-                opened={!!opened || !!runParam}
+                opened={!!opened || (!!runParam && connected)}
                 retrying={retrying}
                 run={shownRun}
             />
