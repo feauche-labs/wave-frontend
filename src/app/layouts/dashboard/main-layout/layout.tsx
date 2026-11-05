@@ -1,6 +1,7 @@
 import { useMediaQuery } from '@mantine/hooks'
 import { WaveApplyOverlay } from '@widgets/wave-settings/wave-apply'
 import { WaveSetupWizard } from '@widgets/wave-setup/wave-setup-wizard.widget'
+import { WaveSitesControl } from '@widgets/wave-sites/wave-sites.control'
 
 import { useIsMobile } from '@shared/hooks'
 import { HeaderControls } from '@shared/ui/header-buttons'
@@ -28,7 +29,12 @@ export function MainLayout() {
     const launcherRoutes = useQuickLauncherRoutes()
 
     const headerControls = (
-        <HeaderControls {...DASHBOARD_LINKS} withGithub={!isMobile} withRecap={!isMobile} />
+        <HeaderControls
+            {...DASHBOARD_LINKS}
+            extra={<WaveSitesControl />}
+            withGithub={!isMobile}
+            withRecap={!isMobile}
+        />
     )
 
     if (isMobile) {

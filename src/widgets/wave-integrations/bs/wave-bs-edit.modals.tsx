@@ -14,9 +14,8 @@ import {
     Text,
     TextInput
 } from '@mantine/core'
-import { modals } from '@mantine/modals'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TbAlertTriangle, TbCheck, TbPlus, TbTrash } from 'react-icons/tb'
 
 import {
@@ -29,6 +28,7 @@ import {
     TBsWs
 } from '@shared/api/hooks/wave/wave-bs.hooks'
 import { useIsMobile } from '@shared/hooks'
+import { IGuard, useCloseGuard, useReportGuard } from '@shared/hooks/use-close-guard'
 
 import { IBsNodeOption } from './wave-bs-check-form'
 import { BsExitState } from './wave-bs-parts'
@@ -77,84 +77,6 @@ const describe = (
             return `${node ? `${node.name} ` : ''}${row.host}:${row.port} (${parts.join(', ')})`
         })
         .join(', ')
-
-type TConfirm = Parameters<typeof modals.openConfirmModal>[0]
-
-/** Что окну правки нужно от стража закрытия: открыть вопрос и сообщить о правках и отправке. */
-interface IGuard {
-    ask: (props: TConfirm) => void
-    onBusy: (value: boolean) => void
-    onDirty: (value: boolean) => void
-}
-
-/**
- * Закрытие окна правки — кликом мимо, Esc, крестиком или кнопкой «Закрыть». Если в окне есть несохранённые правки,
- * сначала спрашиваем: случайный клик не должен стирать введённое. Пока идёт отправка, окно не закрывается — иначе
- * изменение применится без окна с итогом. Esc ловят все открытые окна разом: пока открыт вопрос из окна правки
- * (ask), само окно на Esc не закрывается — закрывается только вопрос.
- */
-function useCloseGuard(onClose: () => void) {
-    const dirty = useRef(false)
-    const busy = useRef(false)
-    const asking = useRef(false)
-    const onDirty = useCallback((value: boolean) => {
-        dirty.current = value
-    }, [])
-    const onBusy = useCallback((value: boolean) => {
-        busy.current = value
-    }, [])
-    const ask = useCallback((props: TConfirm) => {
-        asking.current = true
-        modals.openConfirmModal({
-            ...props,
-            onClose: () => {
-                props.onClose?.()
-                // Тот же Esc ещё дойдёт до окна правки — отметку снимаем уже после него.
-                window.setTimeout(() => {
-                    asking.current = false
-                }, 0)
-            }
-        })
-    }, [])
-    const close = () => {
-        if (asking.current || busy.current) return
-        if (!dirty.current) return onClose()
-        ask({
-            title: tr('Close without saving?', 'Закрыть без сохранения?'),
-            children: (
-                <Text size="sm">
-                    {tr(
-                        'The changes in the window will be lost — nothing changes on the point.',
-                        'Правки в окне пропадут — на точке всё останется как было.'
-                    )}
-                </Text>
-            ),
-            labels: {
-                confirm: tr('Close', 'Закрыть'),
-                cancel: tr('Back to editing', 'Вернуться к правке')
-            },
-            centered: true,
-            cancelProps: { variant: 'subtle' },
-            confirmProps: { color: 'red', variant: 'soft' },
-            onConfirm: onClose
-        })
-    }
-    return { ask, close, onBusy, onDirty }
-}
-
-/** Сообщает стражу, есть ли несохранённые правки и идёт ли отправка; при закрытии окна — сбрасывает отметки. */
-function useReportGuard(guard: IGuard, dirty: boolean, busy: boolean) {
-    const { onBusy, onDirty } = guard
-    useEffect(() => onDirty(dirty), [dirty, onDirty])
-    useEffect(() => onBusy(busy), [busy, onBusy])
-    useEffect(
-        () => () => {
-            onDirty(false)
-            onBusy(false)
-        },
-        [onBusy, onDirty]
-    )
-}
 
 /** Вес запасного в окне не правится — отправляем прежний (если он в пределах), иначе 1: лишней правки в истории не будет. */
 const backupWeight = (value: string, max: number) => {
@@ -831,7 +753,12 @@ export function BsExitsModal({
     point: null | TBsWs
 }) {
     const isMobile = useIsMobile()
-    const guard = useCloseGuard(onClose)
+    const guard = useCloseGuard(onClose, {
+        lostText: tr(
+            'The changes in the window will be lost — nothing changes on the point.',
+            'Правки в окне пропадут — на точке всё останется как было.'
+        )
+    })
     return (
         <Modal
             fullScreen={isMobile}
@@ -1181,7 +1108,12 @@ export function BsTargetsModal({
     rental: null | TBsRental
 }) {
     const isMobile = useIsMobile()
-    const guard = useCloseGuard(onClose)
+    const guard = useCloseGuard(onClose, {
+        lostText: tr(
+            'The changes in the window will be lost — nothing changes on the point.',
+            'Правки в окне пропадут — на точке всё останется как было.'
+        )
+    })
     return (
         <Modal
             fullScreen={isMobile}

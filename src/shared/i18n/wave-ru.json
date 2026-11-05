@@ -1672,5 +1672,9 @@
   "BS Checker bridge server works again": "Сервер моста BS Checker снова работает",
   "audit: Started a BS Checker check": "Запуск проверки BS Checker",
   "audit: Changed the exits of a BS Checker point": "Изменение выходов моста BS Checker",
-  "audit: Viewed the connection settings of a BS Checker point": "Просмотр настроек подключения моста BS Checker"
+  "audit: Viewed the connection settings of a BS Checker point": "Просмотр настроек подключения моста BS Checker",
+  "Close without saving?": "Закрыть без сохранения?",
+  "Back to editing": "Вернуться к правке",
+  "The changes in the window will be lost.": "Правки в окне пропадут.",
+  "Changed own sites": "Изменены свои сайты"
 }
