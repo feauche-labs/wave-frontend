@@ -24,6 +24,7 @@ import {
 
 import { TDpiCheck } from '@shared/api/hooks/wave/wave-dpi.hooks'
 import { useIsMobile } from '@shared/hooks'
+import { isBoolean, useRemembered } from '@shared/hooks/use-remembered'
 import { MetricCardShared } from '@shared/ui/metrics/metric-card'
 
 import classes from '../dns/wave-dns.module.css'
@@ -40,7 +41,8 @@ import { checksLeft, everyLabel, usd } from './wave-dpi.texts'
 const STEP = 10
 
 function DpiExplain() {
-    const [open, setOpen] = useState(false)
+    // Открыто или свёрнуто — помнится после перезагрузки, как в nodeservice.
+    const [open, setOpen] = useRemembered('wave-dpi-explain-open', false, isBoolean)
     const steps = [
         {
             title: tr('Step 1 · free', 'Шаг 1 · бесплатно'),

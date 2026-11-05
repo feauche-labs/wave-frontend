@@ -25,6 +25,7 @@ import {
 import { useIsMobile } from '@shared/hooks'
 
 import { DpiCheckerIcon } from '../integration-icons'
+import { keyProblem } from '../key-check'
 import { usd } from './wave-dpi.texts'
 
 /**
@@ -56,9 +57,11 @@ function KeyCard({ status }: { status: null | TWaveIntegrationStatus }) {
         }
     }
 
+    const problem = keyProblem(key)
+
     const submit = async (event: FormEvent) => {
         event.preventDefault()
-        if (key.trim().length < 8) return
+        if (key.trim().length < 8 || problem) return
         const ok = await act(
             'connect',
             () => waveIntegrations.connect('dpi', { apiKey: key.trim() }),
@@ -106,6 +109,7 @@ function KeyCard({ status }: { status: null | TWaveIntegrationStatus }) {
                                 'The API opens after a top-up of 1 dollar or more.',
                                 'API открывается после пополнения баланса от 1 доллара.'
                             )}
+                            error={problem}
                             label={tr('API key', 'Ключ API')}
                             onChange={(event) => setKey(event.currentTarget.value)}
                             placeholder={tr('Paste the key', 'Вставьте ключ')}
@@ -123,7 +127,7 @@ function KeyCard({ status }: { status: null | TWaveIntegrationStatus }) {
                             )}
                             <Button
                                 color="cyan"
-                                disabled={key.trim().length < 8}
+                                disabled={key.trim().length < 8 || !!problem}
                                 leftSection={<TbPlugConnected size={16} />}
                                 loading={busy === 'connect'}
                                 type="submit"

@@ -19,7 +19,8 @@ import { Page, PageHeaderShared } from '@shared/ui'
 /**
  * Wave: «Интеграции» → DPI Checker. Платные проверки нод у домашних провайдеров в России и других странах — по
  * адресу или по ключу VLESS, вручную и по расписанию; инструменты (реестр РКН, соседи по подсети, зонд подсети) и
- * подключение. ?check=… — сразу открыть итог проверки (ссылка из события ноды).
+ * подключение. ?check=… — сразу открыть итог проверки (ссылка из события ноды); ?node=… — новая проверка этой ноды
+ * (меню «Проверить» окна ноды).
  */
 
 type TNewCheck = { mode?: 'ip' | 'vpn'; nodeUuid?: null | string }
@@ -43,18 +44,23 @@ export function WaveDpiPage() {
     const [toolsOpen, setToolsOpen] = useState(false)
     const [connectionOpen, setConnectionOpen] = useState(false)
 
-    // Открытая проверка — в адресе страницы (?check=…): так её открывает и ссылка из события ноды.
+    // Открытая проверка (?check=…) и новая проверка ноды (?node=…) — в адресе страницы: так их открывают ссылка
+    // из события и меню «Проверить» окна ноды. Меняются одним обновлением, чтобы одно не затёрло другое.
     const checkId = params.get('check')
-    const setCheckId = (id: null | string) =>
+    const nodeParam = params.get('node')
+    const updateParams = (changes: Record<string, null | string>) =>
         setParams(
             (prev) => {
                 const next = new URLSearchParams(prev)
-                if (id) next.set('check', id)
-                else next.delete('check')
+                for (const [key, value] of Object.entries(changes))
+                    if (value) next.set(key, value)
+                    else next.delete(key)
                 return next
             },
             { replace: true }
         )
+    const setCheckId = (id: null | string) => updateParams({ check: id })
+    const newInitial: null | TNewCheck = newCheck ?? (nodeParam ? { nodeUuid: nodeParam } : null)
 
     const loading = integrations.isLoading || (connected && dpi.isLoading)
 
@@ -173,14 +179,17 @@ export function WaveDpiPage() {
                 <>
                     <WaveDpiNewModal
                         data={data}
-                        initial={newCheck ?? {}}
+                        initial={newInitial ?? {}}
                         nodes={nodes}
-                        onClose={() => setNewCheck(null)}
+                        onClose={() => {
+                            setNewCheck(null)
+                            if (nodeParam) updateParams({ node: null })
+                        }}
                         onStarted={(check) => {
                             setNewCheck(null)
-                            setCheckId(check.id)
+                            updateParams({ node: null, check: check.id })
                         }}
-                        opened={!!newCheck}
+                        opened={!!newInitial}
                     />
                     <WaveDpiScheduleModal
                         data={data}

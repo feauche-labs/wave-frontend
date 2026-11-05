@@ -1660,12 +1660,17 @@
   "DNS record updated automatically": "DNS-запись обновлена сама",
   "DNS record changed manually": "DNS-запись изменена вручную",
   "DNS record not updated": "DNS-запись не обновлена",
-  "DNS record changes and DPI Checker results": "Замены DNS-записей и итоги проверок DPI Checker",
   "DPI Checker check result": "Итог проверки DPI Checker",
   "audit: Started a DPI check": "Запуск проверки DPI Checker",
   "audit: Cancelled a DPI check": "Отмена проверки DPI Checker",
   "audit: Changed the DPI check schedule": "Расписание проверок DPI Checker",
   "audit: Changed the user for VLESS keys": "Пользователь для ключей VLESS",
   "audit: Started a subnet probe": "Запуск зонда подсети",
-  "audit: Started scheduled DPI checks": "Проверки DPI Checker по расписанию"
+  "audit: Started scheduled DPI checks": "Проверки DPI Checker по расписанию",
+  "DNS records, DPI Checker and BS Checker bridges": "DNS-записи, DPI Checker и мосты BS Checker",
+  "BS Checker bridge server does not answer": "Сервер моста BS Checker не отвечает",
+  "BS Checker bridge server works again": "Сервер моста BS Checker снова работает",
+  "audit: Started a BS Checker check": "Запуск проверки BS Checker",
+  "audit: Changed the exits of a BS Checker point": "Изменение выходов моста BS Checker",
+  "audit: Viewed the connection settings of a BS Checker point": "Просмотр настроек подключения моста BS Checker"
 }

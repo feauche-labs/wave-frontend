@@ -15,6 +15,7 @@ import {
     Textarea,
     TextInput
 } from '@mantine/core'
+import { useDebouncedValue } from '@mantine/hooks'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { useState } from 'react'
 import { TbInfoCircle, TbPlayerPlay, TbSearch } from 'react-icons/tb'
@@ -154,13 +155,18 @@ function Body({
     const optimal = location === 'russia' ? data.optimal : (others.data?.optimal ?? 10)
     const popIds = points === 'manual' ? manual : points === 'all' ? pops.map((pop) => pop.id) : []
 
-    const keyReady = mode === 'ip' || (fromUser ? !!keyPreview : key.trim().startsWith('vless://'))
-    const ready = !!nodeUuid && keyReady && (points !== 'manual' || manual.length > 0)
+    // Вставленный ключ цену не дёргает на каждый символ: считаем, когда ввод остановился.
+    const [typedKey] = useDebouncedValue(key.trim(), 600)
+    const keyReady = mode === 'ip' || (fromUser ? !!keyPreview : typedKey.startsWith('vless://'))
+    // «Все» при пустом списке точек сервер понял бы как «оптимальные» — цена была бы не за то, что выбрано.
+    const pointsReady =
+        points === 'manual' ? manual.length > 0 : points === 'all' ? pops.length > 0 : true
+    const ready = !!nodeUuid && keyReady && pointsReady
     const body: IDpiRunBody | null = ready
         ? {
               nodeUuid: nodeUuid as string,
               mode,
-              ...(mode === 'vpn' && !fromUser ? { key: key.trim() } : {}),
+              ...(mode === 'vpn' && !fromUser ? { key: typedKey } : {}),
               popIds,
               location
           }
@@ -348,7 +354,12 @@ function Body({
                                         'Paste the key — the price appears here.',
                                         'Вставьте ключ — цена появится здесь.'
                                     )
-                                  : tr('Choose the points.', 'Выберите точки.')}
+                                  : points === 'all' && !pops.length
+                                    ? tr(
+                                          'The points of this country are loading.',
+                                          'Точки этой страны ещё загружаются.'
+                                      )
+                                    : tr('Choose the points.', 'Выберите точки.')}
                         </Text>
                     ) : price ? (
                         <Text c="white" fw={600}>
@@ -429,7 +440,6 @@ export function WaveDpiNewModal({
     const isMobile = useIsMobile()
     return (
         <Modal
-            closeOnClickOutside={false}
             fullScreen={isMobile}
             onClose={onClose}
             opened={opened}

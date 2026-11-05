@@ -85,14 +85,17 @@ export const WAVE_TELEGRAM_CATEGORIES = [
         key: 'integrations',
         env: 'TELEGRAM_NOTIFY_INTEGRATIONS',
         label: 'Integrations',
-        hint: 'DNS record changes and DPI Checker results',
+        hint: 'DNS records, DPI Checker and BS Checker bridges',
         // Раздел Wave: замены DNS-записей — сама (адрес ноды сменился), вручную в панели и «не вышло»; итоги
-        // проверок DPI Checker, запущенных из панели (вручную и по расписанию).
+        // проверок DPI Checker, запущенных из панели (вручную и по расписанию); серверы мостов BS Checker — перестал
+        // отвечать точке и снова работает (наблюдение в фоне).
         events: [
             ['wave.dns_auto', 'DNS record updated automatically'],
             ['wave.dns_manual', 'DNS record changed manually'],
             ['wave.dns_failed', 'DNS record not updated'],
-            ['wave.dpi_result', 'DPI Checker check result']
+            ['wave.dpi_result', 'DPI Checker check result'],
+            ['wave.bs_down', 'BS Checker bridge server does not answer'],
+            ['wave.bs_up', 'BS Checker bridge server works again']
         ]
     }
 ] as const

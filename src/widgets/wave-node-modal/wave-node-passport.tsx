@@ -22,6 +22,7 @@ import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { WaveProviderAvatar } from '@widgets/wave-billing/wave-provider-avatar'
 import { num } from '@widgets/wave-events/wave-events.texts'
 import { volume } from '@widgets/wave-home/wave-home-parts'
+import { BsCheckerIcon, DpiCheckerIcon } from '@widgets/wave-integrations/integration-icons'
 import { githubDarkTheme, JsonEditor } from 'json-edit-react'
 import { CSSProperties, ReactNode, useState } from 'react'
 import { PiCheck, PiCopy } from 'react-icons/pi'
@@ -36,12 +37,14 @@ import {
     TbRocket,
     TbTerminal2
 } from 'react-icons/tb'
+import { useNavigate } from 'react-router'
 import semver from 'semver'
 
 import { showModal } from '@shared/_modals/show-modal'
 import { useGetNodeMetadata } from '@shared/api/hooks'
+import { useGetWaveIntegrations } from '@shared/api/hooks/wave/wave-integrations.hooks'
 import { waveNodeMonitoring } from '@shared/api/hooks/wave/wave-node-monitoring.hooks'
-import { OPEN_ENTITY } from '@shared/constants'
+import { OPEN_ENTITY, ROUTES } from '@shared/constants'
 import { useIsMobile } from '@shared/hooks'
 import { CopyEntityLinkButton } from '@shared/ui/copy-entity-link-button'
 import { ErrorMessageBlock } from '@shared/ui/error-message-block'
@@ -157,15 +160,23 @@ function MetadataButton({ node }: { node: TNode }) {
 }
 
 export function WaveNodePassport({
+    onClose,
     onReserve,
     view
 }: {
+    /** Закрыть окно ноды (перед переходом на другую страницу). */
+    onClose: () => void
     /** Перейти на вкладку «Резервные IP». */
     onReserve: () => void
     view: INodeView
 }) {
     const node = view.node
     const state = view.state
+    const navigate = useNavigate()
+    const integrations = useGetWaveIntegrations()
+    const dpiConnected = !!integrations.data?.find((item) => item.provider === 'dpi')?.connected
+    const bsConnected = !!integrations.data?.find((item) => item.provider === 'bschecker')
+        ?.connected
     const now = useNow()
     const vitals = useNodeVitals(node)
     const traffic = useNodeTraffic(node)
@@ -467,6 +478,51 @@ export function WaveNodePassport({
                                           'Как сервисы видят сервер: страна, доступ к ChatGPT, Netflix'
                                       )
                                     : tr('Needs node 3.3.0 or newer', 'Нужна нода 3.3.0 или новее')}
+                            </Text>
+                        </Menu.Item>
+                        <Menu.Label>{tr('Paid services', 'Платные сервисы')}</Menu.Label>
+                        <Menu.Item
+                            leftSection={<DpiCheckerIcon size={16} />}
+                            onClick={() => {
+                                onClose()
+                                navigate(
+                                    `${ROUTES.DASHBOARD.INTEGRATIONS.DPI}?node=${encodeURIComponent(node.uuid)}`
+                                )
+                            }}
+                        >
+                            <Text fz="sm">DPI Checker</Text>
+                            <Text c="dimmed" fz="xs">
+                                {dpiConnected
+                                    ? tr(
+                                          'Does it open at home providers in Russia',
+                                          'Открывается ли у домашних провайдеров в России'
+                                      )
+                                    : tr(
+                                          'Not connected — the page offers to connect',
+                                          'Не подключён — страница предложит подключить'
+                                      )}
+                            </Text>
+                        </Menu.Item>
+                        <Menu.Item
+                            leftSection={<BsCheckerIcon size={16} />}
+                            onClick={() => {
+                                onClose()
+                                navigate(
+                                    `${ROUTES.DASHBOARD.INTEGRATIONS.BS}?node=${encodeURIComponent(node.uuid)}`
+                                )
+                            }}
+                        >
+                            <Text fz="sm">BS Checker</Text>
+                            <Text c="dimmed" fz="xs">
+                                {bsConnected
+                                    ? tr(
+                                          'Does it pass the whitelists of mobile operators',
+                                          'Проходит ли белые списки мобильных операторов'
+                                      )
+                                    : tr(
+                                          'Not connected — the page offers to connect',
+                                          'Не подключён — страница предложит подключить'
+                                      )}
                             </Text>
                         </Menu.Item>
                     </Menu.Dropdown>

@@ -1,5 +1,9 @@
 import { SUBSCRIPTION_TEMPLATE_TYPE } from '@remnawave/backend-contract'
-import { DnsIcon, DpiCheckerIcon } from '@widgets/wave-integrations/integration-icons'
+import {
+    DnsIcon,
+    BsCheckerIcon,
+    DpiCheckerIcon
+} from '@widgets/wave-integrations/integration-icons'
 import { useTranslation } from 'react-i18next'
 import { HiChartPie, HiServer } from 'react-icons/hi'
 import {
@@ -299,6 +303,12 @@ export const useMobileMenuSections = (): MenuItem[] => {
                     href: ROUTES.DASHBOARD.INTEGRATIONS.DPI,
                     icon: DpiCheckerIcon,
                     id: 'integrations-dpi'
+                },
+                {
+                    name: 'BS Checker',
+                    href: ROUTES.DASHBOARD.INTEGRATIONS.BS,
+                    icon: BsCheckerIcon,
+                    id: 'integrations-bs'
                 }
             ]
         }

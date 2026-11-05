@@ -3,6 +3,7 @@ import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { TbCheck, TbMinus, TbX } from 'react-icons/tb'
 
 import { TDpiCheck, TDpiPoint } from '@shared/api/hooks/wave/wave-dpi.hooks'
+import { useIsMobile } from '@shared/hooks'
 
 import { verdictView } from './wave-dpi.texts'
 
@@ -59,6 +60,7 @@ export function RegionBar({ check, width = 120 }: { check: TDpiCheck; width?: nu
 
 /** Точка проверки строкой: город и оператор, открылась ли, почему нет, задержка, TLS. */
 export function DpiPointRow({ point }: { point: TDpiPoint }) {
+    const isMobile = useIsMobile()
     const Icon = point.state === 'ok' ? TbCheck : point.state === 'fail' ? TbX : TbMinus
     const color = point.state === 'ok' ? 'teal.4' : point.state === 'fail' ? 'red.4' : 'gray.5'
     const facts = [
@@ -69,6 +71,7 @@ export function DpiPointRow({ point }: { point: TDpiPoint }) {
             : null,
         point.port80 === true ? tr('port 80 hijacked', 'порт 80 перехвачен') : null
     ].filter(Boolean)
+    // На телефоне замеры уходят строкой ниже — иначе от названия точки остаются три буквы.
     return (
         <Group gap="sm" justify="space-between" py={5} wrap="nowrap">
             <Group gap={8} miw={0} wrap="nowrap">
@@ -84,11 +87,18 @@ export function DpiPointRow({ point }: { point: TDpiPoint }) {
                             {point.reason}
                         </Text>
                     )}
+                    {isMobile && facts.length > 0 && (
+                        <Text c="dimmed" fz={12}>
+                            {facts.join(' · ')}
+                        </Text>
+                    )}
                 </Stack>
             </Group>
-            <Text c="dimmed" fz={12} style={{ flexShrink: 0 }}>
-                {facts.join(' · ')}
-            </Text>
+            {!isMobile && (
+                <Text c="dimmed" fz={12} style={{ flexShrink: 0 }}>
+                    {facts.join(' · ')}
+                </Text>
+            )}
         </Group>
     )
 }

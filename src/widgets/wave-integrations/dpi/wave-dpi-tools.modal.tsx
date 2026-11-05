@@ -138,6 +138,9 @@ function Body({
     const [rknBusy, setRknBusy] = useState(false)
     const [noisyId, setNoisyId] = useState<null | string>(null)
     const [probeId, setProbeId] = useState<null | string>(null)
+    // Один номер запуска на попытку: повтор после обрыва не оплатит зонд второй раз; новый — после итога.
+    const [probeRequest, setProbeRequest] = useState(randomId)
+    const [probeBusy, setProbeBusy] = useState(false)
     const [error, setError] = useState('')
     const [quota, setQuota] = useState<null | {
         left: null | number
@@ -202,8 +205,14 @@ function Body({
             confirmProps: { color: 'orange', variant: 'soft' },
             onConfirm: () =>
                 void run(async () => {
-                    if (!nodeUuid) return
-                    setProbeId((await waveDpi.probeStart(nodeUuid, randomId())).id)
+                    if (!nodeUuid || probeBusy) return
+                    setProbeBusy(true)
+                    try {
+                        setProbeId((await waveDpi.probeStart(nodeUuid, probeRequest)).id)
+                        setProbeRequest(randomId())
+                    } finally {
+                        setProbeBusy(false)
+                    }
                 })
         })
 
@@ -360,6 +369,7 @@ function Body({
                     <Button
                         color="orange"
                         disabled={!nodeUuid || !!probeId}
+                        loading={probeBusy}
                         onClick={startProbe}
                         size="xs"
                         variant="light"
@@ -454,8 +464,10 @@ export function WaveDpiToolsModal({
 }) {
     const isMobile = useIsMobile()
     return (
+        // Окно не теряет итоги при закрытии: зонд идёт минутами и платный — открыли снова, а итог на месте.
         <Modal
             fullScreen={isMobile}
+            keepMounted
             onClose={onClose}
             opened={opened}
             size={640}
@@ -465,7 +477,7 @@ export function WaveDpiToolsModal({
                 </Text>
             }
         >
-            {opened && <Body initialNode={initialNode} nodes={nodes} probePrice={probePrice} />}
+            <Body initialNode={initialNode} nodes={nodes} probePrice={probePrice} />
         </Modal>
     )
 }

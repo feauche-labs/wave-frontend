@@ -19,6 +19,7 @@ import { TWaveIntegrationStatus } from '@shared/api/hooks/wave/wave-integrations
 import { useIsMobile } from '@shared/hooks'
 
 import { DnsProviderIcon } from '../integration-icons'
+import { keyProblem } from '../key-check'
 import { plural } from './wave-dns-parts'
 
 /**
@@ -48,8 +49,11 @@ function Account({
     const [login, setLogin] = useState('')
     const [password, setPassword] = useState('')
     const [editing, setEditing] = useState(!status.connected)
+    const tokenProblem = provider === 'cloudflare' ? keyProblem(token) : null
     const filled =
-        provider === 'cloudflare' ? token.trim().length >= 8 : !!login.trim() && !!password
+        provider === 'cloudflare'
+            ? token.trim().length >= 8 && !tokenProblem
+            : !!login.trim() && !!password
     const busy = actions.busy === `connect:${provider}`
 
     const submit = async (event: FormEvent) => {
@@ -137,6 +141,7 @@ function Account({
                                     'Exactly an API token is needed — the Global API Key will not do.',
                                     'Нужен именно API-токен — глобальный ключ Cloudflare не подойдёт.'
                                 )}
+                                error={tokenProblem}
                                 label={tr('API token', 'API-токен')}
                                 onChange={(event) => setToken(event.currentTarget.value)}
                                 placeholder={tr('Paste the token', 'Вставьте токен')}

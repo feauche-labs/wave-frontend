@@ -142,7 +142,7 @@ function Window({
 
     return (
         <Box className={classes.pw}>
-            <WaveNodePassport onReserve={() => select('reserve')} view={view} />
+            <WaveNodePassport onClose={onClose} onReserve={() => select('reserve')} view={view} />
             <Tabs
                 className={classes.pwMain}
                 onChange={(value) => select((value as TTab) ?? 'main')}

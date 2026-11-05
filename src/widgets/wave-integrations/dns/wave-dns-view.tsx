@@ -3,6 +3,8 @@ import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { Fragment, useState } from 'react'
 import { TbAlertTriangle, TbChevronDown, TbChevronRight, TbSearch } from 'react-icons/tb'
 
+import { isStringList, useRemembered } from '@shared/hooks/use-remembered'
+
 import { DnsProviderIcon } from '../integration-icons'
 import { AccountsLine, DnsFilterControl, plural } from './wave-dns-parts'
 import { DnsRecordRow, DnsRowHead } from './wave-dns-row'
@@ -16,15 +18,20 @@ import {
     TDnsFilter
 } from './wave-dns.texts'
 
+/** Свёрнутые домены («провайдер|домен») — помнятся после перезагрузки, как в nodeservice. */
+const CLOSED_KEY = 'wave-dns-zones-closed'
+const NONE_CLOSED: string[] = []
+
 /**
  * Wave: DNS-записи (вариант А «Зоны», как в nodeservice) — подключённые аккаунты строкой, фильтр и поиск, записи по
- * доменам (домен можно свернуть), расхождения — первыми в домене.
+ * доменам (домен можно свернуть, свёрнутое остаётся свёрнутым), расхождения — первыми в домене.
  */
 export function WaveDnsView(props: IDnsViewProps) {
     const { accounts, busy, data, onAuto, onOpenConnections, onOpenRecord } = props
     const [filter, setFilter] = useState<TDnsFilter>('all')
     const [search, setSearch] = useState('')
-    const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set())
+    const [closedList, setClosedList] = useRemembered(CLOSED_KEY, NONE_CLOSED, isStringList)
+    const closed = new Set(closedList)
 
     const counts: Record<TDnsFilter, number> = { all: 0, linked: 0, diff: 0, free: 0 }
     for (const record of data.records)
@@ -54,12 +61,12 @@ export function WaveDnsView(props: IDnsViewProps) {
         }))
         .filter((zone) => zone.records.length || !narrowing)
 
+    // Заодно забываем домены, которых больше нет, — список в памяти браузера не растёт.
+    const zoneKeys = new Set(data.domains.map((domain) => `${domain.provider}|${domain.name}`))
     const toggle = (key: string) =>
-        setClosed((prev) => {
-            const next = new Set(prev)
-            if (next.has(key)) next.delete(key)
-            else next.add(key)
-            return next
+        setClosedList((prev) => {
+            const kept = prev.filter((item) => item !== key && zoneKeys.has(item))
+            return prev.includes(key) ? kept : [...kept, key]
         })
 
     return (

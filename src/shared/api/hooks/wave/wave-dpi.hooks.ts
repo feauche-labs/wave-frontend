@@ -45,7 +45,6 @@ const checkSchema = z.object({
 const popSchema = z.object({ id: z.number(), name: z.string(), provider: z.string() })
 
 const scheduleSchema = z.object({
-    account: z.string().nullable(),
     enabled: z.boolean(),
     lastError: z.string().nullable(),
     minutes: z.number(),
@@ -199,7 +198,9 @@ export function useGetWaveDpiCheck(id: null | string) {
         queryKey: [...WAVE_DPI_KEY, 'check', id],
         enabled: !!id,
         queryFn: () => call(() => instance.get(`${BASE}/checks/${id}`), checkSchema),
+        // Пока идёт — каждые 5 секунд; ошибка (неверный номер, сервис не ответил) — не опрашивать дальше.
         refetchInterval: (query) =>
+            query.state.status !== 'error' &&
             ['pending', 'active', 'running'].includes(query.state.data?.status ?? 'pending')
                 ? 5_000
                 : false
@@ -238,10 +239,20 @@ export function useGetWaveDpiKeyPreview(nodeUuid: null | string, enabled: boolea
     })
 }
 
+/** Метка тела для кэша: ключ VLESS в ключ кэша не кладём — только его длину и короткую свёртку. */
+const bodyTag = (body: IDpiRunBody) => {
+    const { key, ...rest } = body
+    if (!key) return rest
+    let hash = 0
+    for (let index = 0; index < key.length; index++)
+        hash = (Math.imul(31, hash) + key.charCodeAt(index)) | 0
+    return { ...rest, key: `${key.length}:${hash}` }
+}
+
 /** Цена до запуска — бесплатно; сервер спрашивает у самого DPI Checker. */
 export function useGetWaveDpiEstimate(body: IDpiRunBody | null) {
     return useQuery({
-        queryKey: [...WAVE_DPI_KEY, 'estimate', body],
+        queryKey: [...WAVE_DPI_KEY, 'estimate', body ? bodyTag(body) : null],
         enabled: !!body,
         queryFn: () => call(() => instance.post(`${BASE}/estimate`, body), estimateSchema),
         retry: false,
@@ -254,7 +265,8 @@ const refresh = () => queryClient.invalidateQueries({ queryKey: WAVE_DPI_KEY })
 export const waveDpi = {
     start: async (body: IDpiRunBody & { requestId: string }) => {
         const check = await call(() => instance.post(`${BASE}/checks`, body), checkSchema)
-        await refresh()
+        // Окно итога открывается сразу, обзор обновится следом.
+        void refresh()
         return check
     },
     cancel: async (id: string) => {
@@ -302,7 +314,7 @@ export const waveDpi = {
             () => instance.post(`${BASE}/tools/probe`, { nodeUuid, requestId }),
             scanSchema
         )
-        await refresh()
+        void refresh()
         return scan
     },
     probe: (id: string) => call(() => instance.get(`${BASE}/tools/probe/${id}`), probeSchema)

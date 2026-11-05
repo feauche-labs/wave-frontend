@@ -213,6 +213,12 @@ const dpiLink = (check: unknown) => ({
     to: `${ROUTES.DASHBOARD.INTEGRATIONS.DPI}${typeof check === 'string' && check ? `?check=${encodeURIComponent(check)}` : ''}`
 })
 
+/** Ссылка из события на итог проверки BS Checker. */
+const bsLink = (run: unknown) => ({
+    label: tr('Open the check', 'Открыть проверку'),
+    to: `${ROUTES.DASHBOARD.INTEGRATIONS.BS}${typeof run === 'string' && run ? `?run=${encodeURIComponent(run)}` : ''}`
+})
+
 /** Шаг «Что происходило»: заголовок и строка подробностей. */
 export function stepText(
     step: TWaveIncidentStep,
@@ -351,7 +357,7 @@ export function stepText(
                     d.by === 'auto'
                         ? tr('automatically', 'само')
                         : `${tr('manually', 'вручную')}${d.user ? ` · ${d.user}` : ''}`
-                }${d.dns ? ` · DNS: ${num(d.dns)}` : ''}`
+                }${d.dns ? ` · DNS: ${num(d.dns)}` : ''}${d.bs ? ` · ${tr('bridges', 'мосты')}: ${num(d.bs)}` : ''}`
             }
         case 'reserve_failed':
             return {
@@ -480,6 +486,15 @@ export function stepText(
                         : tr('from the panel', 'из панели')
                 ].join(' · '),
                 link: dpiLink(d.check)
+            }
+        case 'bs_result':
+            return {
+                title: `${tr('BS Checker result', 'Итог BS Checker')}: ${d.verdict ?? '—'}`,
+                detail: tr(
+                    'Mobile operators, whitelist check',
+                    'Мобильные операторы, проверка белых списков'
+                ),
+                link: bsLink(d.run)
             }
         case 'reserve_retry':
             return {

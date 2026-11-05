@@ -7,6 +7,7 @@ import {
     TbCheck,
     TbCpu,
     TbInfoCircle,
+    TbRoute,
     TbServer,
     TbWorld,
     TbX
@@ -156,7 +157,13 @@ function SwitchBody({
             <Stack gap={6}>
                 {plan.steps.map((step, index) => {
                     const Icon =
-                        step.kind === 'node' ? TbCpu : step.kind === 'dns' ? TbWorld : TbServer
+                        step.kind === 'node'
+                            ? TbCpu
+                            : step.kind === 'dns'
+                              ? TbWorld
+                              : step.kind === 'bs'
+                                ? TbRoute
+                                : TbServer
                     const status =
                         step.ok === true
                             ? { color: 'teal', text: tr('Done', 'Готово') }
@@ -183,7 +190,9 @@ function SwitchBody({
                                         ? 'teal'
                                         : step.kind === 'dns'
                                           ? 'violet'
-                                          : 'indigo'
+                                          : step.kind === 'bs'
+                                            ? 'grape'
+                                            : 'indigo'
                                 }
                                 size="md"
                                 variant="soft"
@@ -196,14 +205,16 @@ function SwitchBody({
                                         ? tr('Node', 'Нода')
                                         : step.kind === 'dns'
                                           ? tr('DNS record', 'DNS-запись')
-                                          : tr('Host', 'Хост')}{' '}
+                                          : step.kind === 'bs'
+                                            ? tr('Bridge', 'Мост')
+                                            : tr('Host', 'Хост')}{' '}
                                     «{step.title}»
                                 </Text>
                                 <Text c="dimmed" ff="monospace" size="xs">
                                     {step.detail}
                                 </Text>
                                 {step.ok === false &&
-                                    step.kind === 'dns' &&
+                                    (step.kind === 'dns' || step.kind === 'bs') &&
                                     step.error &&
                                     step.error !== 'skipped' &&
                                     step.error !== 'node_not_updated' && (
@@ -260,6 +271,24 @@ function SwitchBody({
                     'Прежний адрес останется в резервных с пометкой «Был рабочим до …».'
                 )}
             </Alert>
+            {(plan.bs.note || plan.steps.some((step) => step.kind === 'bs')) && (
+                <Alert
+                    color={plan.bs.note ? 'orange' : 'gray'}
+                    icon={<TbRoute size={18} />}
+                    p="xs"
+                    variant="light"
+                >
+                    {plan.bs.note
+                        ? tr(
+                              `BS Checker bridges could not be read: ${plan.bs.note} The bridges keep the old address — change their exits on the BS Checker page.`,
+                              `Мосты BS Checker не прочитались: ${plan.bs.note} Мосты останутся на старом адресе — поменяйте выходы на странице BS Checker.`
+                          )
+                        : tr(
+                              'Bridge exits with the old address get the new one (the same port, weight and role) — one change of 48 a day per point; after that the point checks the servers itself.',
+                              'Выходы мостов со старым адресом получат новый (тот же порт, вес и роль) — одно изменение из 48 в сутки на точку; после этого точка сама проверит серверы.'
+                          )}
+                </Alert>
+            )}
 
             <Group gap="sm" justify="flex-end">
                 {done ? (
