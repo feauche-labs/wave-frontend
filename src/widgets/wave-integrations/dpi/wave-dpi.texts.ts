@@ -26,9 +26,10 @@ export const locationIn = (location: string) =>
 export const modeName = (mode: string) =>
     mode === 'vpn' ? tr('by VLESS key', 'по ключу VLESS') : tr('by IP', 'по IP')
 
-/** Откуда запущена: из панели (вручную или по расписанию), с сайта, из бота, монитором DPI Checker. */
+/** Откуда запущена: из панели (вручную, по расписанию, сценарием), с сайта, из бота, монитором DPI Checker. */
 export function sourceLabel(check: Pick<TDpiCheck, 'panel' | 'source'>): string {
     if (check.panel === 'schedule') return tr('on schedule', 'по расписанию')
+    if (check.panel === 'scenario') return tr('by a scenario', 'сценарием')
     if (check.panel === 'manual') return tr('from the panel', 'из панели')
     const source = (check.source ?? '').toLowerCase()
     if (source === 'web' || source === 'site') return tr('from the site', 'с сайта')

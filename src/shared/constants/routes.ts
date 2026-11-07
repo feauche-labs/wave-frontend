@@ -24,6 +24,8 @@ export const ROUTES = {
             // Wave: события по нодам (мониторинг)
             NODE_EVENTS: '/dashboard/management/events',
             NODE_EVENT_BY_UUID: '/dashboard/management/events/:uuid',
+            // Wave: сценарии — что панель делает сама по событиям нод
+            NODE_SCENARIOS: '/dashboard/management/scenarios',
             SUBSCRIPTION_SETTINGS: '/dashboard/management/subscription-settings',
             RESPONSE_RULES: '/dashboard/management/response-rules',
             CONFIG_PROFILES: '/dashboard/management/config-profiles',

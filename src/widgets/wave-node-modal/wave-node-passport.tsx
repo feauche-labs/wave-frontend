@@ -15,7 +15,8 @@ import {
     Progress,
     Stack,
     Text,
-    Tooltip
+    Tooltip,
+    UnstyledButton
 } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
@@ -44,6 +45,11 @@ import { showModal } from '@shared/_modals/show-modal'
 import { useGetNodeMetadata } from '@shared/api/hooks'
 import { useGetWaveIntegrations } from '@shared/api/hooks/wave/wave-integrations.hooks'
 import { waveNodeMonitoring } from '@shared/api/hooks/wave/wave-node-monitoring.hooks'
+import {
+    TWaveNodeLatestChecks,
+    useGetWaveNodeLatestChecks,
+    useGetWaveWhitelist
+} from '@shared/api/hooks/wave/wave-node-reserve.hooks'
 import { OPEN_ENTITY, ROUTES } from '@shared/constants'
 import { useIsMobile } from '@shared/hooks'
 import { CopyEntityLinkButton } from '@shared/ui/copy-entity-link-button'
@@ -54,6 +60,7 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { useExperimentalFeature } from '@entities/dashboard/view-preferences-store'
 
 import { WaveNodeCheckModal } from './wave-node-check.modal'
+import { sourceLabel, verdictShort, whenText } from './wave-node-check.parts'
 import classes from './wave-node-modal.module.css'
 import { WaveNodeWhitelistToggle } from './wave-node-whitelist'
 import {
@@ -113,6 +120,131 @@ function Fact({ children, label }: { children: ReactNode; label: string }) {
                 children
             )}
         </Box>
+    )
+}
+
+const LEVEL_COLOR = { good: 'teal', warn: 'yellow', bad: 'red', none: 'gray' } as const
+
+/** Строка «Последних проверок»: сервис и итог, ниже — когда (время целиком, без обрезки); нажатие — итог. */
+function CheckLine({
+    color,
+    Icon,
+    label,
+    onClick,
+    result,
+    when
+}: {
+    color: string
+    Icon: ReactNode
+    label: string
+    onClick: () => void
+    result: string
+    when: string
+}) {
+    return (
+        <UnstyledButton
+            onClick={onClick}
+            px={8}
+            py={6}
+            style={{
+                borderRadius: 'var(--mantine-radius-sm)',
+                background: 'rgb(255 255 255 / 3%)'
+            }}
+            w="100%"
+        >
+            <Group gap={8} justify="space-between" wrap="nowrap">
+                <Group gap={8} miw={0} wrap="nowrap">
+                    {Icon}
+                    <Text c="white" fz={13} truncate="end">
+                        {label}
+                    </Text>
+                </Group>
+                <Badge
+                    color={color}
+                    radius="sm"
+                    size="sm"
+                    style={{ textTransform: 'none', flexShrink: 0, maxWidth: 150 }}
+                    variant="light"
+                >
+                    {result}
+                </Badge>
+            </Group>
+            <Text c="dimmed" fz={11.5} mt={2} pl={24}>
+                {when}
+            </Text>
+        </UnstyledButton>
+    )
+}
+
+/** Итог DPI или BS коротко — для метки строки. */
+const shortVerdict = (
+    verdict: { level: keyof typeof LEVEL_COLOR; text: string },
+    status: string
+) =>
+    ['pending', 'active', 'running'].includes(status)
+        ? tr('in progress', 'идёт')
+        : verdict.level === 'good'
+          ? tr('Opens', 'Открывается')
+          : verdict.level === 'bad'
+            ? tr('Does not open', 'Не открывается')
+            : verdict.level === 'warn'
+              ? tr('Partly', 'Частично')
+              : tr('No data', 'Нет данных')
+
+/** «Последние проверки»: Check-Host, DPI Checker, BS Checker (у ноды белого списка) — итог и когда. */
+function LatestChecks({
+    data,
+    onCheckHost,
+    onDpi,
+    onBs,
+    whitelist
+}: {
+    data: TWaveNodeLatestChecks | undefined
+    onBs: (id: string) => void
+    onCheckHost: () => void
+    onDpi: (id: string) => void
+    whitelist: boolean
+}) {
+    if (!data) return null
+    const check = data.checkHost
+    const dpi = data.dpi
+    const bs = data.bs
+    if (!check && !dpi && !(whitelist && bs)) return null
+    return (
+        <Fact label={tr('Recent checks', 'Последние проверки')}>
+            <Stack gap={6} mt={4}>
+                {check && (
+                    <CheckLine
+                        color={verdictShort(check).color}
+                        Icon={<TbRadar color="var(--mantine-color-cyan-4)" size={16} />}
+                        label="Check-Host"
+                        onClick={onCheckHost}
+                        result={verdictShort(check).label}
+                        when={`${whenText(check.at)} · ${sourceLabel(check.source)}`}
+                    />
+                )}
+                {dpi && (
+                    <CheckLine
+                        color={LEVEL_COLOR[dpi.verdict.level]}
+                        Icon={<DpiCheckerIcon size={16} />}
+                        label="DPI Checker"
+                        onClick={() => onDpi(dpi.id)}
+                        result={shortVerdict(dpi.verdict, dpi.status)}
+                        when={`${whenText(dpi.createdAt)} · ${dpi.mode === 'vpn' ? tr('by key', 'по ключу') : tr('by IP', 'по IP')}`}
+                    />
+                )}
+                {whitelist && bs && (
+                    <CheckLine
+                        color={LEVEL_COLOR[bs.verdict.level]}
+                        Icon={<BsCheckerIcon size={16} />}
+                        label="BS Checker"
+                        onClick={() => onBs(bs.id)}
+                        result={shortVerdict(bs.verdict, bs.status)}
+                        when={whenText(bs.createdAt)}
+                    />
+                )}
+            </Stack>
+        </Fact>
     )
 }
 
@@ -182,7 +314,15 @@ export function WaveNodePassport({
     const traffic = useNodeTraffic(node)
     const isMobile = useIsMobile()
     const sshEnabled = useExperimentalFeature('sshTerminal')
-    const [checkOpened, setCheckOpened] = useState(false)
+    const { data: latest } = useGetWaveNodeLatestChecks(node.uuid)
+    const { data: whitelistSet } = useGetWaveWhitelist()
+    const whitelist = whitelistSet?.has(node.uuid) ?? false
+    // Окно Check-Host: «run» — из меню, сразу с новой проверкой; «view» — из «Последних проверок», показать итог.
+    const [checkMode, setCheckMode] = useState<'run' | 'view' | null>(null)
+    const go = (path: string) => {
+        onClose()
+        navigate(path)
+    }
     const [menu, setMenu] = useState<'check' | 'maintenance' | null>(null)
     const down = state.key === 'down'
     const info = node.system?.info
@@ -315,6 +455,17 @@ export function WaveNodePassport({
                         {`${vitals.online === null ? '—' : num(vitals.online)} ${tr('online', 'онлайн')} · ${tr('CPU', 'ЦП')} ${percentText(vitals.cpuPercent)} · ${tr('memory', 'память')} ${percentText(vitals.memPercent)}`}
                     </Fact>
                 )}
+                <LatestChecks
+                    data={latest}
+                    onBs={(id) =>
+                        go(`${ROUTES.DASHBOARD.INTEGRATIONS.BS}?run=${encodeURIComponent(id)}`)
+                    }
+                    onCheckHost={() => setCheckMode('view')}
+                    onDpi={(id) =>
+                        go(`${ROUTES.DASHBOARD.INTEGRATIONS.DPI}?check=${encodeURIComponent(id)}`)
+                    }
+                    whitelist={whitelist}
+                />
                 {versions.length > 0 && (
                     <Fact label={tr('Versions', 'Версии')}>{versions.join(' · ')}</Fact>
                 )}
@@ -452,16 +603,16 @@ export function WaveNodePassport({
                         </Button>
                     </Menu.Target>
                     <Menu.Dropdown>
-                        <Menu.Label>{tr('Is the node reachable', 'Доступна ли нода')}</Menu.Label>
+                        <Menu.Label>{tr('Free', 'Бесплатно')}</Menu.Label>
                         <Menu.Item
                             leftSection={<TbRadar size={16} />}
-                            onClick={() => setCheckOpened(true)}
+                            onClick={() => setCheckMode('run')}
                         >
-                            <Text fz="sm">{tr('Address from Russia', 'Адрес из России')}</Text>
+                            <Text fz="sm">Check-Host</Text>
                             <Text c="dimmed" fz="xs">
                                 {tr(
-                                    'Does the node open from Russia and other countries',
-                                    'Открывается ли нода из России и других стран'
+                                    'The port from Russia and other countries · up to half a minute',
+                                    'Порт из России и других стран · до полуминуты'
                                 )}
                             </Text>
                         </Menu.Item>
@@ -480,17 +631,28 @@ export function WaveNodePassport({
                                     : tr('Needs node 3.3.0 or newer', 'Нужна нода 3.3.0 или новее')}
                             </Text>
                         </Menu.Item>
-                        <Menu.Label>{tr('Paid services', 'Платные сервисы')}</Menu.Label>
+                        <Menu.Label>
+                            {tr(
+                                'Paid · opens already filled in',
+                                'Платно · откроется уже заполненной'
+                            )}
+                        </Menu.Label>
                         <Menu.Item
                             leftSection={<DpiCheckerIcon size={16} />}
-                            onClick={() => {
-                                onClose()
-                                navigate(
+                            onClick={() =>
+                                go(
                                     `${ROUTES.DASHBOARD.INTEGRATIONS.DPI}?node=${encodeURIComponent(node.uuid)}`
                                 )
-                            }}
+                            }
                         >
-                            <Text fz="sm">DPI Checker</Text>
+                            <Group gap={6}>
+                                <Text fz="sm">DPI Checker</Text>
+                                {!whitelist && (
+                                    <Badge color="teal" radius="sm" size="xs" variant="light">
+                                        {tr('for this node', 'для этой ноды')}
+                                    </Badge>
+                                )}
+                            </Group>
                             <Text c="dimmed" fz="xs">
                                 {dpiConnected
                                     ? tr(
@@ -505,14 +667,20 @@ export function WaveNodePassport({
                         </Menu.Item>
                         <Menu.Item
                             leftSection={<BsCheckerIcon size={16} />}
-                            onClick={() => {
-                                onClose()
-                                navigate(
+                            onClick={() =>
+                                go(
                                     `${ROUTES.DASHBOARD.INTEGRATIONS.BS}?node=${encodeURIComponent(node.uuid)}`
                                 )
-                            }}
+                            }
                         >
-                            <Text fz="sm">BS Checker</Text>
+                            <Group gap={6}>
+                                <Text fz="sm">BS Checker</Text>
+                                {whitelist && (
+                                    <Badge color="teal" radius="sm" size="xs" variant="light">
+                                        {tr('for this node', 'для этой ноды')}
+                                    </Badge>
+                                )}
+                            </Group>
                             <Text c="dimmed" fz="xs">
                                 {bsConnected
                                     ? tr(
@@ -537,11 +705,11 @@ export function WaveNodePassport({
                 </Group>
             </Stack>
             <WaveNodeCheckModal
-                autoRun
+                autoRun={checkMode === 'run'}
                 nodeName={node.name}
                 nodeUuid={node.uuid}
-                onClose={() => setCheckOpened(false)}
-                opened={checkOpened}
+                onClose={() => setCheckMode(null)}
+                opened={checkMode !== null}
             />
         </Box>
     )

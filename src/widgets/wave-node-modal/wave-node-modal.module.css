@@ -99,6 +99,15 @@
     flex: 1;
 }
 
+/* Шесть вкладок — в один ряд на компьютере: поуже поля и промежутки */
+.pwTab {
+    padding-inline: 10px;
+}
+
+.pwTabList {
+    gap: 6px;
+}
+
 .pwContent {
     animation: pwFade 160ms ease both;
 }

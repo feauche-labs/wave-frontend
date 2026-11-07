@@ -39,6 +39,7 @@ export const WAVE_TELEGRAM_CATEGORIES = [
             ['wave.node_blocked', 'Looks like a block from Russia'],
             ['wave.server_down', 'Port is not responding anywhere'],
             ['wave.reserve_switched', 'Switch to a reserve IP'],
+            ['wave.scenario', 'Scenario: hosts disabled, renamed or restored'],
             ['wave.reminder', 'Reminders about failures that are not over'],
             ['node.traffic_notify', 'Node traffic limit'],
             ['node.created', 'Node created'],

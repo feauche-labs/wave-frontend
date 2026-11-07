@@ -16,6 +16,12 @@ import {
     UnstyledButton
 } from '@mantine/core'
 import { modals } from '@mantine/modals'
+import {
+    CheckHostBlock,
+    OutsideBlock,
+    RecoveryBlock,
+    ScenarioBlock
+} from '@widgets/wave-event/wave-event-blocks'
 import { waveEventPath } from '@widgets/wave-events/wave-event-row'
 import {
     checkMainPort,
@@ -31,8 +37,6 @@ import {
     timeLabel,
     verdictLabel
 } from '@widgets/wave-events/wave-events.texts'
-import { WaveNodeCheckModal } from '@widgets/wave-node-modal/wave-node-check.modal'
-import { useState } from 'react'
 import {
     TbActivity,
     TbAlertTriangle,
@@ -41,7 +45,6 @@ import {
     TbCreditCard,
     TbExternalLink,
     TbPlugConnectedX,
-    TbRadar,
     TbTrash,
     TbUsersGroup,
     TbWaveSine,
@@ -287,9 +290,8 @@ function IncidentList({
 export function WaveEventPage() {
     const { uuid } = useParams()
     const navigate = useNavigate()
-    const { data, isLoading } = useGetWaveIncident(uuid)
+    const { data, isLoading, refetch } = useGetWaveIncident(uuid)
     const { close, remove } = useWaveIncidentActions()
-    const [checkOpened, setCheckOpened] = useState(false)
 
     if (isLoading || !data) {
         return (
@@ -340,30 +342,12 @@ export function WaveEventPage() {
             }
         })
 
-    // Проверка снаружи — у событий о связи и доступности: то же окно, что «Проверить › Адрес из России».
-    const outside =
-        !!incident.nodeUuid &&
-        !!node &&
-        (incident.kind === 'node_blocked' ||
-            incident.kind === 'server_down' ||
-            incident.kind === 'node_down')
-
     return (
         <Page title={isWave ? groupTitle(incident) : kindTitle(incident.kind)}>
             <PageHeaderShared
                 actions={
-                    <Group gap="xs" wrap="nowrap">
-                        {outside && (
-                            <Button
-                                color="gray"
-                                leftSection={<TbRadar size={18} />}
-                                onClick={() => setCheckOpened(true)}
-                                size="md"
-                                variant="light"
-                            >
-                                {wt('Outside check')}
-                            </Button>
-                        )}
+                    // На телефоне кнопки переносятся, а не уходят за край
+                    <Group gap="xs" style={{ rowGap: 6 }}>
                         {incident.nodeUuid && node && (
                             <Button
                                 color="gray"
@@ -422,7 +406,8 @@ export function WaveEventPage() {
                 }
                 description={subtitle}
                 title={
-                    <Group gap="sm" wrap="nowrap">
+                    // На телефоне метка переносится, а не сжимает название
+                    <Group gap="sm" style={{ rowGap: 4 }}>
                         {isWave ? groupTitle(incident) : kindTitle(incident.kind)}
                         <Badge color={status.color} radius="sm" variant="light">
                             {incident.status === 'open'
@@ -504,70 +489,81 @@ export function WaveEventPage() {
 
             <Grid gap="md">
                 <Grid.Col span={{ base: 12, lg: 8 }}>
-                    <Card>
-                        <Text c="dimmed" fw={600} mb="md" size="xs" tt="uppercase">
-                            {wt('What happened')}
-                        </Text>
-                        <Timeline bulletSize={14} color="gray" lineWidth={2}>
-                            {incident.timeline.map((step, index) => {
-                                const text = stepText(step, incident.kind)
-                                return (
+                    {/* Подход 1 «как в nodeservice»: блоки по ситуации, потом хронология */}
+                    <Stack gap="md">
+                        {!isWave && (
+                            <>
+                                <RecoveryBlock data={data} />
+                                <ScenarioBlock data={data} />
+                                <CheckHostBlock data={data} onChecked={() => void refetch()} />
+                                <OutsideBlock data={data} />
+                            </>
+                        )}
+                        <Card>
+                            <Text c="dimmed" fw={600} mb="md" size="xs" tt="uppercase">
+                                {wt('What happened')}
+                            </Text>
+                            <Timeline bulletSize={14} color="gray" lineWidth={2}>
+                                {incident.timeline.map((step, index) => {
+                                    const text = stepText(step, incident.kind)
+                                    return (
+                                        <Timeline.Item
+                                            bullet={<span />}
+                                            color={TONE_COLOR[step.tone]}
+                                            key={`${step.at}-${index}`}
+                                            title={
+                                                <Group gap="xs" wrap="nowrap">
+                                                    <Text c="dimmed" ff="monospace" size="xs">
+                                                        {timeLabel(step.at, false)}
+                                                    </Text>
+                                                    <Text c="white" size="sm">
+                                                        {text.title}
+                                                    </Text>
+                                                </Group>
+                                            }
+                                        >
+                                            {text.detail && (
+                                                <Text c="dimmed" size="xs">
+                                                    {text.detail}
+                                                </Text>
+                                            )}
+                                            {text.link && (
+                                                <Anchor component={Link} fz="xs" to={text.link.to}>
+                                                    {text.link.label}
+                                                </Anchor>
+                                            )}
+                                        </Timeline.Item>
+                                    )
+                                })}
+                                {incident.status === 'open' && (
                                     <Timeline.Item
                                         bullet={<span />}
-                                        color={TONE_COLOR[step.tone]}
-                                        key={`${step.at}-${index}`}
+                                        color="gray"
                                         title={
-                                            <Group gap="xs" wrap="nowrap">
-                                                <Text c="dimmed" ff="monospace" size="xs">
-                                                    {timeLabel(step.at, false)}
-                                                </Text>
-                                                <Text c="white" size="sm">
-                                                    {text.title}
-                                                </Text>
-                                            </Group>
-                                        }
-                                    >
-                                        {text.detail && (
-                                            <Text c="dimmed" size="xs">
-                                                {text.detail}
-                                            </Text>
-                                        )}
-                                        {text.link && (
-                                            <Anchor component={Link} fz="xs" to={text.link.to}>
-                                                {text.link.label}
-                                            </Anchor>
-                                        )}
-                                    </Timeline.Item>
-                                )
-                            })}
-                            {incident.status === 'open' && (
-                                <Timeline.Item
-                                    bullet={<span />}
-                                    color="gray"
-                                    title={
-                                        <Text c="dimmed" size="sm">
-                                            {isWave
-                                                ? wt(
-                                                      'Waiting for all nodes of the wave to come back'
-                                                  )
-                                                : incident.kind === 'node_down'
-                                                  ? wt(
-                                                        'Waiting for the node to answer several checks in a row'
-                                                    )
-                                                  : incident.kind === 'node_blocked' ||
-                                                      incident.kind === 'server_down'
+                                            <Text c="dimmed" size="sm">
+                                                {isWave
                                                     ? wt(
-                                                          'Checking every 5 minutes: waiting for the port to open and the online to come back'
+                                                          'Waiting for all nodes of the wave to come back'
                                                       )
-                                                    : wt(
-                                                          'Waiting for the value to go back to normal'
-                                                      )}
-                                        </Text>
-                                    }
-                                />
-                            )}
-                        </Timeline>
-                    </Card>
+                                                    : incident.kind === 'node_down'
+                                                      ? wt(
+                                                            'Waiting for the node to answer several checks in a row'
+                                                        )
+                                                      : incident.kind === 'node_blocked' ||
+                                                          incident.kind === 'server_down'
+                                                        ? wt(
+                                                              'Checking every 5 minutes: waiting for the port to open and the online to come back'
+                                                          )
+                                                        : wt(
+                                                              'Waiting for the value to go back to normal'
+                                                          )}
+                                            </Text>
+                                        }
+                                    />
+                                )}
+                            </Timeline>
+                        </Card>
+                    </Stack>
                 </Grid.Col>
 
                 <Grid.Col span={{ base: 12, lg: 4 }}>
@@ -591,14 +587,6 @@ export function WaveEventPage() {
                     </Stack>
                 </Grid.Col>
             </Grid>
-            {outside && incident.nodeUuid && (
-                <WaveNodeCheckModal
-                    nodeName={incident.nodeName ?? '—'}
-                    nodeUuid={incident.nodeUuid}
-                    onClose={() => setCheckOpened(false)}
-                    opened={checkOpened}
-                />
-            )}
         </Page>
     )
 }

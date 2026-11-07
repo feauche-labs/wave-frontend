@@ -1,6 +1,6 @@
 import NiceModal, { useModal } from '@ebay/nice-modal-react'
 import { Modal } from '@mantine/core'
-import { WaveNodeWindow } from '@widgets/wave-node-modal/wave-node-window'
+import { TWaveNodeTab, WaveNodeWindow } from '@widgets/wave-node-modal/wave-node-window'
 
 import { useNiceMantineModal } from '@shared/_modals/use-nice-modal'
 import { queryClient } from '@shared/api'
@@ -10,10 +10,12 @@ import { EditNodeByUuidModalContent } from './edit-node.modal.content'
 
 interface IProps {
     nodeUuid: string
+    /** Wave: открыть окно ноды сразу на вкладке (например, «Кто на ноде» со страницы события). */
+    tab?: TWaveNodeTab
 }
 
 export const EditNodeModal = NiceModal.create((props: IProps) => {
-    const { nodeUuid } = props
+    const { nodeUuid, tab } = props
 
     const modal = useModal()
     const { modalProps, hide } = useNiceMantineModal({
@@ -32,7 +34,7 @@ export const EditNodeModal = NiceModal.create((props: IProps) => {
                 nodeUuid={nodeUuid}
                 onClose={hide}
                 wave={(parts) => (
-                    <WaveNodeWindow nodeUuid={nodeUuid} onClose={hide} parts={parts} />
+                    <WaveNodeWindow nodeUuid={nodeUuid} onClose={hide} parts={parts} tab={tab} />
                 )}
             />
         </Modal>

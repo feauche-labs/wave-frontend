@@ -34,7 +34,8 @@ import {
 /**
  * Wave: окно проверки адреса ноды (вариант В1 «Итог и точки»): итог крупно и что делать, точки России и других
  * стран двумя столбцами, «Проверить снова», ниже — история проверок (выбранная показывается сверху).
- * Открывается из паспорта ноды («Проверить › Адрес из России» — сразу с новой проверкой) и со страницы события.
+ * Открывается из паспорта ноды («Проверить › Check-Host» — сразу с новой проверкой; «Последние проверки» — итог)
+ * и со страницы события («История»).
  */
 
 const HISTORY_STEP = 10
@@ -46,7 +47,7 @@ const counts = (check: TWaveNodeCheck) => {
         : ''
 }
 
-function SshLine({ check }: { check: TWaveNodeCheck }) {
+export function SshLine({ check }: { check: TWaveNodeCheck }) {
     const ssh = check.ports[1]
     if (!ssh) return null
     const alive = ssh.verdict !== 'port_unreachable' && ssh.verdict !== 'unknown'
@@ -63,7 +64,8 @@ function SshLine({ check }: { check: TWaveNodeCheck }) {
     )
 }
 
-function CheckDetails({ check }: { check: TWaveNodeCheck }) {
+/** Итог проверки таблицами: плашка итога, точки России и других стран столбцами, SSH. */
+export function CheckDetails({ check }: { check: TWaveNodeCheck }) {
     const main = check.ports[0]
     const ru = main?.points.filter((point) => point.country === 'ru') ?? []
     const abroad = main?.points.filter((point) => point.country !== 'ru') ?? []
@@ -112,7 +114,7 @@ export function WaveNodeCheckModal({
     onClose,
     opened
 }: {
-    /** Сразу запустить новую проверку («Проверить › Адрес из России»). */
+    /** Сразу запустить новую проверку («Проверить › Check-Host»). */
     autoRun?: boolean
     nodeName: string
     nodeUuid: string
@@ -142,7 +144,7 @@ export function WaveNodeCheckModal({
         }
     }, [nodeName, nodeUuid])
 
-    // «Проверить › Адрес из России» — новая проверка сразу при открытии, один раз на открытие.
+    // «Проверить › Check-Host» — новая проверка сразу при открытии, один раз на открытие.
     useEffect(() => {
         if (!opened || !autoRun || started.current) return
         started.current = true
@@ -167,7 +169,7 @@ export function WaveNodeCheckModal({
             size={760}
             title={
                 <Text c="white" fw={700}>
-                    {nodeName} · {tr('address check', 'проверка адреса')}
+                    {nodeName} · Check-Host
                 </Text>
             }
         >

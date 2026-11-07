@@ -11,7 +11,6 @@ import {
     Group,
     Paper,
     Stack,
-    Switch,
     Table,
     Text,
     TextInput,
@@ -28,8 +27,8 @@ import { checkState, whenLabel } from './wave-node-reserve.texts'
 
 /**
  * Wave: вкладка «Резервные IP» — вид без запросов (данные и действия приходят снаружи): рабочий адрес и резервные,
- * порядок перетаскиванием (в нём же пробует «Переключать само»), проверка из России и других стран со ссылкой на
- * отчёт, «был рабочим до», последнее переключение и карточка «Переключать само».
+ * порядок перетаскиванием (в нём же пробует сценарий), проверка из России и других стран со ссылкой на отчёт,
+ * «был рабочим до», последнее переключение и строка сценария «Похоже на блокировку → Резервный IP».
  * На компьютере адреса — таблицей, на телефоне — карточками: кнопки всегда на виду, без листания вбок.
  */
 
@@ -50,11 +49,19 @@ const dateTime = (iso: string) =>
 export interface IWaveReserveActions {
     busy: null | string
     onAdd: (ip: string) => Promise<void>
-    onAuto: (auto: boolean) => Promise<void>
     onCheck: (ip: string, primary: boolean) => Promise<void>
     onOrder: (ips: string[]) => Promise<void>
     onRemove: (ip: string) => Promise<void>
+    /** Открыть вкладку «Сценарии» окна ноды. */
+    onScenarios: () => void
     onSwitch: (ip: string) => void
+}
+
+/** Переключение само — шаг сценария: включён ли он у ноды (своя строка или общая) и как часто. */
+export interface IWaveReserveScenario {
+    everyHours: number
+    on: boolean
+    own: boolean
 }
 
 /** Адрес строкой: рабочий или резервный, с проверкой и тем, можно ли на него переключить. */
@@ -374,10 +381,13 @@ function RowCells({
 
 export function WaveNodeReserveView({
     actions,
-    data
+    data,
+    scenario
 }: {
     actions: IWaveReserveActions
     data: TWaveReserve
+    /** null — правила сценариев ещё не загрузились. */
+    scenario: IWaveReserveScenario | null
 }) {
     const isMobile = useIsMobile()
     const reserves = data.items
@@ -428,49 +438,59 @@ export function WaveNodeReserveView({
 
             <Card p="sm" withBorder>
                 <Group align="flex-start" gap="md" justify="space-between" wrap="nowrap">
-                    <Stack gap={2} miw={0}>
-                        <Text c="white" fw={600} fz={14}>
-                            {tr('Switch automatically', 'Переключать само')}
-                        </Text>
+                    <Stack gap={4} miw={0}>
+                        <Group gap={8} style={{ rowGap: 4 }}>
+                            <Text c="white" fw={600} fz={14}>
+                                {tr('Switch automatically', 'Переключать само')}
+                            </Text>
+                            {scenario && (
+                                <Badge
+                                    color={scenario.on ? 'teal' : 'gray'}
+                                    radius="sm"
+                                    size="sm"
+                                    style={{ textTransform: 'none' }}
+                                    variant="light"
+                                >
+                                    {scenario.on
+                                        ? scenario.own
+                                            ? tr('on for this node', 'включено у этой ноды')
+                                            : tr('on for all nodes', 'включено для всех нод')
+                                        : tr('off', 'выключено')}
+                                </Badge>
+                            )}
+                        </Group>
                         <Text c="dimmed" fz={12.5} lh={1.45}>
                             {tr(
-                                'The address does not open from Russia but opens from other countries — the panel moves the node to the first responding reserve address, in the order of the list. At most once a day, so as not to burn all addresses in a row. None responds — nothing is changed, and the node event says so.',
-                                'Из России адрес не открывается, а из других стран открывается — панель сама переведёт ноду на первый отвечающий резервный адрес по порядку списка. Не чаще раза в сутки — чтобы не сжечь все адреса подряд. Ни один не отвечает — ничего не трогает и пишет об этом в событие ноды.'
+                                `It is a scenario step «Looks like a block → Reserve IP»: the address does not open from Russia but opens from other countries — the panel moves the node to the first responding reserve address, in the order of the list. At most once in ${scenario?.everyHours ?? 24} h. None responds — nothing is changed, and the node event says so.`,
+                                `Это шаг сценария «Похоже на блокировку → Резервный IP»: из России адрес не открывается, а из других стран открывается — панель переведёт ноду на первый отвечающий резервный адрес по порядку списка. Не чаще раза в ${scenario?.everyHours ?? 24} ч. Ни один не отвечает — ничего не трогает и пишет об этом в событие ноды.`
                             )}
                         </Text>
+                        {scenario?.on && !data.addressIsIp && (
+                            <Text c="yellow.4" fz={12.5}>
+                                {tr(
+                                    'The node address is a domain — the step is skipped: its IP is changed in DNS.',
+                                    'Адрес ноды — домен: шаг пропустится, его IP меняют в DNS.'
+                                )}
+                            </Text>
+                        )}
+                        {scenario?.on && data.addressIsIp && !reserves.length && (
+                            <Text c="yellow.4" fz={12.5}>
+                                {tr(
+                                    'No reserve addresses yet — add one below, otherwise the step is skipped.',
+                                    'Резервных адресов пока нет — добавьте ниже, иначе шаг пропустится.'
+                                )}
+                            </Text>
+                        )}
                     </Stack>
-                    <Tooltip
-                        disabled={reserves.length > 0 && data.addressIsIp}
-                        label={
-                            data.addressIsIp
-                                ? tr(
-                                      'Add a reserve address first',
-                                      'Сначала добавьте резервный адрес'
-                                  )
-                                : tr(
-                                      'The node address is a domain — change its IP in DNS',
-                                      'Адрес ноды — домен: его IP меняют в DNS'
-                                  )
-                        }
-                        multiline
-                        w={240}
-                        withArrow
+                    <Button
+                        color="gray"
+                        onClick={actions.onScenarios}
+                        size="xs"
+                        style={{ flexShrink: 0 }}
+                        variant="light"
                     >
-                        <span style={{ display: 'inline-flex' }}>
-                            <Switch
-                                aria-label={tr('Switch automatically', 'Переключать само')}
-                                checked={data.auto}
-                                color="teal.8"
-                                disabled={
-                                    !reserves.length || !data.addressIsIp || actions.busy === 'auto'
-                                }
-                                onChange={(event) =>
-                                    void actions.onAuto(event.currentTarget.checked)
-                                }
-                                size="md"
-                            />
-                        </span>
-                    </Tooltip>
+                        {tr('Set up', 'Настроить')}
+                    </Button>
                 </Group>
             </Card>
 
@@ -482,7 +502,7 @@ export function WaveNodeReserveView({
                     </Text>{' '}
                     ·{' '}
                     {last.by === 'auto'
-                        ? tr('automatically, because of a block', 'само, по блокировке')
+                        ? tr('by a scenario, because of a block', 'сценарием, по блокировке')
                         : `${tr('manually', 'вручную')}${last.user ? ` · ${last.user}` : ''}`}
                 </Text>
             )}
@@ -564,8 +584,8 @@ export function WaveNodeReserveView({
             {sortable && (
                 <Text c="dimmed" fz={12}>
                     {tr(
-                        'Order matters: «Switch automatically» tries the addresses from top to bottom.',
-                        'Порядок важен: «Переключать само» пробует адреса сверху вниз.'
+                        'Order matters: the scenario tries the addresses from top to bottom.',
+                        'Порядок важен: сценарий пробует адреса сверху вниз.'
                     )}
                 </Text>
             )}

@@ -37,6 +37,7 @@ import { WaveBsPage } from '@pages/dashboard/wave-integrations/wave-bs.page'
 import { WaveDnsPage } from '@pages/dashboard/wave-integrations/wave-dns.page'
 import { WaveDpiPage } from '@pages/dashboard/wave-integrations/wave-dpi.page'
 import { WaveLogsPage } from '@pages/dashboard/wave-logs/wave-logs.page'
+import { WaveScenariosPage } from '@pages/dashboard/wave-scenarios/wave-scenarios.page'
 import { WaveSettingsPage } from '@pages/dashboard/wave-settings/wave-settings.page'
 import { NotFoundPageComponent } from '@pages/errors/4xx-error'
 import { ErrorPageComponent } from '@pages/errors/5xx-error'
@@ -143,6 +144,11 @@ const router = createBrowserRouter(
                         <Route
                             element={<WaveEventPage />}
                             path={ROUTES.DASHBOARD.MANAGEMENT.NODE_EVENT_BY_UUID}
+                        />
+                        {/* Wave: сценарии — что панель делает сама по событиям нод. */}
+                        <Route
+                            element={<WaveScenariosPage />}
+                            path={ROUTES.DASHBOARD.MANAGEMENT.NODE_SCENARIOS}
                         />
 
                         {/* Wave: свои настройки (разделы слева) вместо страницы Remnawave. */}

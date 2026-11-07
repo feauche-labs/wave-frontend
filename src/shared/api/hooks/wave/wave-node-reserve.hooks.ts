@@ -47,15 +47,12 @@ const reserveSchema = z.object({
             at: z.string(),
             from: z.string(),
             to: z.string(),
-            /** manual — вручную из окна; auto — само, по блокировке. */
+            /** manual — вручную из окна; auto — сценарием, по блокировке. */
             by: z.enum(['manual', 'auto']),
             user: z.string().nullable()
         })
         .nullable(),
-    primaryCheck: checkSchema.nullable().default(null),
-    /** «Переключать само». */
-    auto: z.boolean(),
-    autoTriedAt: z.string().nullable()
+    primaryCheck: checkSchema.nullable().default(null)
 })
 
 /** Точка Check-Host: страна, город, соединилась ли и за сколько. */
@@ -80,8 +77,8 @@ const portSchema = z.object({
     points: z.array(pointSchema)
 })
 
-/** Проверка адреса ноды целиком — для окна проверки и истории. */
-const nodeCheckSchema = z.object({
+/** Проверка адреса ноды целиком — для окна проверки, истории и страницы события. */
+export const nodeCheckSchema = z.object({
     uuid: z.string(),
     nodeUuid: z.string(),
     address: z.string(),
@@ -135,6 +132,7 @@ const call = async <T>(request: () => Promise<{ data: unknown }>, schema: z.ZodT
 }
 
 export const waveNodeReserveKey = (uuid: string) => ['wave', 'node-reserve', uuid] as const
+export const waveNodeLatestKey = (uuid: string) => ['wave', 'node-latest-checks', uuid] as const
 export const waveNodeChecksKey = (uuid: string) => ['wave', 'node-checks', uuid] as const
 export const WAVE_WHITELIST_KEY = ['wave', 'node-whitelist'] as const
 
@@ -157,6 +155,46 @@ export function useGetWaveNodeChecks(uuid: string, enabled = true) {
                     z.object({ items: z.array(nodeCheckSchema) })
                 )
             ).items
+    })
+}
+
+/** Итог проверки DPI или BS словами — уровень для цвета. */
+const verdictTextSchema = z.object({
+    level: z.enum(['bad', 'good', 'none', 'warn']),
+    text: z.string()
+})
+
+const latestSchema = z.object({
+    checkHost: nodeCheckSchema.nullable(),
+    dpi: z
+        .object({
+            id: z.string(),
+            status: z.string(),
+            mode: z.string(),
+            source: z.string(),
+            createdAt: z.string(),
+            verdict: verdictTextSchema
+        })
+        .nullable(),
+    bs: z
+        .object({
+            id: z.string(),
+            status: z.string(),
+            createdAt: z.string(),
+            verdict: verdictTextSchema
+        })
+        .nullable()
+})
+
+export type TWaveNodeLatestChecks = z.infer<typeof latestSchema>
+
+/** «Последние проверки» в паспорте ноды: Check-Host, DPI Checker, BS Checker. */
+export function useGetWaveNodeLatestChecks(uuid: string) {
+    return useQuery({
+        queryKey: waveNodeLatestKey(uuid),
+        queryFn: () =>
+            call(() => instance.get(`/api/wave/nodes/${uuid}/latest-checks`), latestSchema),
+        refetchInterval: 60_000
     })
 }
 
@@ -187,8 +225,9 @@ const store = async (uuid: string, request: () => Promise<{ data: unknown }>) =>
         void queryClient.invalidateQueries({ queryKey: waveNodeReserveKey(uuid) })
         throw error
     } finally {
-        // Проверка добавилась в историю — окно проверки перечитает её.
+        // Проверка добавилась в историю — окно проверки и «Последние проверки» перечитают её.
         void queryClient.invalidateQueries({ queryKey: waveNodeChecksKey(uuid) })
+        void queryClient.invalidateQueries({ queryKey: waveNodeLatestKey(uuid) })
     }
 }
 
@@ -205,10 +244,9 @@ export const waveNodeReserve = {
         )
         queryClient.setQueryData(waveNodeReserveKey(uuid), result.reserve)
         await queryClient.invalidateQueries({ queryKey: waveNodeChecksKey(uuid) })
+        void queryClient.invalidateQueries({ queryKey: waveNodeLatestKey(uuid) })
         return result.check
     },
-    setAuto: (uuid: string, auto: boolean) =>
-        store(uuid, () => instance.put(`/api/wave/nodes/${uuid}/reserve/auto`, { auto })),
     check: (uuid: string, ip: string) =>
         store(uuid, () => instance.post(`/api/wave/nodes/${uuid}/reserve/check`, { ip })),
     remove: (uuid: string, ip: string) =>

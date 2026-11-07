@@ -31,6 +31,7 @@ import {
     TbPackage,
     TbRadar2,
     TbRoute,
+    TbRoute2,
     TbWebhook
 } from 'react-icons/tb'
 
@@ -132,6 +133,12 @@ export const useMobileMenuSections = (): MenuItem[] => {
                             icon: TbActivityHeartbeat,
                             id: 'node-events',
                             badge: activeEvents
+                        },
+                        {
+                            name: wt('Scenarios'),
+                            href: ROUTES.DASHBOARD.MANAGEMENT.NODE_SCENARIOS,
+                            icon: TbRoute2,
+                            id: 'node-scenarios'
                         },
                         {
                             name: `${t('constants.node-plugins')} β`,

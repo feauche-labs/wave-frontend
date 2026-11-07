@@ -3,6 +3,8 @@ import { z } from 'zod'
 
 import { instance } from '../../axios'
 import { handleRequestError } from '../../helpers'
+import { nodeCheckSchema } from './wave-node-reserve.hooks'
+import { runSchema } from './wave-scenarios.hooks'
 
 /** Wave: события по нодам (мониторинг) — лента, сводка, одно событие, пороги, графики ноды. */
 
@@ -92,6 +94,69 @@ const settingsSchema = z.object({
     repeatQuietMinutes: z.number(),
     timeZone: z.string()
 })
+
+const verdictTextSchema = z.object({
+    level: z.enum(['bad', 'good', 'none', 'warn']),
+    text: z.string()
+})
+
+/** Для блоков страницы события: проверки, что сделал сценарий, чего ждём до закрытия. */
+const aroundSchema = {
+    checks: z
+        .object({
+            /** Последняя проверка нынешнего адреса во время события. */
+            current: nodeCheckSchema.nullable(),
+            /** Та, по которой событие открылось, — если адрес с тех пор сменили. */
+            opened: nodeCheckSchema.nullable(),
+            history: z.number()
+        })
+        .optional(),
+    dpi: z
+        .object({
+            id: z.string(),
+            status: z.string(),
+            mode: z.string(),
+            source: z.string(),
+            cost: z.number().nullable(),
+            createdAt: z.string(),
+            completedAt: z.string().nullable(),
+            verdict: verdictTextSchema,
+            points: z.array(
+                z.object({
+                    location: z.string(),
+                    state: z.enum(['fail', 'ok', 'unknown']),
+                    reason: z.string().nullable()
+                })
+            )
+        })
+        .nullable()
+        .optional(),
+    bs: z
+        .object({
+            id: z.string(),
+            status: z.string(),
+            createdAt: z.string(),
+            verdict: verdictTextSchema
+        })
+        .nullable()
+        .optional(),
+    scenario: z
+        .object({
+            rule: runSchema.shape.rule.nullable(),
+            runs: z.array(runSchema)
+        })
+        .optional(),
+    whitelist: z.boolean().optional(),
+    need: z
+        .object({
+            downChecks: z.number(),
+            usual: z.number().nullable(),
+            online: z.number().nullable(),
+            below: z.number().nullable(),
+            minutes: z.number()
+        })
+        .optional()
+}
 
 export type TWaveIncident = z.infer<typeof incidentSchema>
 export type TWaveIncidentListItem = z.infer<typeof listItemSchema>
@@ -184,7 +249,8 @@ export function useGetWaveIncident(uuid: string | undefined) {
                             members: z.array(incidentSchema),
                             similar: z.array(incidentSchema),
                             node: nodeNowSchema.nullable(),
-                            wave: incidentSchema.nullable()
+                            wave: incidentSchema.nullable(),
+                            ...aroundSchema
                         })
                     })
                 )

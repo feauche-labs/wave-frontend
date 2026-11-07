@@ -39,7 +39,7 @@ const checkSchema = z.object({
     results: z.array(pointSchema),
     node: z.object({ uuid: z.string(), name: z.string() }).nullable(),
     /** Запущена из этой панели: вручную или по расписанию. */
-    panel: z.enum(['manual', 'schedule']).nullable()
+    panel: z.enum(['manual', 'scenario', 'schedule']).nullable()
 })
 
 const popSchema = z.object({ id: z.number(), name: z.string(), provider: z.string() })

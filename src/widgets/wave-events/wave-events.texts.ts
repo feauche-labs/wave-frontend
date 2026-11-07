@@ -1,3 +1,4 @@
+import { runStepText as scenarioStepText } from '@widgets/wave-scenarios/scenario.texts'
 import i18n from 'i18next'
 
 import {
@@ -102,6 +103,9 @@ export function paymentHintText(p: IWavePaymentHint): { text: string; title: str
               text: `${tr('Check the payment: the provider may cut off a bit earlier than written.', 'Проверьте оплату: у провайдера деньги могут кончиться чуть раньше записанного.')} ${where}`
           }
 }
+
+/** Первая буква строчная, остальное как есть: «Не открывается из России» → «не открывается из России». */
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
 
 /** Итог проверки снаружи словами. */
 export const verdictLabel = (verdict: unknown): string =>
@@ -317,7 +321,7 @@ export function stepText(
         case 'outside_check': {
             const partial = d.verdict === 'russia_partial' && Number(d.confirmed) === 1
             return {
-                title: `${tr('Outside check', 'Проверка снаружи')}: ${verdictLabel(d.verdict).toLowerCase()}${
+                title: `${tr('Outside check', 'Проверка снаружи')}: ${lowerFirst(verdictLabel(d.verdict))}${
                     partial
                         ? ` · ${tr('confirmed by a repeat check', 'подтверждено повтором')}`
                         : ''
@@ -355,7 +359,7 @@ export function stepText(
                 title: tr('Switched to a reserve IP', 'Переключена на резервный IP'),
                 detail: `${d.from} → ${d.to} · ${
                     d.by === 'auto'
-                        ? tr('automatically', 'само')
+                        ? tr('by a scenario', 'сценарием')
                         : `${tr('manually', 'вручную')}${d.user ? ` · ${d.user}` : ''}`
                 }${d.dns ? ` · DNS: ${num(d.dns)}` : ''}${d.bs ? ` · ${tr('bridges', 'мосты')}: ${num(d.bs)}` : ''}`
             }
@@ -483,7 +487,9 @@ export function stepText(
                     d.mode === 'vpn' ? tr('by VLESS key', 'по ключу VLESS') : tr('by IP', 'по IP'),
                     d.source === 'schedule'
                         ? tr('on schedule', 'по расписанию')
-                        : tr('from the panel', 'из панели')
+                        : d.source === 'scenario'
+                          ? tr('started by a scenario', 'запустил сценарий')
+                          : tr('from the panel', 'из панели')
                 ].join(' · '),
                 link: dpiLink(d.check)
             }
@@ -507,6 +513,19 @@ export function stepText(
                     'Панель попробует ещё раз через 10 минут'
                 )
             }
+        case 'scenario': {
+            // Шаг сценария — теми же словами, что в журнале попыток.
+            const text = scenarioStepText({
+                step: String(d.s ?? 'check') as Parameters<typeof scenarioStepText>[0]['step'],
+                code: String(d.code ?? ''),
+                data: d
+            })
+            return {
+                title: `${tr('Scenario', 'Сценарий')} · ${text.label}: ${text.text}`,
+                detail: text.detail || undefined,
+                link: text.link
+            }
+        }
         case 'closed_manual':
             return { title: tr('Closed manually', 'Закрыто вручную'), detail: step.by }
         case 'closed_disabled':

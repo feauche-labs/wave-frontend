@@ -26,6 +26,7 @@ import {
     TbPlugConnected,
     TbRadar2,
     TbRoute,
+    TbRoute2,
     TbStar,
     TbTools,
     TbWebhook
@@ -121,6 +122,12 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                         icon: TbActivityHeartbeat,
                         id: 'node-events',
                         badge: activeEvents
+                    },
+                    {
+                        name: wt('Scenarios'),
+                        href: ROUTES.DASHBOARD.MANAGEMENT.NODE_SCENARIOS,
+                        icon: TbRoute2,
+                        id: 'node-scenarios'
                     },
                     {
                         name: `${t('constants.node-plugins')} β`,
