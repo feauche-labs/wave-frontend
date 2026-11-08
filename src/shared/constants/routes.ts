@@ -48,10 +48,11 @@ export const ROUTES = {
             LOGS: '/dashboard/tools/logs',
             QUICK_OPEN: '/dashboard/tools/quick-open'
         },
-        // Wave: интеграции — DNS-записи (первым), DPI Checker, BS Checker
+        // Wave: интеграции — DNS-записи (первым), домены, DPI Checker, BS Checker
         INTEGRATIONS: {
             ROOT: '/dashboard/integrations',
             DNS: '/dashboard/integrations/dns',
+            DOMAINS: '/dashboard/integrations/domains',
             DPI: '/dashboard/integrations/dpi',
             BS: '/dashboard/integrations/bschecker'
         },

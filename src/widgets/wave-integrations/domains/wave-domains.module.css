@@ -1,0 +1,70 @@
+/* Wave: «Домены» — строки на цветах и рамках Ремны; беда и «скоро» — мягкая заливка и полоска слева */
+
+.row {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: var(--mantine-radius-md);
+    transition: background 0.15s ease;
+}
+
+.row:hover {
+    background: rgb(255 255 255 / 4%);
+}
+
+.row:focus-visible {
+    outline: 2px solid var(--mantine-color-cyan-6);
+    outline-offset: -2px;
+}
+
+.row[data-tone='bad'] {
+    background: rgb(250 82 82 / 8%);
+    box-shadow: inset 3px 0 0 var(--mantine-color-red-6);
+}
+
+.row[data-tone='soon'] {
+    background: rgb(253 126 20 / 8%);
+    box-shadow: inset 3px 0 0 var(--mantine-color-orange-6);
+}
+
+.row[data-tone='bad']:hover {
+    background: rgb(250 82 82 / 12%);
+}
+
+.row[data-tone='soon']:hover {
+    background: rgb(253 126 20 / 12%);
+}
+
+/* Столбцы: домен · сертификат · срок домена · стрелка */
+.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px 190px 16px;
+    gap: 14px;
+    align-items: center;
+}
+
+.head {
+    padding: 4px 12px 6px;
+}
+
+.divider {
+    height: 1px;
+    margin: 2px 12px;
+    background: rgb(255 255 255 / 6%);
+}
+
+/* На телефоне: две колонки сроков под именем */
+.pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.dot {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    margin-top: 7px;
+    border-radius: 4px;
+}

@@ -19,6 +19,7 @@ import {
     TbFlame,
     TbFolder,
     TbChartBar,
+    TbCertificate,
     TbGauge,
     TbHexagon,
     TbLayoutDashboard,
@@ -305,6 +306,12 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                         href: ROUTES.DASHBOARD.INTEGRATIONS.DNS,
                         icon: DnsIcon,
                         id: 'integrations-dns'
+                    },
+                    {
+                        name: wt('Domains'),
+                        href: ROUTES.DASHBOARD.INTEGRATIONS.DOMAINS,
+                        icon: TbCertificate,
+                        id: 'integrations-domains'
                     },
                     {
                         name: 'DPI Checker',
