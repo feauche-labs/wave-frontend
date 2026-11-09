@@ -14,18 +14,37 @@ const numberFormat = (value: number, digits: number) =>
         value
     )
 
-/** Во что обошёлся ответ: «≈ 0,94 ₽», «0,012 $»; у подписки и без цены — токены. */
+/** «12 740 токенов»: число с пробелами и слово в нужной форме. */
+function tokensText(count: number): string {
+    const number = numberFormat(count, 0)
+    if (!isRu()) return `${number} ${count === 1 ? 'token' : 'tokens'}`
+    const tail = count % 10
+    const tens = count % 100
+    const word =
+        tail === 1 && tens !== 11
+            ? 'токен'
+            : tail >= 2 && tail <= 4 && (tens < 12 || tens > 14)
+              ? 'токена'
+              : 'токенов'
+    return `${number} ${word}`
+}
+
+/**
+ * Во что обошёлся ответ: токены, в скобках сумма — «12 740 токенов (7,67 ₽)», примерная — «(≈ 5,72 ₽)»; zveno ещё
+ * считает точную — «(считаю сумму…)». Без суммы (подписка) — только токены.
+ */
 export function costText(extra: TAssistantMessage['extra']): null | string {
+    const usage = extra.usage
+    const tokens =
+        usage && (usage.input || usage.output) ? tokensText(usage.input + usage.output) : null
     const cost = extra.cost
-    // zveno считает точную сумму после ответа: до неё — примерная (≈) или «считаю сумму».
-    if (!cost && extra.costPending) return tr('counting the cost…', 'считаю сумму…')
-    if (cost) {
-        const digits = cost.amount < 0.1 ? 3 : cost.amount < 10 ? 2 : 1
-        return `${cost.estimate ? '≈ ' : ''}${numberFormat(cost.amount, digits)} ${cost.currency === 'RUB' ? '₽' : '$'}`
-    }
-    if (extra.usage && (extra.usage.input || extra.usage.output))
-        return `${numberFormat(extra.usage.input + extra.usage.output, 0)} ${tr('tokens', 'токенов')}`
-    return null
+    const money = cost
+        ? `${cost.estimate ? '≈ ' : ''}${numberFormat(cost.amount, cost.amount < 0.1 ? 3 : cost.amount < 10 ? 2 : 1)} ${cost.currency === 'RUB' ? '₽' : '$'}`
+        : extra.costPending
+          ? tr('counting the cost…', 'считаю сумму…')
+          : null
+    if (tokens && money) return `${tokens} (${money})`
+    return tokens ?? money
 }
 
 /** «посмотрел 4 места» — для свёрнутого хода ответа. */
