@@ -44,7 +44,9 @@ const statusSchema = z.object({
     connected: z.boolean(),
     defaultModel: modelRef.nullable(),
     providers: z.array(providerSchema),
-    usageUrl: z.string()
+    usageUrl: z.string(),
+    /** Право «Открывать сайты»: ассистент читает страницы в интернете. */
+    web: z.object({ enabled: z.boolean() }).optional()
 })
 
 const modelOptionSchema = modelRef.extend({
@@ -99,8 +101,12 @@ const contextSchema = z.object({
     label: z.string()
 })
 
-/** Ход ответа по порядку: что модель сказала по пути и что посмотрела. */
-const trailSchema = z.object({ kind: z.enum(['look', 'say']), text: z.string() })
+/** Ход ответа по порядку: что модель сказала по пути и что посмотрела (страница в интернете — со ссылкой). */
+const trailSchema = z.object({
+    kind: z.enum(['look', 'say']),
+    text: z.string(),
+    url: z.string().optional()
+})
 export type TAssistantTrailItem = z.infer<typeof trailSchema>
 
 const extraSchema = z.object({
@@ -283,6 +289,14 @@ const refreshConversations = () =>
 export const waveAssistant = {
     setDefault: async (ref: TAssistantModelRef) => {
         await call(() => instance.put(`${BASE}/default-model`, ref), z.object({ name: z.string() }))
+        await refreshSettings()
+    },
+    /** Право «Открывать сайты». */
+    setWeb: async (enabled: boolean) => {
+        await call(
+            () => instance.put(`${BASE}/web`, { enabled }),
+            z.object({ enabled: z.boolean() })
+        )
         await refreshSettings()
     },
     /** Подключить по ключу или сохранить правку (ключ можно не присылать — останется прежний). */

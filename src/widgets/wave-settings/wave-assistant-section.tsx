@@ -1,4 +1,15 @@
-import { Anchor, Badge, Button, Collapse, Group, Loader, Select, Stack, Text } from '@mantine/core'
+import {
+    Anchor,
+    Badge,
+    Button,
+    Collapse,
+    Group,
+    Loader,
+    Select,
+    Stack,
+    Switch,
+    Text
+} from '@mantine/core'
 import { AssistantConnectModal } from '@widgets/wave-assistant/wave-assistant-connect.modal'
 import { AssistantProviderIcon } from '@widgets/wave-assistant/wave-assistant-message'
 import classes from '@widgets/wave-assistant/wave-assistant.module.css'
@@ -202,7 +213,17 @@ function ModelCard({ status }: { status: TAssistantStatus }) {
     )
 }
 
-function RightsCard() {
+function RightsCard({ status }: { status: TAssistantStatus }) {
+    const [saving, setSaving] = useState(false)
+    const web = status.web?.enabled ?? true
+    const setWeb = async (enabled: boolean) => {
+        setSaving(true)
+        try {
+            await waveAssistant.setWeb(enabled)
+        } finally {
+            setSaving(false)
+        }
+    }
     return (
         <SettingsCardShared.Container>
             <SettingsCardShared.Header
@@ -260,6 +281,28 @@ function RightsCard() {
                         >
                             {tr('On', 'Включено')}
                         </Badge>
+                    </Group>
+                    <Group align="flex-start" justify="space-between" wrap="nowrap">
+                        <Stack gap={2}>
+                            <Text fw={500} fz="sm">
+                                {tr('Open websites', 'Открывать сайты')}
+                            </Text>
+                            <Text c="dimmed" fz="xs">
+                                {tr(
+                                    'Only reads: pages by your links, documentation (Xray, Remnawave, sing-box, Mihomo) and pages of the same sites. Sends nothing and does not make up addresses. What it opened is shown under the answer.',
+                                    'Только читает: страницы по вашим ссылкам, документацию (Xray, Remnawave, sing-box, Mihomo) и страницы тех же сайтов. Ничего не отправляет и адреса не придумывает. Что открыл — видно под ответом.'
+                                )}
+                            </Text>
+                        </Stack>
+                        <Switch
+                            aria-label={tr('Open websites', 'Открывать сайты')}
+                            checked={web}
+                            color="teal.8"
+                            disabled={saving}
+                            onChange={(event) => void setWeb(event.currentTarget.checked)}
+                            size="md"
+                            style={{ flexShrink: 0 }}
+                        />
                     </Group>
                     <Group
                         align="flex-start"
@@ -377,7 +420,7 @@ export function WaveAssistantSection() {
             <WaveSettingsGrid split={2}>
                 <ProvidersCard onOpen={setOpen} status={status} />
                 <ModelCard status={status} />
-                <RightsCard />
+                <RightsCard status={status} />
                 <KnowledgeCard />
             </WaveSettingsGrid>
             <AssistantConnectModal

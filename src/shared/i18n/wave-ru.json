@@ -1698,6 +1698,7 @@
   "audit: Disconnected an assistant provider": "Отключение провайдера ассистента",
   "audit: Connected the ChatGPT subscription to the assistant": "Подключение подписки ChatGPT к ассистенту",
   "audit: Changed the assistant default model": "Смена модели ассистента по умолчанию",
+  "audit: Changed whether the assistant may open websites": "Смена права ассистента «Открывать сайты»",
   "audit: Added a note to the assistant memory": "Добавление заметки в память ассистента",
   "audit: Changed a note in the assistant memory": "Изменение заметки в памяти ассистента",
   "audit: Deleted a note from the assistant memory": "Удаление заметки из памяти ассистента",

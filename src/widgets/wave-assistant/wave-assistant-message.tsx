@@ -28,6 +28,7 @@ import {
     TbCheck,
     TbChevronDown,
     TbChevronUp,
+    TbExternalLink,
     TbEye,
     TbMessageChatbot,
     TbRadar,
@@ -148,7 +149,20 @@ function AssistantTrail({
                             ) : (
                                 <TbCheck color="var(--mantine-color-teal-5)" size={13} />
                             )}
-                            {item.text}
+                            {item.url && /^https?:\/\//i.test(item.url) ? (
+                                <Anchor
+                                    className={classes.trailLink}
+                                    href={item.url}
+                                    rel="noopener noreferrer"
+                                    target="_blank"
+                                    underline="hover"
+                                >
+                                    {item.text}{' '}
+                                    <TbExternalLink size={11} style={{ verticalAlign: -1 }} />
+                                </Anchor>
+                            ) : (
+                                item.text
+                            )}
                         </div>
                     )
                 )}
