@@ -1,4 +1,5 @@
 import { useMediaQuery } from '@mantine/hooks'
+import { WaveAssistantDrawer } from '@widgets/wave-assistant/wave-assistant-drawer'
 import { WaveApplyOverlay } from '@widgets/wave-settings/wave-apply'
 import { WaveSetupWizard } from '@widgets/wave-setup/wave-setup-wizard.widget'
 import { WaveSitesControl } from '@widgets/wave-sites/wave-sites.control'
@@ -43,6 +44,7 @@ export function MainLayout() {
                 <MobileLayout headerControls={headerControls} isSocialButtons={isMobile} />
                 <WaveSetupWizard />
                 <WaveApplyOverlay />
+                <WaveAssistantDrawer />
             </>
         )
     }
@@ -57,6 +59,7 @@ export function MainLayout() {
             <QuickLauncher routes={launcherRoutes} />
             <WaveSetupWizard />
             <WaveApplyOverlay />
+            <WaveAssistantDrawer />
         </>
     )
 }

@@ -13,6 +13,8 @@ export const ROUTES = {
         STATS: '/dashboard/stats',
         CAPACITY: '/dashboard/capacity',
         HOME_ORIGINAL: '/dashboard/home-original',
+        // Wave: ассистент — беседы по данным панели
+        ASSISTANT: '/dashboard/assistant',
         OPEN_ENTITY: '/dashboard/open/:entity/:id',
         MANAGEMENT: {
             ROOT: '/dashboard/management',

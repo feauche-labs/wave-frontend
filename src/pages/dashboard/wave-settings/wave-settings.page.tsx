@@ -4,6 +4,7 @@ import { AuthentificationSettingsCardWidget } from '@widgets/remnawave-settings/
 import { BackendToolsCardWidget } from '@widgets/remnawave-settings/backend-tools-card/backend-tools-card.widget'
 import { BrandingSettingsCardWidget } from '@widgets/remnawave-settings/branding-settings-card/branding-settings-card.widget'
 import { ExperimentalSettingsCardWidget } from '@widgets/remnawave-settings/experimental-settings-card/experimental-settings-card.widget'
+import { WaveAssistantSection } from '@widgets/wave-settings/wave-assistant-section'
 import { WaveBackupsSection } from '@widgets/wave-settings/wave-backups-card.widget'
 import { WaveMonitoringSection } from '@widgets/wave-settings/wave-monitoring-card.widget'
 import { WaveSessionCardWidget } from '@widgets/wave-settings/wave-session-card.widget'
@@ -21,6 +22,7 @@ import {
     TbActivityHeartbeat,
     TbArchive,
     TbBell,
+    TbMessageChatbot,
     TbPalette,
     TbServerCog,
     TbSettings,
@@ -132,6 +134,13 @@ export function WaveSettingsPage() {
             description: wt('Backups of the panel, schedule and restore'),
             Icon: TbArchive,
             content: <WaveBackupsSection />
+        },
+        {
+            key: 'assistant',
+            label: wt('Assistant'),
+            description: wt('Providers, default model, rights and memory of the assistant'),
+            Icon: TbMessageChatbot,
+            content: <WaveAssistantSection />
         },
         {
             key: 'system',

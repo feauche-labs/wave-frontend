@@ -26,6 +26,7 @@ import {
     TbFolder,
     TbChartBar,
     TbCertificate,
+    TbMessageChatbot,
     TbGauge,
     TbHexagon,
     TbLayoutDashboard,
@@ -323,6 +324,20 @@ export const useMobileMenuSections = (): MenuItem[] => {
                     href: ROUTES.DASHBOARD.INTEGRATIONS.BS,
                     icon: BsCheckerIcon,
                     id: 'integrations-bs'
+                }
+            ]
+        },
+        // Wave: ассистент — после интеграций
+        {
+            header: wt('Assistant'),
+            id: 'assistant',
+            icon: TbMessageChatbot,
+            section: [
+                {
+                    name: wt('Assistant'),
+                    href: ROUTES.DASHBOARD.ASSISTANT,
+                    icon: TbMessageChatbot,
+                    id: 'assistant'
                 }
             ]
         }

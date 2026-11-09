@@ -19,6 +19,7 @@ import {
     UnstyledButton
 } from '@mantine/core'
 import { modals } from '@mantine/modals'
+import { useAssistantDrawer } from '@widgets/wave-assistant/wave-assistant-drawer'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { WaveProviderAvatar } from '@widgets/wave-billing/wave-provider-avatar'
 import { num } from '@widgets/wave-events/wave-events.texts'
@@ -31,6 +32,7 @@ import {
     TbChevronRight,
     TbJson,
     TbMapSearch,
+    TbMessageChatbot,
     TbPlayerPause,
     TbPlayerPlay,
     TbRadar,
@@ -305,6 +307,7 @@ export function WaveNodePassport({
     const node = view.node
     const state = view.state
     const navigate = useNavigate()
+    const openAssistant = useAssistantDrawer((store) => store.open)
     const integrations = useGetWaveIntegrations()
     const dpiConnected = !!integrations.data?.find((item) => item.provider === 'dpi')?.connected
     const bsConnected = !!integrations.data?.find((item) => item.provider === 'bschecker')
@@ -695,6 +698,22 @@ export function WaveNodePassport({
                         </Menu.Item>
                     </Menu.Dropdown>
                 </Menu>
+                <Button
+                    className={classes.pwBtn}
+                    fullWidth
+                    justify="flex-start"
+                    leftSection={<TbMessageChatbot color="var(--mantine-color-cyan-4)" size={16} />}
+                    onClick={() =>
+                        openAssistant({
+                            kind: 'node',
+                            id: node.uuid,
+                            label: `${tr('Node', 'Нода')}: ${node.name}`
+                        })
+                    }
+                    variant="default"
+                >
+                    {tr('Ask the assistant', 'Спросить ассистента')}
+                </Button>
                 {/* Инструменты Ремны — те же значки, что в её «Подробностях» */}
                 <Group gap={6} justify="center" mt={4} wrap="nowrap">
                     <MetadataButton node={node} />

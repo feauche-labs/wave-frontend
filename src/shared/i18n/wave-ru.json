@@ -1690,5 +1690,15 @@
   "Domains: certificate or domain term ends soon, site does not open": "Домены: сертификат или срок домена скоро кончится, сайт не открывается",
   "audit: Added domains": "Домены добавлены",
   "audit: Changed domain check": "Изменена проверка домена",
-  "audit: Removed a domain": "Домен убран из списка"
+  "audit: Removed a domain": "Домен убран из списка",
+  "Assistant": "Ассистент",
+  "Providers, default model, rights and memory of the assistant": "Провайдеры, модель по умолчанию, права и память ассистента",
+  "audit: Connected an assistant provider": "Подключение провайдера ассистента",
+  "audit: Disconnected an assistant provider": "Отключение провайдера ассистента",
+  "audit: Connected the ChatGPT subscription to the assistant": "Подключение подписки ChatGPT к ассистенту",
+  "audit: Changed the assistant default model": "Смена модели ассистента по умолчанию",
+  "audit: Added a note to the assistant memory": "Добавление заметки в память ассистента",
+  "audit: Changed a note in the assistant memory": "Изменение заметки в памяти ассистента",
+  "audit: Deleted a note from the assistant memory": "Удаление заметки из памяти ассистента",
+  "audit: Deleted an assistant conversation": "Удаление беседы с ассистентом"
 }

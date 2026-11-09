@@ -16,6 +16,8 @@ import {
     UnstyledButton
 } from '@mantine/core'
 import { modals } from '@mantine/modals'
+import { useAssistantDrawer } from '@widgets/wave-assistant/wave-assistant-drawer'
+import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import {
     CheckHostBlock,
     OutsideBlock,
@@ -44,6 +46,7 @@ import {
     TbCpu,
     TbCreditCard,
     TbExternalLink,
+    TbMessageChatbot,
     TbPlugConnectedX,
     TbTrash,
     TbUsersGroup,
@@ -290,6 +293,7 @@ function IncidentList({
 export function WaveEventPage() {
     const { uuid } = useParams()
     const navigate = useNavigate()
+    const openAssistant = useAssistantDrawer((store) => store.open)
     const { data, isLoading, refetch } = useGetWaveIncident(uuid)
     const { close, remove } = useWaveIncidentActions()
 
@@ -348,6 +352,21 @@ export function WaveEventPage() {
                 actions={
                     // На телефоне кнопки переносятся, а не уходят за край
                     <Group gap="xs" style={{ rowGap: 6 }}>
+                        <Button
+                            color="cyan"
+                            leftSection={<TbMessageChatbot size={18} />}
+                            onClick={() =>
+                                openAssistant({
+                                    kind: 'event',
+                                    id: incident.uuid,
+                                    label: `${tr('Event', 'Событие')}: ${isWave ? groupTitle(incident) : kindTitle(incident.kind)}${incident.nodeName ? ` · ${incident.nodeName}` : ''}`
+                                })
+                            }
+                            size="md"
+                            variant="light"
+                        >
+                            {tr('Ask the assistant', 'Спросить ассистента')}
+                        </Button>
                         {incident.nodeUuid && node && (
                             <Button
                                 color="gray"

@@ -24,6 +24,7 @@ import { TemplateBasePageConnector } from '@pages/dashboard/templates/ui/connect
 import { TemplateEditorPageConnector } from '@pages/dashboard/templates/ui/connectors/template-editor-page.connector'
 import { TorrentBlockerReportsPageConnector } from '@pages/dashboard/torrent-blocker-reports/ui/connectors'
 import { UsersPageConnector } from '@pages/dashboard/users/ui/connectors'
+import { WaveAssistantPage } from '@pages/dashboard/wave-assistant/wave-assistant.page'
 import { WaveBillingProvidersPage } from '@pages/dashboard/wave-billing/wave-billing-providers.page'
 import { WaveBillingPage } from '@pages/dashboard/wave-billing/wave-billing.page'
 import { WaveEventPage } from '@pages/dashboard/wave-events/wave-event.page'
@@ -83,6 +84,7 @@ const router = createBrowserRouter(
                         path={ROUTES.DASHBOARD.INTEGRATIONS.DOMAINS}
                     />
                     <Route element={<WaveDpiPage />} path={ROUTES.DASHBOARD.INTEGRATIONS.DPI} />
+                    <Route element={<WaveAssistantPage />} path={ROUTES.DASHBOARD.ASSISTANT} />
                     <Route element={<WaveBsPage />} path={ROUTES.DASHBOARD.INTEGRATIONS.BS} />
                     <Route
                         element={<Navigate replace to={ROUTES.DASHBOARD.INTEGRATIONS.DNS} />}

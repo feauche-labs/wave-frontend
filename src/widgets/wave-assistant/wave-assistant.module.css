@@ -1,0 +1,145 @@
+/* Wave: ассистент — чат и настройки. */
+
+.md {
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+
+    & p,
+    & ul,
+    & ol,
+    & table,
+    & pre {
+        margin: 0 0 10px;
+    }
+
+    & ul,
+    & ol {
+        padding-left: 22px;
+    }
+
+    & li + li {
+        margin-top: 2px;
+    }
+
+    & h1,
+    & h2,
+    & h3,
+    & h4 {
+        font-size: 15px;
+        margin: 4px 0 8px;
+    }
+
+    & table {
+        border-collapse: collapse;
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    & th,
+    & td {
+        border: 1px solid var(--mantine-color-dark-4);
+        padding: 4px 8px;
+        text-align: left;
+    }
+
+    & code {
+        background: var(--mantine-color-dark-6);
+        border-radius: 4px;
+        font-size: 12.5px;
+        padding: 1px 5px;
+    }
+
+    & pre {
+        background: var(--mantine-color-dark-7);
+        border-radius: 8px;
+        overflow-x: auto;
+        padding: 10px 12px;
+
+        & code {
+            background: none;
+            padding: 0;
+        }
+    }
+
+    & > *:last-child {
+        margin-bottom: 0;
+    }
+
+    & strong {
+        color: var(--mantine-color-white);
+    }
+}
+
+.userBubble {
+    background: var(--mantine-color-dark-5);
+    border-radius: 14px 14px 4px 14px;
+    padding: 8px 14px;
+}
+
+.advice {
+    background: color-mix(in srgb, var(--mantine-color-teal-9) 14%, transparent);
+    border-color: color-mix(in srgb, var(--mantine-color-teal-7) 45%, transparent);
+}
+
+.remembered {
+    background: color-mix(in srgb, var(--mantine-color-cyan-9) 14%, transparent);
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+.error {
+    background: color-mix(in srgb, var(--mantine-color-red-9) 16%, transparent);
+    border-color: color-mix(in srgb, var(--mantine-color-red-7) 45%, transparent);
+}
+
+.composer {
+    background: var(--mantine-color-dark-6);
+}
+
+.composer:focus-within {
+    border-color: var(--mantine-color-cyan-7);
+}
+
+.convItem {
+    border-radius: 8px;
+    padding: 7px 10px;
+    width: 100%;
+
+    &:hover {
+        background: var(--mantine-color-dark-6);
+    }
+
+    &[data-active] {
+        background: var(--mantine-color-dark-5);
+    }
+}
+
+.convList {
+    border-right: 1px solid var(--mantine-color-dark-4);
+    flex: 0 0 280px;
+    min-width: 0;
+}
+
+.row {
+    border-bottom: 1px solid var(--mantine-color-dark-5);
+    padding: 12px 0;
+
+    &:last-child {
+        border-bottom: 0;
+    }
+}
+
+.muted {
+    opacity: 0.55;
+}
+
+.step {
+    align-items: center;
+    background: var(--mantine-color-dark-6);
+    border-radius: 999px;
+    display: inline-flex;
+    gap: 8px;
+    padding: 6px 12px;
+}

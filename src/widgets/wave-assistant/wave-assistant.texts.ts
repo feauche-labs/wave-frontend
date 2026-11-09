@@ -1,0 +1,153 @@
+import { tr } from '@widgets/wave-billing/wave-billing.texts'
+
+import type {
+    TAssistantMessage,
+    TAssistantProviderKey
+} from '@shared/api/hooks/wave/wave-assistant.hooks'
+
+/** Wave: ассистент — тексты и подсчёты для чата и настроек. */
+
+const isRu = () => tr('en', 'ru') === 'ru'
+
+const numberFormat = (value: number, digits: number) =>
+    new Intl.NumberFormat(isRu() ? 'ru-RU' : 'en-US', { maximumFractionDigits: digits }).format(
+        value
+    )
+
+/** Во что обошёлся ответ: «≈ 0,94 ₽», «0,012 $»; у подписки и без цены — токены. */
+export function costText(extra: TAssistantMessage['extra']): null | string {
+    const cost = extra.cost
+    if (cost) {
+        const digits = cost.amount < 0.1 ? 3 : cost.amount < 10 ? 2 : 1
+        return `${cost.estimate ? '≈ ' : ''}${numberFormat(cost.amount, digits)} ${cost.currency === 'RUB' ? '₽' : '$'}`
+    }
+    if (extra.usage && (extra.usage.input || extra.usage.output))
+        return `${numberFormat(extra.usage.input + extra.usage.output, 0)} ${tr('tokens', 'токенов')}`
+    return null
+}
+
+export function balanceText(balance: {
+    amount: number
+    currency: 'RUB' | 'USD'
+    kind: string
+}): string {
+    const amount = `${numberFormat(balance.amount, 2)} ${balance.currency === 'RUB' ? '₽' : '$'}`
+    if (balance.kind === 'remaining')
+        return tr(`Key limit left: ${amount}`, `Осталось по лимиту ключа: ${amount}`)
+    if (balance.kind === 'spent')
+        return tr(`Spent: ${amount} (no key limit)`, `Потрачено: ${amount} (лимит ключа не задан)`)
+    return tr(`Balance: ${amount}`, `Баланс: ${amount}`)
+}
+
+export type TDayGroup = 'earlier' | 'today' | 'yesterday'
+
+export function dayGroup(iso: string, now = new Date()): TDayGroup {
+    const day = new Date(iso)
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+    if (day.getTime() >= start) return 'today'
+    if (day.getTime() >= start - 24 * 60 * 60 * 1000) return 'yesterday'
+    return 'earlier'
+}
+
+export const dayGroupLabel = (group: TDayGroup) =>
+    group === 'today'
+        ? tr('Today', 'Сегодня')
+        : group === 'yesterday'
+          ? tr('Yesterday', 'Вчера')
+          : tr('Earlier', 'Раньше')
+
+export function shortWhen(iso: string): string {
+    const date = new Date(iso)
+    const group = dayGroup(iso)
+    if (group !== 'earlier')
+        return date.toLocaleTimeString(isRu() ? 'ru-RU' : 'en-US', {
+            hour: '2-digit',
+            minute: '2-digit'
+        })
+    return date.toLocaleDateString(isRu() ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'long' })
+}
+
+export const generalSuggestions = () => [
+    tr('What needs attention right now?', 'Что сейчас требует внимания?'),
+    tr('Which nodes are due for payment soon?', 'Какие ноды скоро оплачивать?'),
+    tr('Why is a node offline?', 'Почему нода не на связи?'),
+    tr('What changed in the last day?', 'Что изменилось за сутки?')
+]
+
+export const contextSuggestions = (kind: 'event' | 'node') =>
+    kind === 'node'
+        ? [
+              tr('What is going on with this node?', 'Что с этой нодой?'),
+              tr('Why did the online drop?', 'Почему упал онлайн?'),
+              tr('What should I check?', 'Что стоит проверить?')
+          ]
+        : [
+              tr('Why did this happen?', 'Почему это случилось?'),
+              tr('What should I do now?', 'Что сделать сейчас?'),
+              tr('Is it a block or the server?', 'Это блокировка или сервер?')
+          ]
+
+export const PROVIDER_COLOR: Record<TAssistantProviderKey, string> = {
+    openai: 'gray',
+    anthropic: 'orange',
+    openrouter: 'indigo',
+    zveno: 'teal',
+    gptunnel: 'violet'
+}
+
+export const providerNote = (key: TAssistantProviderKey) =>
+    ({
+        openai: tr(
+            'ChatGPT subscription (Plus, Pro) or a key. GPT models',
+            'Подписка ChatGPT (Plus, Pro) или ключ. Модели GPT'
+        ),
+        anthropic: tr('Key. Claude models', 'Ключ. Модели Claude'),
+        openrouter: tr(
+            'Hundreds of models with one key. Paid by card or crypto',
+            'Сотни моделей по одному ключу. Оплата картой или криптовалютой'
+        ),
+        zveno: tr(
+            'Claude, GPT, Gemini with one key. Paid in rubles',
+            'Claude, GPT, Gemini по одному ключу. Оплата в рублях'
+        ),
+        gptunnel: tr(
+            'Claude, GPT, Gemini with one key. Paid in rubles',
+            'Claude, GPT, Gemini по одному ключу. Оплата в рублях'
+        )
+    })[key]
+
+/** Что знает ассистент сразу — коротко (полностью — в подсказке модели на сервере). */
+export const builtinKnowledge = () => [
+    tr(
+        'BS — whitelist server: when mobile internet is shut down in Russia, only whitelisted addresses work',
+        'БС — сервер белого списка: когда в России глушат мобильный интернет, работают только адреса из списка'
+    ),
+    tr(
+        'TSPU — operator equipment that filters and blocks traffic in Russia',
+        'ТСПУ — оборудование операторов, которым в России фильтруют и блокируют трафик'
+    ),
+    tr(
+        'DPI — traffic analysis by which TSPU recognizes VPN',
+        'DPI — разбор трафика, по которому ТСПУ узнаёт VPN'
+    ),
+    tr(
+        'Bridge, entry and exit — a server in Russia through which traffic goes to the node abroad',
+        'Мост, вход и выход — сервер в России, через который трафик идёт к ноде за границей'
+    ),
+    tr(
+        'Reality and SNI — disguising VPN as a regular website',
+        'Reality и SNI — маскировка VPN под обычный сайт'
+    ),
+    tr(
+        'Check-Host, DPI Checker, BS Checker — outside checks and what each one shows',
+        'Check-Host, DPI Checker, BS Checker — проверки снаружи и что каждая показывает'
+    ),
+    tr(
+        'Reserve IP — a spare node address in case of a block',
+        'Резервный IP — запасной адрес ноды на случай блокировки'
+    ),
+    tr(
+        'Node, host, profile, squad, subscription — how Remnawave is built',
+        'Нода, хост, профиль, сквад, подписка — как устроена Remnawave'
+    )
+]
