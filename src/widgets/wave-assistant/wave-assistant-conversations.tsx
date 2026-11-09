@@ -71,8 +71,8 @@ export function AssistantConversations({
             children: (
                 <Text fz="sm">
                     {tr(
-                        `«${item.title}» will be deleted with all messages. What the assistant remembered stays in its memory.`,
-                        `«${item.title}» удалится со всеми сообщениями. Что ассистент запомнил, останется в его памяти.`
+                        `«${item.title}» will be deleted with all messages. What the assistant wrote to the knowledge base stays there.`,
+                        `«${item.title}» удалится со всеми сообщениями. Что ассистент записал в базу знаний, там и останется.`
                     )}
                 </Text>
             ),

@@ -5,6 +5,7 @@ import {
     conversationKey,
     streamAssistant,
     TAssistantAdvice,
+    TAssistantKnowledgeWrite,
     TAssistantMessage,
     TAssistantModelRef,
     TAssistantRemembered,
@@ -13,6 +14,7 @@ import {
     useGetWaveAssistantConversation,
     waveAssistant
 } from '@shared/api/hooks/wave/wave-assistant.hooks'
+import { waveKnowledge } from '@shared/api/hooks/wave/wave-knowledge.hooks'
 import { queryClient } from '@shared/api/query-client'
 
 /** Ответ, который пишется прямо сейчас. */
@@ -27,6 +29,8 @@ export interface IAssistantLive {
     text: string
     advice: TAssistantAdvice[]
     remembered: TAssistantRemembered[]
+    /** Что записал в базу знаний (статья, слова). */
+    knowledge: TAssistantKnowledgeWrite[]
 }
 
 const empty = (user: null | TAssistantMessage = null): IAssistantLive => ({
@@ -37,7 +41,8 @@ const empty = (user: null | TAssistantMessage = null): IAssistantLive => ({
     looking: false,
     text: '',
     advice: [],
-    remembered: []
+    remembered: [],
+    knowledge: []
 })
 
 type TConversationData = { conversation: unknown; messages: TAssistantMessage[] }
@@ -140,7 +145,14 @@ export function useAssistantChat(
                         (prev) =>
                             prev && { ...prev, remembered: [...prev.remembered, event.remembered] }
                     )
-                    void waveAssistant.refreshMemory()
+                    void waveKnowledge.refresh()
+                    break
+                case 'knowledge':
+                    setLive(
+                        (prev) =>
+                            prev && { ...prev, knowledge: [...prev.knowledge, event.knowledge] }
+                    )
+                    void waveKnowledge.refresh()
                     break
                 case 'done':
                 case 'error': {

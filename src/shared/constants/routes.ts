@@ -15,6 +15,8 @@ export const ROUTES = {
         HOME_ORIGINAL: '/dashboard/home-original',
         // Wave: ассистент — беседы по данным панели
         ASSISTANT: '/dashboard/assistant',
+        // Wave: база знаний ассистента — статьи, «О вашей панели», словарь
+        KNOWLEDGE: '/dashboard/knowledge',
         OPEN_ENTITY: '/dashboard/open/:entity/:id',
         MANAGEMENT: {
             ROOT: '/dashboard/management',

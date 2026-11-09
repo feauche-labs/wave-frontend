@@ -11,7 +11,8 @@ import { handleRequestError } from '../../helpers'
 import { queryClient } from '../../query-client'
 
 /**
- * Wave: ассистент — беседы (ответ приходит потоком), подключения провайдеров, модель по умолчанию, память.
+ * Wave: ассистент — беседы (ответ приходит потоком), подключения провайдеров, модель по умолчанию. База знаний —
+ * wave-knowledge.hooks.
  */
 
 export const ASSISTANT_PROVIDER_KEYS = [
@@ -82,6 +83,16 @@ const adviceSchema = z.object({
 })
 
 const rememberedSchema = z.object({ uuid: z.string(), text: z.string() })
+/** Что ассистент записал в базу знаний: статью (новую или дополненную) или слова в словарь. */
+const knowledgeWriteSchema = z.discriminatedUnion('kind', [
+    z.object({
+        kind: z.literal('article'),
+        uuid: z.string(),
+        title: z.string(),
+        updated: z.boolean()
+    }),
+    z.object({ kind: z.literal('terms'), words: z.array(z.string()) })
+])
 const contextSchema = z.object({
     kind: z.enum(['node', 'event']),
     id: z.string(),
@@ -99,6 +110,7 @@ const extraSchema = z.object({
     looked: z.array(z.string()).optional(),
     advice: z.array(adviceSchema).optional(),
     remembered: z.array(rememberedSchema).optional(),
+    knowledge: z.array(knowledgeWriteSchema).optional(),
     model: modelRef.extend({ label: z.string(), via: z.string() }).nullable().optional(),
     usage: z
         .object({
@@ -136,16 +148,6 @@ const conversationSchema = z.object({
     running: z.string().nullable()
 })
 
-const memorySchema = z.object({
-    uuid: z.string(),
-    text: z.string(),
-    author: z.enum(['assistant', 'owner']),
-    conversationUuid: z.string().nullable(),
-    conversationTitle: z.string().nullable(),
-    createdAt: z.string(),
-    updatedAt: z.string()
-})
-
 export type TAssistantProviderKey = z.infer<typeof providerKey>
 export type TAssistantModelRef = z.infer<typeof modelRef>
 export type TAssistantProvider = z.infer<typeof providerSchema>
@@ -156,10 +158,10 @@ export type TAssistantTest = z.infer<typeof testSchema>
 export type TAssistantListedModel = z.infer<typeof listedModelSchema>
 export type TAssistantAdvice = z.infer<typeof adviceSchema>
 export type TAssistantRemembered = z.infer<typeof rememberedSchema>
+export type TAssistantKnowledgeWrite = z.infer<typeof knowledgeWriteSchema>
 export type TAssistantContext = z.infer<typeof contextSchema>
 export type TAssistantMessage = z.infer<typeof messageSchema>
 export type TAssistantConversation = z.infer<typeof conversationSchema>
-export type TAssistantMemory = z.infer<typeof memorySchema>
 
 /** События хода ответа (поток с сервера). */
 export type TAssistantTurnEvent =
@@ -175,6 +177,7 @@ export type TAssistantTurnEvent =
     | { label: string; type: 'step' }
     | { message: string; saved: null | TAssistantMessage; type: 'error' }
     | { message: TAssistantMessage; type: 'done' }
+    | { knowledge: TAssistantKnowledgeWrite; type: 'knowledge' }
     | { remembered: TAssistantRemembered; type: 'remembered' }
     | { type: 'gone' }
     | { type: 'interim' }
@@ -266,19 +269,6 @@ export function useGetWaveAssistantConversation(uuid: null | string) {
     })
 }
 
-export function useGetWaveAssistantMemory() {
-    return useQuery({
-        queryKey: [...WAVE_ASSISTANT_KEY, 'memory'],
-        queryFn: async () =>
-            (
-                await call(
-                    () => instance.get(`${BASE}/memory`),
-                    z.object({ items: z.array(memorySchema) })
-                )
-            ).items
-    })
-}
-
 const refreshSettings = async () => {
     await Promise.all([
         queryClient.invalidateQueries({ queryKey: [...WAVE_ASSISTANT_KEY, 'status'] }),
@@ -289,9 +279,6 @@ const refreshSettings = async () => {
 
 const refreshConversations = () =>
     queryClient.invalidateQueries({ queryKey: [...WAVE_ASSISTANT_KEY, 'conversations'] })
-
-const refreshMemory = () =>
-    queryClient.invalidateQueries({ queryKey: [...WAVE_ASSISTANT_KEY, 'memory'] })
 
 export const waveAssistant = {
     setDefault: async (ref: TAssistantModelRef) => {
@@ -360,23 +347,7 @@ export const waveAssistant = {
             () => instance.post(`${BASE}/turns/${turnId}/stop`),
             z.object({ stopped: z.boolean() })
         ),
-    memoryAdd: async (text: string) => {
-        await call(() => instance.post(`${BASE}/memory`, { text }), memorySchema.partial())
-        await refreshMemory()
-    },
-    memoryUpdate: async (uuid: string, text: string) => {
-        await call(() => instance.patch(`${BASE}/memory/${uuid}`, { text }), memorySchema.partial())
-        await refreshMemory()
-    },
-    memoryRemove: async (uuid: string) => {
-        await call(
-            () => instance.delete(`${BASE}/memory/${uuid}`),
-            z.object({ removed: z.boolean() })
-        )
-        await refreshMemory()
-    },
-    refreshConversations,
-    refreshMemory
+    refreshConversations
 }
 
 /**

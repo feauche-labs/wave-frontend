@@ -1,4 +1,4 @@
-import { ActionIcon, Anchor, CopyButton, Tooltip } from '@mantine/core'
+import { Anchor, CopyButton, UnstyledButton } from '@mantine/core'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import clsx from 'clsx'
 import {
@@ -30,6 +30,7 @@ import { showModal } from '@shared/_modals/show-modal'
 import { useGetNodes } from '@shared/api/hooks'
 import { CountryFlag } from '@shared/ui/get-country-flag'
 
+import { codeLabel, shellTokens, TCodeTokenKind } from './wave-assistant-code'
 import classes from './wave-assistant.module.css'
 
 /**
@@ -37,9 +38,6 @@ import classes from './wave-assistant.module.css'
  * Заметка» (пометка «> [!WARNING]», как на GitHub), команды с «Копировать», ноды с точкой состояния и флагом.
  * Окна панели (нода, пользователь, хост, сквады) открываются поверх страницы, страницы — переходом.
  */
-
-/** Слой подсказок — выше беседы сбоку (её слой 400). */
-const POPOVER_Z = 500
 
 const OPEN_PREFIX = '/dashboard/open/'
 const NODE_HREF = /^\/dashboard\/open\/node\/([0-9a-f-]{36})$/
@@ -104,28 +102,54 @@ export function AssistantNodeLink({
     )
 }
 
-/** Команда: текст переносится (на телефоне видно целиком), «Копировать» — сбоку и не наезжает на текст. */
-function CodeBlock({ code }: { code: string }) {
+const TOKEN_CLASS: Record<TCodeTokenKind, string | undefined> = {
+    cmd: classes.tkCmd,
+    comment: classes.tkComment,
+    flag: classes.tkFlag,
+    op: classes.tkOp,
+    str: classes.tkStr,
+    text: undefined,
+    var: classes.tkVar
+}
+
+/**
+ * Блок кода: сверху метка языка («bash») и «Копировать», ниже код — команды раскрашены (команда, флаги, строки),
+ * длинные строки переносятся, чтобы на телефоне было видно целиком.
+ */
+export function AssistantCodeBlock({ code, language = '' }: { code: string; language?: string }) {
+    const label = codeLabel(language, code)
+    const shell = label === 'bash'
     return (
         <div className={classes.codeBox}>
-            <pre className={classes.codePre}>{code}</pre>
-            <CopyButton value={code}>
-                {({ copied, copy }) => (
-                    <Tooltip
-                        label={copied ? tr('Copied', 'Скопировано') : tr('Copy', 'Копировать')}
-                        zIndex={POPOVER_Z}
-                    >
-                        <ActionIcon
-                            aria-label={tr('Copy', 'Копировать')}
-                            color={copied ? 'teal' : 'gray'}
+            <div className={classes.codeHead}>
+                <span className={classes.codeLang}>{label}</span>
+                <CopyButton value={code}>
+                    {({ copied, copy }) => (
+                        <UnstyledButton
+                            className={classes.codeCopy}
+                            data-copied={copied || undefined}
                             onClick={copy}
-                            variant="subtle"
                         >
-                            {copied ? <TbCheck size={15} /> : <TbCopy size={15} />}
-                        </ActionIcon>
-                    </Tooltip>
-                )}
-            </CopyButton>
+                            {copied ? <TbCheck size={14} /> : <TbCopy size={14} />}
+                            {copied ? tr('Copied', 'Скопировано') : tr('Copy', 'Копировать')}
+                        </UnstyledButton>
+                    )}
+                </CopyButton>
+            </div>
+            <pre className={classes.codePre}>
+                {shell
+                    ? code.split('\n').map((line, index) => (
+                          <span key={index}>
+                              {index > 0 && '\n'}
+                              {shellTokens(line).map((token, position) => (
+                                  <span className={TOKEN_CLASS[token.kind]} key={position}>
+                                      {token.text}
+                                  </span>
+                              ))}
+                          </span>
+                      ))
+                    : code}
+            </pre>
         </div>
     )
 }
@@ -248,8 +272,15 @@ function MdQuote({ children, node }: ComponentProps<'blockquote'> & ExtraProps) 
 }
 
 function MdPre({ children }: ComponentProps<'pre'> & ExtraProps) {
-    const code = isValidElement<{ children?: ReactNode }>(children) ? children : null
-    return <CodeBlock code={String(code?.props.children ?? '').replace(/\n$/, '')} />
+    const code = isValidElement<{ children?: ReactNode; className?: string }>(children)
+        ? children
+        : null
+    return (
+        <AssistantCodeBlock
+            code={String(code?.props.children ?? '').replace(/\n$/, '')}
+            language={/language-([\w-]+)/.exec(code?.props.className ?? '')?.[1] ?? ''}
+        />
+    )
 }
 
 function MdTable({ children }: ComponentProps<'table'> & ExtraProps) {
@@ -267,13 +298,58 @@ function MdTable({ children }: ComponentProps<'table'> & ExtraProps) {
 const MD_COMPONENTS: Components = { a: MdLink, blockquote: MdQuote, pre: MdPre, table: MdTable }
 const MD_PLUGINS: Options['remarkPlugins'] = [remarkGfm, remarkAlerts]
 
-/** compact — мелкий текст для реплик в ходе ответа. */
+/** Якорь заголовка — по номеру строки в тексте: так же его считает оглавление статьи (markdownHeadings). */
+export const headingAnchor = (line: number) => `md-h-${line}`
+
+function MdHeading({ children, node }: ComponentProps<'h2'> & ExtraProps) {
+    const Tag = (/^h[1-4]$/.test(node?.tagName ?? '') ? node?.tagName : 'h2') as 'h2'
+    const line = node?.position?.start.line
+    return <Tag id={line ? headingAnchor(line) : undefined}>{children}</Tag>
+}
+
+/** Статья базы знаний: у заголовков якоря для оглавления. */
+const MD_ARTICLE_COMPONENTS: Components = {
+    ...MD_COMPONENTS,
+    h1: MdHeading,
+    h2: MdHeading,
+    h3: MdHeading,
+    h4: MdHeading
+}
+
+export interface IMarkdownHeading {
+    id: string
+    level: number
+    text: string
+}
+
+/** Заголовки текста для оглавления (без блоков кода); id совпадают с якорями MdHeading. */
+export function markdownHeadings(text: string): IMarkdownHeading[] {
+    const items: IMarkdownHeading[] = []
+    let fence = false
+    text.split('\n').forEach((line, index) => {
+        if (/^\s*(```|~~~)/.test(line)) fence = !fence
+        const heading = fence ? null : /^(#{1,4})\s+(.+?)\s*#*\s*$/.exec(line)
+        if (!heading) return
+        items.push({
+            id: headingAnchor(index + 1),
+            level: heading[1].length,
+            text: heading[2].replace(/\*\*|__|`/g, '')
+        })
+    })
+    return items
+}
+
+/** compact — мелкий текст для реплик в ходе ответа; headingIds — якоря у заголовков (статья с оглавлением). */
 export function AssistantMarkdown({
+    className,
     compact,
+    headingIds,
     onNavigate,
     text
 }: {
+    className?: string
     compact?: boolean
+    headingIds?: boolean
     onNavigate?: () => void
     text: string
 }) {
@@ -284,10 +360,14 @@ export function AssistantMarkdown({
                 className={clsx(
                     classes.md,
                     compact && classes.mdCompact,
-                    live && !compact && classes.mdLive
+                    live && !compact && classes.mdLive,
+                    className
                 )}
             >
-                <ReactMarkdown components={MD_COMPONENTS} remarkPlugins={MD_PLUGINS}>
+                <ReactMarkdown
+                    components={headingIds ? MD_ARTICLE_COMPONENTS : MD_COMPONENTS}
+                    remarkPlugins={MD_PLUGINS}
+                >
                     {text}
                 </ReactMarkdown>
             </div>

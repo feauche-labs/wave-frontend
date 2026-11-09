@@ -22,6 +22,7 @@ import { ReactNode, useContext, useState } from 'react'
 import { SiAnthropic, SiOpenrouter } from 'react-icons/si'
 import {
     TbAlertTriangle,
+    TbBook2,
     TbBookmark,
     TbBrandOpenai,
     TbCheck,
@@ -37,12 +38,13 @@ import { useNavigate } from 'react-router'
 import { showModal } from '@shared/_modals/show-modal'
 import {
     TAssistantAdvice,
+    TAssistantKnowledgeWrite,
     TAssistantMessage,
     TAssistantProviderKey,
     TAssistantRemembered,
-    TAssistantTrailItem,
-    waveAssistant
+    TAssistantTrailItem
 } from '@shared/api/hooks/wave/wave-assistant.hooks'
+import { waveKnowledge } from '@shared/api/hooks/wave/wave-knowledge.hooks'
 import { ROUTES } from '@shared/constants'
 
 import {
@@ -56,7 +58,7 @@ import { costText, placesText, PROVIDER_COLOR } from './wave-assistant.texts'
 
 /**
  * Wave: сообщения чата ассистента (подход А «как в nodeservice») — значок ассистента у ответа, ход ответа по
- * порядку (после ответа — одна строка), сам ответ, советы, память, модель и стоимость.
+ * порядку (после ответа — одна строка), сам ответ, советы, записи в базу знаний, модель и стоимость.
  */
 
 export function AssistantProviderIcon({
@@ -247,8 +249,15 @@ export function AssistantAdviceCard({
     )
 }
 
-/** «Запомнил: …» — поправить или забыть прямо под ответом. */
-export function AssistantRemembered({ item }: { item: TAssistantRemembered }) {
+/** «Запомнил: …» — строка в «О вашей панели»: поправить или забыть прямо под ответом. */
+export function AssistantRemembered({
+    item,
+    onNavigate
+}: {
+    item: TAssistantRemembered
+    onNavigate?: () => void
+}) {
+    const navigate = useNavigate()
     const [editing, setEditing] = useState(false)
     const [text, setText] = useState(item.text)
     const [current, setCurrent] = useState(item.text)
@@ -257,16 +266,23 @@ export function AssistantRemembered({ item }: { item: TAssistantRemembered }) {
     const animate = useContext(AssistantAnimate)
     if (forgotten)
         return (
-            <Text c="dimmed" fz="xs" fs="italic">
+            <Text c="dimmed" fs="italic" fz="xs">
                 {tr('Forgotten.', 'Забыто.')}
             </Text>
         )
+    const fail = (error: unknown) =>
+        notifications.show({
+            color: 'red',
+            message: error instanceof Error ? error.message : String(error)
+        })
     const save = async () => {
         setBusy(true)
         try {
-            await waveAssistant.memoryUpdate(item.uuid, text)
+            await waveKnowledge.remember(text, current)
             setCurrent(text)
             setEditing(false)
+        } catch (error) {
+            fail(error)
         } finally {
             setBusy(false)
         }
@@ -274,15 +290,19 @@ export function AssistantRemembered({ item }: { item: TAssistantRemembered }) {
     const forget = async () => {
         setBusy(true)
         try {
-            await waveAssistant.memoryRemove(item.uuid)
+            const result = await waveKnowledge.forget(current)
             setForgotten(true)
             notifications.show({
                 color: 'teal',
-                message: tr('The assistant forgot it.', 'Ассистент это забыл.')
+                message: result.removed
+                    ? tr('The assistant forgot it.', 'Ассистент это забыл.')
+                    : tr(
+                          'This line is no longer in «About your panel».',
+                          'Этой строки в «О вашей панели» уже нет.'
+                      )
             })
-        } catch {
-            // уже удалено в настройках — просто прячем строку
-            setForgotten(true)
+        } catch (error) {
+            fail(error)
         } finally {
             setBusy(false)
         }
@@ -334,15 +354,77 @@ export function AssistantRemembered({ item }: { item: TAssistantRemembered }) {
                         {current}
                     </Text>
                     <Group gap={10} wrap="nowrap">
+                        <Anchor
+                            c="dimmed"
+                            fz="xs"
+                            onClick={() => {
+                                onNavigate?.()
+                                navigate(ROUTES.DASHBOARD.KNOWLEDGE)
+                            }}
+                        >
+                            {tr('About your panel', 'О вашей панели')}
+                        </Anchor>
                         <Anchor c="dimmed" fz="xs" onClick={() => setEditing(true)}>
                             {tr('Edit', 'Изменить')}
                         </Anchor>
-                        <Anchor c="dimmed" fz="xs" onClick={forget}>
+                        <Anchor c="dimmed" fz="xs" onClick={busy ? undefined : forget}>
                             {tr('Forget', 'Забыть')}
                         </Anchor>
                     </Group>
                 </div>
             )}
+        </Box>
+    )
+}
+
+/** «Записал в базу знаний: «…»» / «Добавил в словарь: …» — со ссылкой открыть. */
+export function AssistantKnowledgeWritten({
+    item,
+    onNavigate
+}: {
+    item: TAssistantKnowledgeWrite
+    onNavigate?: () => void
+}) {
+    const navigate = useNavigate()
+    const animate = useContext(AssistantAnimate)
+    const open = (target: string) => {
+        onNavigate?.()
+        navigate(target)
+    }
+    return (
+        <Box className={clsx(classes.remembered, animate && classes.in)}>
+            <div className={classes.rememberedRow}>
+                <TbBook2
+                    color="var(--mantine-color-cyan-4)"
+                    size={15}
+                    style={{ flexShrink: 0, marginTop: 2 }}
+                />
+                <Text fz={12.5} style={{ flex: '1 1 220px' }}>
+                    <Text c="cyan.4" fw={600} fz={12.5} span>
+                        {item.kind === 'terms'
+                            ? tr('Added to the dictionary:', 'Добавил в словарь:')
+                            : item.updated
+                              ? tr('Added to the article:', 'Дополнил статью:')
+                              : tr('Saved to the knowledge base:', 'Записал в базу знаний:')}
+                    </Text>{' '}
+                    {item.kind === 'terms' ? item.words.join(', ') : `«${item.title}»`}
+                </Text>
+                <Anchor
+                    c="dimmed"
+                    fz="xs"
+                    onClick={() =>
+                        open(
+                            item.kind === 'terms'
+                                ? `${ROUTES.DASHBOARD.KNOWLEDGE}?view=dictionary&q=${encodeURIComponent(item.words[0] ?? '')}`
+                                : `${ROUTES.DASHBOARD.KNOWLEDGE}?article=${item.uuid}`
+                        )
+                    }
+                >
+                    {item.kind === 'terms'
+                        ? tr('Open the dictionary', 'Открыть словарь')
+                        : tr('Open', 'Открыть')}
+                </Anchor>
+            </div>
         </Box>
     )
 }
@@ -441,8 +523,15 @@ export function AssistantMessageView({
                         onNavigate={onNavigate}
                     />
                 ))}
-                {extra.remembered?.map((item) => (
-                    <AssistantRemembered item={item} key={item.uuid} />
+                {extra.remembered?.map((item, index) => (
+                    <AssistantRemembered
+                        item={item}
+                        key={`${index}-${item.text}`}
+                        onNavigate={onNavigate}
+                    />
+                ))}
+                {extra.knowledge?.map((item, index) => (
+                    <AssistantKnowledgeWritten item={item} key={index} onNavigate={onNavigate} />
                 ))}
                 <MetaLine extra={extra} />
             </Stack>
@@ -490,8 +579,19 @@ export function AssistantLiveView({
                             onNavigate={onNavigate}
                         />
                     ))}
-                    {live.remembered.map((item) => (
-                        <AssistantRemembered item={item} key={item.uuid} />
+                    {live.remembered.map((item, index) => (
+                        <AssistantRemembered
+                            item={item}
+                            key={`${index}-${item.text}`}
+                            onNavigate={onNavigate}
+                        />
+                    ))}
+                    {live.knowledge.map((item, index) => (
+                        <AssistantKnowledgeWritten
+                            item={item}
+                            key={index}
+                            onNavigate={onNavigate}
+                        />
                     ))}
                 </Stack>
             </Group>

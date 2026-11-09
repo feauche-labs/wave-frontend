@@ -138,7 +138,7 @@ export function WaveSettingsPage() {
         {
             key: 'assistant',
             label: wt('Assistant'),
-            description: wt('Providers, default model, rights and memory of the assistant'),
+            description: wt('Providers, default model, rights and knowledge base of the assistant'),
             Icon: TbMessageChatbot,
             content: <WaveAssistantSection />
         },

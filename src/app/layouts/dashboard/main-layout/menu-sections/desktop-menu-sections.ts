@@ -20,6 +20,7 @@ import {
     TbFolder,
     TbChartBar,
     TbCertificate,
+    TbBook2,
     TbMessageChatbot,
     TbGauge,
     TbHexagon,
@@ -339,6 +340,12 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                         href: ROUTES.DASHBOARD.ASSISTANT,
                         icon: TbMessageChatbot,
                         id: 'assistant'
+                    },
+                    {
+                        name: wt('Knowledge base'),
+                        href: ROUTES.DASHBOARD.KNOWLEDGE,
+                        icon: TbBook2,
+                        id: 'knowledge'
                     }
                 ]
             },

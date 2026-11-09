@@ -168,27 +168,87 @@
 }
 
 .codeBox {
-    align-items: flex-start;
-    background: rgb(22 27 35);
+    background: rgb(17 21 28);
     border: 1px solid rgb(255 255 255 / 8%);
-    border-radius: 8px;
-    display: flex;
-    gap: 6px;
+    border-radius: 10px;
     margin: 0 0 12px;
-    padding: 6px 6px 6px 14px;
+    overflow: hidden;
+}
+
+.codeHead {
+    align-items: center;
+    background: rgb(255 255 255 / 3%);
+    border-bottom: 1px solid rgb(255 255 255 / 6%);
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 6px 4px 12px;
+}
+
+.codeLang {
+    color: var(--mantine-color-dark-1);
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.codeCopy {
+    align-items: center;
+    border-radius: 6px;
+    color: var(--mantine-color-gray-4);
+    display: inline-flex;
+    font-size: 11.5px;
+    font-weight: 600;
+    gap: 5px;
+    padding: 3px 8px;
+
+    &:hover {
+        background: rgb(255 255 255 / 7%);
+        color: var(--mantine-color-white);
+    }
+
+    &[data-copied] {
+        color: var(--mantine-color-teal-4);
+    }
 }
 
 .codePre {
     color: var(--mantine-color-gray-2);
-    flex: 1;
     font-family: var(--mantine-font-family-monospace);
     font-size: 12.5px;
-    line-height: 1.6;
+    line-height: 1.65;
     margin: 0;
-    min-width: 0;
     overflow-wrap: anywhere;
-    padding: 4px 0;
+    padding: 10px 14px 11px;
     white-space: pre-wrap;
+}
+
+/* Раскраска команд: команда, флаги, строки, переменные, комментарии, операторы. */
+.tkCmd {
+    color: var(--mantine-color-cyan-3);
+    font-weight: 600;
+}
+
+.tkFlag {
+    color: var(--mantine-color-violet-3);
+}
+
+.tkStr {
+    color: var(--mantine-color-teal-3);
+}
+
+.tkVar {
+    color: var(--mantine-color-yellow-3);
+}
+
+.tkComment {
+    color: var(--mantine-color-dark-2);
+    font-style: italic;
+}
+
+.tkOp {
+    color: var(--mantine-color-gray-5);
 }
 
 /* Нода в тексте: точка состояния, флаг, имя — окно ноды поверх. */

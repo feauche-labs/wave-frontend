@@ -1,17 +1,4 @@
-import {
-    ActionIcon,
-    Anchor,
-    Badge,
-    Button,
-    Collapse,
-    Group,
-    Loader,
-    Select,
-    Stack,
-    Text,
-    Textarea
-} from '@mantine/core'
-import { modals } from '@mantine/modals'
+import { Anchor, Badge, Button, Collapse, Group, Loader, Select, Stack, Text } from '@mantine/core'
 import { AssistantConnectModal } from '@widgets/wave-assistant/wave-assistant-connect.modal'
 import { AssistantProviderIcon } from '@widgets/wave-assistant/wave-assistant-message'
 import classes from '@widgets/wave-assistant/wave-assistant.module.css'
@@ -21,30 +8,29 @@ import {
     providerNote
 } from '@widgets/wave-assistant/wave-assistant.texts'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
+import { articlesCount, wordsCount } from '@widgets/wave-knowledge/wave-knowledge.texts'
 import { useState } from 'react'
 import {
-    TbBookmark,
+    TbBook2,
     TbChevronDown,
     TbCpu,
     TbExternalLink,
-    TbPencil,
     TbPlugConnected,
-    TbPlus,
-    TbShieldCheck,
-    TbTrash
+    TbShieldCheck
 } from 'react-icons/tb'
+import { useNavigate } from 'react-router'
 
 import {
-    TAssistantMemory,
     TAssistantProvider,
     TAssistantProviderKey,
     TAssistantStatus,
     useGetWaveAssistantBalance,
-    useGetWaveAssistantMemory,
     useGetWaveAssistantModels,
     useGetWaveAssistantStatus,
     waveAssistant
 } from '@shared/api/hooks/wave/wave-assistant.hooks'
+import { useGetKbArticles, useGetKbTerms } from '@shared/api/hooks/wave/wave-knowledge.hooks'
+import { ROUTES } from '@shared/constants'
 import { LoadingScreen } from '@shared/ui'
 import { SettingsCardShared } from '@shared/ui/settings-card'
 
@@ -253,6 +239,28 @@ function RightsCard() {
                             {tr('On', 'Включено')}
                         </Badge>
                     </Group>
+                    <Group align="flex-start" justify="space-between" wrap="nowrap">
+                        <Stack gap={2}>
+                            <Text fw={500} fz="sm">
+                                {tr('Write to the knowledge base', 'Записывать в базу знаний')}
+                            </Text>
+                            <Text c="dimmed" fz="xs">
+                                {tr(
+                                    'Lines in «About your panel» from your words, words in the dictionary, articles when you ask. Everything is visible under the answer and in «Knowledge base»; old versions are kept.',
+                                    'Строки в «О вашей панели» с ваших слов, слова в словарь, статьи — по вашей просьбе. Всё видно под ответом и в «Базе знаний»; прежние версии сохраняются.'
+                                )}
+                            </Text>
+                        </Stack>
+                        <Badge
+                            color="teal"
+                            radius="sm"
+                            style={{ flexShrink: 0 }}
+                            tt="none"
+                            variant="light"
+                        >
+                            {tr('On', 'Включено')}
+                        </Badge>
+                    </Group>
                     <Group
                         align="flex-start"
                         className={classes.muted}
@@ -286,154 +294,48 @@ function RightsCard() {
     )
 }
 
-/** Правка заметки: окно с полем; пустую не сохраняем. */
-function editNote(initial: string, title: string, onSave: (text: string) => Promise<void>) {
-    let text = initial
-    modals.openConfirmModal({
-        title,
-        centered: true,
-        children: (
-            <Textarea
-                autosize
-                data-autofocus
-                defaultValue={initial}
-                maxLength={500}
-                minRows={2}
-                onChange={(event) => {
-                    text = event.currentTarget.value
-                }}
-                placeholder={tr(
-                    'For example: «Dacha» is what I call the node Finland-1',
-                    'Например: «Дача» — так я называю ноду «Финляндия-1»'
-                )}
-            />
-        ),
-        labels: { confirm: tr('Save', 'Сохранить'), cancel: tr('Cancel', 'Отмена') },
-        confirmProps: { color: 'cyan' },
-        onConfirm: () => {
-            if (text.trim()) void onSave(text.trim())
-        }
-    })
-}
-
-function MemoryRow({ item }: { item: TAssistantMemory }) {
-    const when = new Date(item.updatedAt).toLocaleDateString(tr('en-US', 'ru-RU'), {
-        day: 'numeric',
-        month: 'long'
-    })
-    return (
-        <Group
-            align="flex-start"
-            className={classes.row}
-            gap="md"
-            justify="space-between"
-            wrap="nowrap"
-        >
-            <Stack gap={2} miw={0}>
-                <Text fz="sm" style={{ overflowWrap: 'anywhere' }}>
-                    {item.text}
-                </Text>
-                <Text c="dimmed" fz="xs">
-                    {item.author === 'assistant'
-                        ? tr('Written by the assistant', 'Записал ассистент')
-                        : tr('Written by you', 'Записали вы')}{' '}
-                    · {when}
-                    {item.conversationTitle
-                        ? ` · ${tr('from', 'из беседы')} «${item.conversationTitle}»`
-                        : ''}
-                </Text>
-            </Stack>
-            <Group gap={4} wrap="nowrap">
-                <ActionIcon
-                    aria-label={tr('Edit', 'Изменить')}
-                    color="gray"
-                    onClick={() =>
-                        editNote(item.text, tr('Edit the note', 'Изменить заметку'), (text) =>
-                            waveAssistant.memoryUpdate(item.uuid, text)
-                        )
-                    }
-                    variant="subtle"
-                >
-                    <TbPencil size={16} />
-                </ActionIcon>
-                <ActionIcon
-                    aria-label={tr('Delete', 'Удалить')}
-                    color="red"
-                    onClick={() =>
-                        modals.openConfirmModal({
-                            title: tr('Delete the note?', 'Удалить заметку?'),
-                            centered: true,
-                            children: <Text fz="sm">{item.text}</Text>,
-                            labels: {
-                                confirm: tr('Delete', 'Удалить'),
-                                cancel: tr('Cancel', 'Отмена')
-                            },
-                            confirmProps: { color: 'red', variant: 'soft' },
-                            onConfirm: () => void waveAssistant.memoryRemove(item.uuid)
-                        })
-                    }
-                    variant="subtle"
-                >
-                    <TbTrash size={16} />
-                </ActionIcon>
-            </Group>
-        </Group>
-    )
-}
-
-function MemoryCard() {
-    const { data, isLoading } = useGetWaveAssistantMemory()
+/** База знаний: что ассистент знает о вашей панели — сколько статей и слов, переход на страницу. */
+function KnowledgeCard() {
+    const navigate = useNavigate()
+    const articles = useGetKbArticles('', false)
+    const terms = useGetKbTerms()
     const [builtinOpen, setBuiltinOpen] = useState(false)
     const known = builtinKnowledge()
+    const count = (articles.data ?? []).filter((item) => item.kind === 'article').length
     return (
         <SettingsCardShared.Container>
             <SettingsCardShared.Header
                 description={tr(
-                    'The assistant writes down explanations and notes about your panel itself, to understand you at a glance. You can edit or delete them',
-                    'Ассистент сам записывает пояснения и заметки о вашей панели, чтобы понимать вас с полуслова. Можно поправить или удалить'
+                    'What the assistant knows about your panel: articles, «About your panel» and the dictionary. You write them; the assistant adds what it learns from your words',
+                    'Что ассистент знает о вашей панели: статьи, «О вашей панели» и словарь. Пишете вы, ассистент дописывает то, что узнал с ваших слов'
                 )}
-                icon={<TbBookmark size={24} />}
+                icon={<TbBook2 size={24} />}
                 iconColor="cyan"
                 iconVariant="soft"
-                title={tr('Memory', 'Память')}
+                title={tr('Knowledge base', 'База знаний')}
             />
             <SettingsCardShared.Content>
                 <Stack gap="sm">
-                    {isLoading ? (
+                    {articles.isLoading || terms.isLoading ? (
                         <Loader color="cyan" size="sm" />
-                    ) : (data ?? []).length === 0 ? (
-                        <Text c="dimmed" fz="sm">
-                            {tr(
-                                'Empty for now. Explain your words in the chat — for example, «BS is a whitelist server» — and the assistant will remember.',
-                                'Пока пусто. Объясните в чате свои слова — например, «Дача — это нода Финляндия-1», — и ассистент запомнит.'
-                            )}
-                        </Text>
                     ) : (
-                        <Stack gap={0}>
-                            {(data ?? []).map((item) => (
-                                <MemoryRow item={item} key={item.uuid} />
-                            ))}
-                        </Stack>
+                        <Text fz="sm">
+                            {articlesCount(count)} · {wordsCount(terms.data?.length ?? 0)}{' '}
+                            {tr('in the dictionary', 'в словаре')}
+                        </Text>
                     )}
                     <Group justify="space-between">
                         <Button
                             color="cyan"
-                            leftSection={<TbPlus size={16} />}
-                            onClick={() =>
-                                editNote(
-                                    '',
-                                    tr('Add a note', 'Добавить заметку'),
-                                    waveAssistant.memoryAdd
-                                )
-                            }
+                            leftSection={<TbBook2 size={16} />}
+                            onClick={() => navigate(ROUTES.DASHBOARD.KNOWLEDGE)}
                             size="xs"
                             variant="light"
                         >
-                            {tr('Add a note', 'Добавить заметку')}
+                            {tr('Open the knowledge base', 'Открыть базу знаний')}
                         </Button>
                         <Anchor c="dimmed" fz="xs" onClick={() => setBuiltinOpen(!builtinOpen)}>
-                            {tr('Knows right away, without memory', 'Знает сразу, без памяти')}:{' '}
-                            {known.length}{' '}
+                            {tr('Knows right away', 'Знает сразу')}: {known.length}{' '}
                             <TbChevronDown
                                 size={12}
                                 style={{
@@ -458,7 +360,7 @@ function MemoryCard() {
     )
 }
 
-/** Wave: настройки → «Ассистент» — подключения (как в opencode), модель по умолчанию, права, память. */
+/** Wave: настройки → «Ассистент» — подключения (как в opencode), модель по умолчанию, права, база знаний. */
 export function WaveAssistantSection() {
     const { data: status } = useGetWaveAssistantStatus()
     const [open, setOpen] = useState<null | TAssistantProviderKey>(null)
@@ -468,15 +370,15 @@ export function WaveAssistantSection() {
         <Stack gap="md">
             <Text c="dimmed" size="sm">
                 {tr(
-                    'Who answers, what the assistant remembers and what it may do',
-                    'Кто отвечает, что ассистент помнит и что ему можно'
+                    'Who answers, what the assistant knows and what it may do',
+                    'Кто отвечает, что ассистент знает и что ему можно'
                 )}
             </Text>
             <WaveSettingsGrid split={2}>
                 <ProvidersCard onOpen={setOpen} status={status} />
                 <ModelCard status={status} />
                 <RightsCard />
-                <MemoryCard />
+                <KnowledgeCard />
             </WaveSettingsGrid>
             <AssistantConnectModal
                 defaultModel={status.defaultModel}

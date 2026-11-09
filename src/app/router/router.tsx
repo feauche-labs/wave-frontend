@@ -38,6 +38,7 @@ import { WaveBsPage } from '@pages/dashboard/wave-integrations/wave-bs.page'
 import { WaveDnsPage } from '@pages/dashboard/wave-integrations/wave-dns.page'
 import { WaveDomainsPage } from '@pages/dashboard/wave-integrations/wave-domains.page'
 import { WaveDpiPage } from '@pages/dashboard/wave-integrations/wave-dpi.page'
+import { WaveKnowledgePage } from '@pages/dashboard/wave-knowledge/wave-knowledge.page'
 import { WaveLogsPage } from '@pages/dashboard/wave-logs/wave-logs.page'
 import { WaveScenariosPage } from '@pages/dashboard/wave-scenarios/wave-scenarios.page'
 import { WaveSettingsPage } from '@pages/dashboard/wave-settings/wave-settings.page'
@@ -85,6 +86,7 @@ const router = createBrowserRouter(
                     />
                     <Route element={<WaveDpiPage />} path={ROUTES.DASHBOARD.INTEGRATIONS.DPI} />
                     <Route element={<WaveAssistantPage />} path={ROUTES.DASHBOARD.ASSISTANT} />
+                    <Route element={<WaveKnowledgePage />} path={ROUTES.DASHBOARD.KNOWLEDGE} />
                     <Route element={<WaveBsPage />} path={ROUTES.DASHBOARD.INTEGRATIONS.BS} />
                     <Route
                         element={<Navigate replace to={ROUTES.DASHBOARD.INTEGRATIONS.DNS} />}
