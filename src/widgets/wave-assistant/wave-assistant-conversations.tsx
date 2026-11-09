@@ -21,6 +21,7 @@ import {
     waveAssistant
 } from '@shared/api/hooks/wave/wave-assistant.hooks'
 
+import { useAssistantDrawer } from './wave-assistant-drawer'
 import classes from './wave-assistant.module.css'
 import { dayGroup, dayGroupLabel, shortWhen, TDayGroup } from './wave-assistant.texts'
 
@@ -79,6 +80,7 @@ export function AssistantConversations({
             confirmProps: { color: 'red' },
             onConfirm: async () => {
                 await waveAssistant.removeConversation(item.uuid)
+                useAssistantDrawer.getState().forget(item.uuid)
                 if (item.uuid === active) onNew()
             }
         })

@@ -15,15 +15,18 @@ import { TbMessageChatbot, TbPlugConnected } from 'react-icons/tb'
 import { useNavigate } from 'react-router'
 
 import {
+    conversationKey,
     TAssistantModelRef,
     useGetWaveAssistantModels,
     useGetWaveAssistantStatus,
     waveAssistant
 } from '@shared/api/hooks/wave/wave-assistant.hooks'
+import { queryClient } from '@shared/api/query-client'
 import { ROUTES } from '@shared/constants'
 
 import { useAssistantChat } from './use-assistant-chat'
 import { AssistantComposer } from './wave-assistant-composer'
+import { AssistantNodesProvider } from './wave-assistant-markdown'
 import { AssistantLiveView, AssistantMessageView } from './wave-assistant-message'
 import { contextSuggestions, generalSuggestions } from './wave-assistant.texts'
 
@@ -109,7 +112,7 @@ export function AssistantChat({
         })
 
     // Держимся низа, пока владелец сам не прокрутил вверх.
-    const contentKey = `${chat.messages.length}:${chat.live?.text.length ?? 0}:${chat.live?.looked.length ?? 0}`
+    const contentKey = `${chat.messages.length}:${chat.live?.text.length ?? 0}:${chat.live?.trail.length ?? 0}`
     useEffect(() => {
         const element = viewport.current
         if (element && stick.current) element.scrollTo({ top: element.scrollHeight })
@@ -117,6 +120,22 @@ export function AssistantChat({
     useEffect(() => {
         stick.current = true
     }, [conversationUuid])
+
+    // zveno считает точную сумму после ответа — перечитываем беседу в те же сроки, что сервер её спрашивает.
+    const costPending = chat.messages.some((message) => message.extra.costPending)
+    useEffect(() => {
+        if (!costPending || !conversationUuid) return undefined
+        const timers = [3000, 7000, 17_000, 48_000].map((ms) =>
+            window.setTimeout(
+                () =>
+                    void queryClient.invalidateQueries({
+                        queryKey: conversationKey(conversationUuid)
+                    }),
+                ms
+            )
+        )
+        return () => timers.forEach((timer) => window.clearTimeout(timer))
+    }, [costPending, conversationUuid])
 
     if (status.isLoading)
         return (
@@ -191,19 +210,21 @@ export function AssistantChat({
                         </Group>
                     </Stack>
                 ) : (
-                    <Stack gap="xl" py="md">
-                        {chat.messages.map((message, index) => (
-                            <AssistantMessageView
-                                key={message.uuid}
-                                message={message}
-                                onNavigate={onNavigate}
-                                onRetry={message.extra.error ? retryOf(index) : undefined}
-                            />
-                        ))}
-                        {chat.live && (
-                            <AssistantLiveView live={chat.live} onNavigate={onNavigate} />
-                        )}
-                    </Stack>
+                    <AssistantNodesProvider>
+                        <Stack gap="xl" py="md">
+                            {chat.messages.map((message, index) => (
+                                <AssistantMessageView
+                                    key={message.uuid}
+                                    message={message}
+                                    onNavigate={onNavigate}
+                                    onRetry={message.extra.error ? retryOf(index) : undefined}
+                                />
+                            ))}
+                            {chat.live && (
+                                <AssistantLiveView live={chat.live} onNavigate={onNavigate} />
+                            )}
+                        </Stack>
+                    </AssistantNodesProvider>
                 )}
             </ScrollArea>
             <Box p="sm" pt={4}>

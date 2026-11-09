@@ -1,5 +1,4 @@
 import { notifications } from '@mantine/notifications'
-import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
@@ -9,6 +8,7 @@ import {
     TAssistantMessage,
     TAssistantModelRef,
     TAssistantRemembered,
+    TAssistantTrailItem,
     TAssistantTurnEvent,
     useGetWaveAssistantConversation,
     waveAssistant
@@ -20,11 +20,10 @@ export interface IAssistantLive {
     turnId: null | string
     user: null | TAssistantMessage
     model: null | { label: string; via: string }
-    /** Что ассистент уже посмотрел. */
-    looked: string[]
-    /** Что смотрит сейчас — до первого куска текста. */
-    current: null | string
-    interim: string[]
+    /** Ход ответа по порядку: что сказал по пути, что посмотрел. */
+    trail: TAssistantTrailItem[]
+    /** Последний шаг хода ещё идёт (смотрит прямо сейчас). */
+    looking: boolean
     text: string
     advice: TAssistantAdvice[]
     remembered: TAssistantRemembered[]
@@ -34,9 +33,8 @@ const empty = (user: null | TAssistantMessage = null): IAssistantLive => ({
     turnId: null,
     user,
     model: null,
-    looked: [],
-    current: tr('the panel data', 'данные панели'),
-    interim: [],
+    trail: [],
+    looking: false,
     text: '',
     advice: [],
     remembered: []
@@ -99,32 +97,37 @@ export function useAssistantChat(
                             : null
                     }))
                     onConversation?.(event.conversation.uuid)
+                    void waveAssistant.refreshConversations()
                     break
                 case 'step':
+                    // Ход — строго по порядку событий: реплика, что посмотрел, следующая реплика…
                     setLive(
                         (prev) =>
                             prev && {
                                 ...prev,
-                                current: event.label,
-                                looked: prev.looked.includes(event.label)
-                                    ? prev.looked
-                                    : [...prev.looked, event.label]
+                                looking: true,
+                                trail:
+                                    prev.trail.at(-1)?.text === event.label
+                                        ? prev.trail
+                                        : [...prev.trail, { kind: 'look', text: event.label }]
                             }
                     )
                     break
                 case 'text':
                     setLive(
-                        (prev) => prev && { ...prev, current: null, text: prev.text + event.delta }
+                        (prev) => prev && { ...prev, looking: false, text: prev.text + event.delta }
                     )
                     break
                 case 'interim':
+                    // Текст перед вызовом инструментов — не ответ, а реплика по пути: в ход ответа.
                     setLive(
                         (prev) =>
                             prev && {
                                 ...prev,
-                                interim: prev.text.trim()
-                                    ? [...prev.interim, prev.text.trim()]
-                                    : prev.interim,
+                                looking: false,
+                                trail: prev.text.trim()
+                                    ? [...prev.trail, { kind: 'say', text: prev.text.trim() }]
+                                    : prev.trail,
                                 text: ''
                             }
                     )

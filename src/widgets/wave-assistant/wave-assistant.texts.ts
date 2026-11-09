@@ -17,6 +17,8 @@ const numberFormat = (value: number, digits: number) =>
 /** Во что обошёлся ответ: «≈ 0,94 ₽», «0,012 $»; у подписки и без цены — токены. */
 export function costText(extra: TAssistantMessage['extra']): null | string {
     const cost = extra.cost
+    // zveno считает точную сумму после ответа: до неё — примерная (≈) или «считаю сумму».
+    if (!cost && extra.costPending) return tr('counting the cost…', 'считаю сумму…')
     if (cost) {
         const digits = cost.amount < 0.1 ? 3 : cost.amount < 10 ? 2 : 1
         return `${cost.estimate ? '≈ ' : ''}${numberFormat(cost.amount, digits)} ${cost.currency === 'RUB' ? '₽' : '$'}`
@@ -24,6 +26,20 @@ export function costText(extra: TAssistantMessage['extra']): null | string {
     if (extra.usage && (extra.usage.input || extra.usage.output))
         return `${numberFormat(extra.usage.input + extra.usage.output, 0)} ${tr('tokens', 'токенов')}`
     return null
+}
+
+/** «посмотрел 4 места» — для свёрнутого хода ответа. */
+export function placesText(count: number): string {
+    if (!isRu()) return `looked at ${count} ${count === 1 ? 'place' : 'places'}`
+    const tail = count % 10
+    const tens = count % 100
+    const word =
+        tail === 1 && tens !== 11
+            ? 'место'
+            : tail >= 2 && tail <= 4 && (tens < 12 || tens > 14)
+              ? 'места'
+              : 'мест'
+    return `посмотрел ${count} ${word}`
 }
 
 export function balanceText(balance: {

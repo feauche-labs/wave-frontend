@@ -27,6 +27,9 @@ import classes from './wave-assistant.module.css'
 
 const QUESTION_MAX = 100_000
 
+/** Слой меню и подсказок поля — выше беседы сбоку (её слой 400), иначе они прячутся под ней. */
+const POPOVER_Z = 500
+
 /** Модель, которая отвечает: видна у поля ввода, меняется для этой беседы. */
 export function AssistantModelChip({
     onChange,
@@ -43,7 +46,7 @@ export function AssistantModelChip({
     )
     const groups = [...new Set(options.map((item) => item.via))]
     return (
-        <Menu position="top-start" shadow="md" width={330} withinPortal>
+        <Menu position="top-start" shadow="md" width={330} withinPortal zIndex={POPOVER_Z}>
             <Menu.Target>
                 <Button
                     color="gray"
@@ -210,7 +213,7 @@ export function AssistantComposer({
                     <AssistantModelChip onChange={onModel} options={options} value={model} />
                 </Box>
                 {busy ? (
-                    <Tooltip label={tr('Stop', 'Остановить')}>
+                    <Tooltip label={tr('Stop', 'Остановить')} zIndex={POPOVER_Z}>
                         <ActionIcon
                             aria-label={tr('Stop', 'Остановить')}
                             color="gray"

@@ -88,8 +88,13 @@ const contextSchema = z.object({
     label: z.string()
 })
 
+/** Ход ответа по порядку: что модель сказала по пути и что посмотрела. */
+const trailSchema = z.object({ kind: z.enum(['look', 'say']), text: z.string() })
+export type TAssistantTrailItem = z.infer<typeof trailSchema>
+
 const extraSchema = z.object({
     context: contextSchema.nullable().optional(),
+    trail: z.array(trailSchema).optional(),
     interim: z.array(z.string()).optional(),
     looked: z.array(z.string()).optional(),
     advice: z.array(adviceSchema).optional(),
@@ -108,6 +113,7 @@ const extraSchema = z.object({
         .object({ amount: z.number(), currency: z.enum(['RUB', 'USD']), estimate: z.boolean() })
         .nullable()
         .optional(),
+    costPending: z.boolean().optional(),
     seconds: z.number().optional(),
     error: z.string().nullable().optional(),
     stopped: z.boolean().optional()
@@ -223,9 +229,11 @@ export function useGetWaveAssistantBalance(provider: null | TAssistantProviderKe
     })
 }
 
+/** Беседы меняются на сервере сами (ответ дописывается и без открытой страницы) — при заходе всегда перечитываем. */
 export function useGetWaveAssistantConversations(query: string) {
     return useQuery({
         queryKey: [...WAVE_ASSISTANT_KEY, 'conversations', query],
+        staleTime: 0,
         queryFn: async () =>
             (
                 await call(
@@ -248,6 +256,7 @@ export const conversationKey = (uuid: null | string) => [
 export function useGetWaveAssistantConversation(uuid: null | string) {
     return useQuery({
         queryKey: conversationKey(uuid),
+        staleTime: 0,
         enabled: !!uuid,
         queryFn: () =>
             call(

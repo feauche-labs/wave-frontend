@@ -1,92 +1,303 @@
 /* Wave: ассистент — чат и настройки. */
 
+@keyframes waveAssistantIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Появление нового блока — мягко, как в nodeservice. */
+.in {
+    animation: waveAssistantIn 220ms ease-out both;
+}
+
+.avatar {
+    background: color-mix(in srgb, var(--mantine-color-cyan-9) 26%, transparent);
+    border-radius: 10px;
+    color: var(--mantine-color-cyan-4);
+    display: grid;
+    flex: none;
+    height: 32px;
+    place-items: center;
+    width: 32px;
+}
+
+/* Текст ответа: таблицы в рамке, цветные блоки, команды с «Копировать». */
 .md {
+    color: var(--mantine-color-gray-3);
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.65;
     overflow-wrap: anywhere;
 
-    & p,
-    & ul,
-    & ol,
-    & table,
-    & pre {
+    & > * {
+        animation: waveAssistantIn 220ms ease-out both;
+    }
+
+    & p {
         margin: 0 0 10px;
+    }
+
+    & strong {
+        color: var(--mantine-color-white);
+        font-weight: 600;
     }
 
     & ul,
     & ol {
-        padding-left: 22px;
+        margin: 0 0 10px;
+        padding-left: 20px;
     }
 
     & li + li {
-        margin-top: 2px;
+        margin-top: 3px;
+    }
+
+    & li::marker {
+        color: var(--mantine-color-dark-2);
     }
 
     & h1,
-    & h2,
+    & h2 {
+        color: var(--mantine-color-white);
+        font-size: 16px;
+        font-weight: 600;
+        margin: 16px 0 6px;
+    }
+
     & h3,
     & h4 {
-        font-size: 15px;
-        margin: 4px 0 8px;
+        color: var(--mantine-color-white);
+        font-size: 14px;
+        font-weight: 600;
+        margin: 12px 0 4px;
     }
 
-    & table {
-        border-collapse: collapse;
-        display: block;
-        max-width: 100%;
-        overflow-x: auto;
-    }
-
-    & th,
-    & td {
-        border: 1px solid var(--mantine-color-dark-4);
-        padding: 4px 8px;
-        text-align: left;
-    }
-
-    & code {
+    & :not(pre) > code {
         background: var(--mantine-color-dark-6);
         border-radius: 4px;
-        font-size: 12.5px;
+        color: var(--mantine-color-white);
+        font-size: 0.88em;
         padding: 1px 5px;
     }
 
-    & pre {
-        background: var(--mantine-color-dark-7);
-        border-radius: 8px;
-        overflow-x: auto;
-        padding: 10px 12px;
+    & hr {
+        border: 0;
+        border-top: 1px solid var(--mantine-color-dark-4);
+        margin: 14px 0;
+    }
 
-        & code {
-            background: none;
-            padding: 0;
-        }
+    & > *:first-child {
+        margin-top: 0;
     }
 
     & > *:last-child {
         margin-bottom: 0;
     }
+}
 
-    & strong {
+/* Реплика в ходе ответа — мельче и тише ответа. */
+.mdCompact {
+    color: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+
+    & > * {
+        animation: none;
+    }
+
+    & p,
+    & ul,
+    & ol {
+        margin-bottom: 4px;
+    }
+}
+
+.tableWrap {
+    border: 1px solid var(--mantine-color-dark-4);
+    border-radius: 10px;
+    margin: 0 0 12px;
+    overflow-x: auto;
+
+    & table {
+        border-collapse: collapse;
+        font-size: 13px;
+        width: 100%;
+    }
+
+    & th {
+        background: var(--mantine-color-dark-6);
         color: var(--mantine-color-white);
+        font-weight: 600;
+        padding: 8px 12px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    & td {
+        border-top: 1px solid var(--mantine-color-dark-5);
+        min-width: 110px;
+        padding: 8px 12px;
+        vertical-align: top;
+    }
+}
+
+.callout {
+    background: color-mix(in srgb, var(--callout) 9%, transparent);
+    border-left: 3px solid var(--callout);
+    border-radius: 0 8px 8px 0;
+    color: var(--mantine-color-gray-2);
+    margin: 0 0 12px;
+    padding: 9px 14px;
+
+    & p:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.calloutTitle {
+    align-items: center;
+    color: var(--callout);
+    display: flex;
+    font-size: 12.5px;
+    font-weight: 700;
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+.codeBox {
+    align-items: flex-start;
+    background: rgb(22 27 35);
+    border: 1px solid rgb(255 255 255 / 8%);
+    border-radius: 8px;
+    display: flex;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 6px 6px 6px 14px;
+}
+
+.codePre {
+    color: var(--mantine-color-gray-2);
+    flex: 1;
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 12.5px;
+    line-height: 1.6;
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 4px 0;
+    white-space: pre-wrap;
+}
+
+/* Нода в тексте: точка состояния, флаг, имя — окно ноды поверх. */
+.nodeLink {
+    color: var(--mantine-color-cyan-4);
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: underline dotted 1px;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+
+    &:hover {
+        text-decoration-style: solid;
+    }
+}
+
+.dot {
+    border-radius: 50%;
+    display: inline-block;
+    height: 7px;
+    margin-right: 6px;
+    vertical-align: middle;
+    width: 7px;
+
+    &[data-tone='ok'] {
+        background: var(--mantine-color-teal-5);
+    }
+
+    &[data-tone='bad'] {
+        background: var(--mantine-color-red-5);
+    }
+
+    &[data-tone='off'] {
+        background: var(--mantine-color-dark-2);
+    }
+}
+
+.flag {
+    margin-right: 5px;
+}
+
+/* Ход ответа по порядку. */
+.trail {
+    border-left: 1px solid var(--mantine-color-dark-4);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-left: 6px;
+    padding: 2px 0 2px 14px;
+}
+
+.trailSay {
+    color: var(--mantine-color-gray-4);
+}
+
+.trailLook {
+    align-items: center;
+    color: var(--mantine-color-dimmed);
+    display: flex;
+    font-size: 12.5px;
+    gap: 7px;
+}
+
+.trailToggle {
+    align-items: center;
+    align-self: flex-start;
+    color: var(--mantine-color-dimmed);
+    display: inline-flex;
+    font-size: 12.5px;
+    gap: 6px;
+
+    &:hover {
+        color: var(--mantine-color-gray-4);
     }
 }
 
 .userBubble {
-    background: var(--mantine-color-dark-5);
-    border-radius: 14px 14px 4px 14px;
-    padding: 8px 14px;
+    background: color-mix(in srgb, var(--mantine-color-cyan-9) 20%, transparent);
+    border: 1px solid color-mix(in srgb, var(--mantine-color-cyan-6) 32%, transparent);
+    border-radius: 14px;
+    color: var(--mantine-color-gray-1);
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    padding: 9px 14px;
+    white-space: pre-wrap;
 }
 
 .advice {
-    background: color-mix(in srgb, var(--mantine-color-teal-9) 14%, transparent);
-    border-color: color-mix(in srgb, var(--mantine-color-teal-7) 45%, transparent);
+    background: color-mix(in srgb, var(--mantine-color-teal-9) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--mantine-color-teal-7) 38%, transparent);
+    border-radius: 12px;
+    padding: 10px 12px;
 }
 
 .remembered {
-    background: color-mix(in srgb, var(--mantine-color-cyan-9) 14%, transparent);
-    border-radius: 8px;
-    padding: 6px 10px;
+    background: color-mix(in srgb, var(--mantine-color-cyan-9) 12%, transparent);
+    border-radius: 10px;
+    padding: 7px 11px;
+}
+
+.rememberedRow {
+    align-items: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
 }
 
 .error {
@@ -133,13 +344,4 @@
 
 .muted {
     opacity: 0.55;
-}
-
-.step {
-    align-items: center;
-    background: var(--mantine-color-dark-6);
-    border-radius: 999px;
-    display: inline-flex;
-    gap: 8px;
-    padding: 6px 12px;
 }

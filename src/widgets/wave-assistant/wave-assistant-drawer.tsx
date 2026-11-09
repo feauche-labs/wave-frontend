@@ -20,16 +20,25 @@ interface IAssistantDrawerStore {
     open: (context: IAssistantChatContext) => void
     opened: boolean
     setConversation: (uuid: string) => void
+    /** Беседу удалили — сбоку она больше не открывается (следующий вопрос начнёт новую). */
+    forget: (uuid: string) => void
 }
 
 export const useAssistantDrawer = create<IAssistantDrawerStore>()((set) => ({
     opened: false,
     context: null,
     conversationUuid: null,
-    // Каждый раз — новая беседа: вопрос про другое место не должен смешиваться с прежней.
-    open: (context) => set({ opened: true, context, conversationUuid: null }),
+    // Та же нода или то же событие — продолжаем прежнюю беседу; другое место — новая, чтобы не смешивать.
+    open: (context) =>
+        set((state) =>
+            state.context?.kind === context.kind && state.context.id === context.id
+                ? { opened: true, context }
+                : { opened: true, context, conversationUuid: null }
+        ),
     close: () => set({ opened: false }),
-    setConversation: (uuid) => set({ conversationUuid: uuid })
+    setConversation: (uuid) => set({ conversationUuid: uuid }),
+    forget: (uuid) =>
+        set((state) => (state.conversationUuid === uuid ? { conversationUuid: null } : state))
 }))
 
 export function WaveAssistantDrawer() {

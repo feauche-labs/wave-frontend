@@ -12,38 +12,47 @@ import {
     Text,
     Textarea,
     ThemeIcon,
-    Typography
+    UnstyledButton
 } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { BsCheckerIcon, DpiCheckerIcon } from '@widgets/wave-integrations/integration-icons'
+import clsx from 'clsx'
 import { ReactNode, useState } from 'react'
 import { SiAnthropic, SiOpenrouter } from 'react-icons/si'
 import {
     TbAlertTriangle,
     TbBookmark,
     TbBrandOpenai,
+    TbCheck,
+    TbChevronDown,
+    TbChevronUp,
     TbEye,
+    TbMessageChatbot,
     TbRadar,
     TbRefresh
 } from 'react-icons/tb'
-import ReactMarkdown from 'react-markdown'
 import { useNavigate } from 'react-router'
-import remarkGfm from 'remark-gfm'
 
+import { showModal } from '@shared/_modals/show-modal'
 import {
     TAssistantAdvice,
     TAssistantMessage,
     TAssistantProviderKey,
     TAssistantRemembered,
+    TAssistantTrailItem,
     waveAssistant
 } from '@shared/api/hooks/wave/wave-assistant.hooks'
 import { ROUTES } from '@shared/constants'
 
+import { AssistantMarkdown, AssistantNodeLink, tidyStreaming } from './wave-assistant-markdown'
 import classes from './wave-assistant.module.css'
-import { costText, PROVIDER_COLOR } from './wave-assistant.texts'
+import { costText, placesText, PROVIDER_COLOR } from './wave-assistant.texts'
 
-/** Wave: сообщения чата ассистента — вопрос, ответ, советы, память, модель и стоимость. */
+/**
+ * Wave: сообщения чата ассистента (подход А «как в nodeservice») — значок ассистента у ответа, ход ответа по
+ * порядку (после ответа — одна строка), сам ответ, советы, память, модель и стоимость.
+ */
 
 export function AssistantProviderIcon({
     provider,
@@ -72,43 +81,88 @@ export function AssistantProviderIcon({
     )
 }
 
-/** Markdown ответа: ссылки на ноды, события, домены панели открываются здесь же, чужие — в новой вкладке. */
-export function AssistantMarkdown({ onNavigate, text }: { onNavigate?: () => void; text: string }) {
-    const navigate = useNavigate()
+function AssistantAvatar() {
     return (
-        <Typography className={classes.md}>
-            <ReactMarkdown
-                components={{
-                    a: ({ children, href }) => {
-                        const target = href ?? ''
-                        if (target.startsWith('/dashboard/'))
-                            return (
-                                <Anchor
-                                    c="cyan.4"
-                                    href={target}
-                                    onClick={(event) => {
-                                        event.preventDefault()
-                                        onNavigate?.()
-                                        navigate(target)
-                                    }}
-                                >
-                                    {children}
-                                </Anchor>
-                            )
-                        if (/^https?:\/\//.test(target))
-                            return (
-                                <Anchor c="cyan.4" href={target} rel="noreferrer" target="_blank">
-                                    {children}
-                                </Anchor>
-                            )
-                        return <span>{children}</span>
-                    }
-                }}
-                remarkPlugins={[remarkGfm]}
-            >
-                {text}
-            </ReactMarkdown>
-        </Typography>
+        <div className={classes.avatar}>
+            <TbMessageChatbot size={18} />
+        </div>
+    )
+}
+
+/** Прежние ответы (до хода по порядку): сначала что посмотрел, потом реплики. */
+const trailOf = (extra: TAssistantMessage['extra']): TAssistantTrailItem[] =>
+    extra.trail ?? [
+        ...(extra.looked ?? []).map((text) => ({ kind: 'look' as const, text })),
+        ...(extra.interim ?? []).map((text) => ({ kind: 'say' as const, text }))
+    ]
+
+/**
+ * Ход ответа по порядку: реплика → что посмотрел → следующая реплика… Пока ищет — развёрнут, последний шаг с
+ * кружком; когда пишется ответ и после — одна строка «Как искал ответ», по нажатию раскрывается.
+ */
+function AssistantTrail({
+    collapsed,
+    items,
+    looking,
+    onNavigate
+}: {
+    collapsed: boolean
+    items: TAssistantTrailItem[]
+    looking: boolean
+    onNavigate?: () => void
+}) {
+    const [open, setOpen] = useState(false)
+    if (!items.length) return null
+    const looks = items.filter((item) => item.kind === 'look').length
+    if (collapsed && !open)
+        return (
+            <UnstyledButton className={classes.trailToggle} onClick={() => setOpen(true)}>
+                <TbEye size={14} />
+                <span>
+                    {tr('How I searched', 'Как искал ответ')}
+                    {looks ? ` · ${placesText(looks)}` : ''}
+                </span>
+                <TbChevronDown size={13} />
+            </UnstyledButton>
+        )
+    return (
+        <Stack gap={6}>
+            <div className={classes.trail}>
+                {items.map((item, index) =>
+                    item.kind === 'say' ? (
+                        <div className={clsx(classes.trailSay, classes.in)} key={index}>
+                            <AssistantMarkdown compact onNavigate={onNavigate} text={item.text} />
+                        </div>
+                    ) : (
+                        <div className={clsx(classes.trailLook, classes.in)} key={index}>
+                            {looking && index === items.length - 1 ? (
+                                <Loader color="cyan" size={11} />
+                            ) : (
+                                <TbCheck color="var(--mantine-color-teal-5)" size={13} />
+                            )}
+                            {item.text}
+                        </div>
+                    )
+                )}
+            </div>
+            {collapsed && (
+                <UnstyledButton className={classes.trailToggle} onClick={() => setOpen(false)}>
+                    <TbChevronUp size={13} />
+                    <span>{tr('Collapse', 'Свернуть')}</span>
+                </UnstyledButton>
+            )}
+        </Stack>
+    )
+}
+
+function Thinking() {
+    return (
+        <Group className={classes.in} gap={8}>
+            <Loader color="cyan" size={12} type="dots" />
+            <Text c="dimmed" fz={12.5}>
+                {tr('Thinking…', 'Думаю…')}
+            </Text>
+        </Group>
     )
 }
 
@@ -130,7 +184,7 @@ export function AssistantAdviceCard({
     const check = CHECKS[advice.check]
     const open = () => {
         onNavigate?.()
-        if (advice.check === 'tcp') navigate(`/dashboard/open/node/${advice.nodeUuid}`)
+        if (advice.check === 'tcp') showModal('nodes_editNodeModal', { nodeUuid: advice.nodeUuid })
         else if (advice.check === 'dpi')
             navigate(`${ROUTES.DASHBOARD.INTEGRATIONS.DPI}?node=${advice.nodeUuid}`)
         else navigate(`${ROUTES.DASHBOARD.INTEGRATIONS.BS}?node=${advice.nodeUuid}`)
@@ -147,29 +201,32 @@ export function AssistantAdviceCard({
               )
             : null
     return (
-        <Paper className={classes.advice} p="sm" radius="md" withBorder>
+        <div className={clsx(classes.advice, classes.in)}>
             <Group align="center" gap="sm" justify="space-between">
                 <Group align="flex-start" gap="sm" style={{ flex: '1 1 260px' }} wrap="nowrap">
-                    <ThemeIcon color="dark" radius="md" size={36} variant="filled">
+                    <ThemeIcon color="dark" radius="md" size={34} variant="filled">
                         {check.Icon}
                     </ThemeIcon>
-                    <Stack gap={2} miw={0}>
-                        <Text c="dimmed" fz="xs">
+                    <Stack gap={1} miw={0}>
+                        <Text c="dimmed" fz={12}>
                             {tr('I recommend checking', 'Рекомендую проверить')}
                         </Text>
-                        <Text fw={600} fz="sm">
-                            {check.name} · {advice.nodeName}
+                        <Text c="white" fw={600} fz={13.5}>
+                            {check.name} ·{' '}
+                            <AssistantNodeLink onNavigate={onNavigate} uuid={advice.nodeUuid}>
+                                {advice.nodeName}
+                            </AssistantNodeLink>
                         </Text>
                         {advice.reason && (
-                            <Text c="dimmed" fz="xs">
+                            <Text c="dimmed" fz={12}>
                                 {advice.reason}
                             </Text>
                         )}
-                        <Text c={advice.check === 'tcp' ? 'teal.4' : 'orange.4'} fz="xs">
+                        <Text c={advice.check === 'tcp' ? 'teal.4' : 'orange.4'} fz={12}>
                             {price}
                         </Text>
                         {where && (
-                            <Text c="dimmed" fz="xs">
+                            <Text c="dimmed" fz={12}>
                                 {where}
                             </Text>
                         )}
@@ -179,7 +236,7 @@ export function AssistantAdviceCard({
                     {tr('Open the check', 'Открыть проверку')}
                 </Button>
             </Group>
-        </Paper>
+        </div>
     )
 }
 
@@ -223,7 +280,7 @@ export function AssistantRemembered({ item }: { item: TAssistantRemembered }) {
         }
     }
     return (
-        <Box className={classes.remembered}>
+        <Box className={clsx(classes.remembered, classes.in)}>
             {editing ? (
                 <Stack gap={6}>
                     <Textarea
@@ -256,14 +313,14 @@ export function AssistantRemembered({ item }: { item: TAssistantRemembered }) {
                     </Group>
                 </Stack>
             ) : (
-                <Group align="flex-start" gap={8} wrap="nowrap">
+                <div className={classes.rememberedRow}>
                     <TbBookmark
                         color="var(--mantine-color-cyan-4)"
-                        size={16}
+                        size={15}
                         style={{ flexShrink: 0, marginTop: 2 }}
                     />
-                    <Text fz="xs" style={{ flex: 1 }}>
-                        <Text c="cyan.4" fw={600} fz="xs" span>
+                    <Text fz={12.5} style={{ flex: '1 1 220px' }}>
+                        <Text c="cyan.4" fw={600} fz={12.5} span>
                             {tr('Remembered:', 'Запомнил:')}
                         </Text>{' '}
                         {current}
@@ -276,53 +333,9 @@ export function AssistantRemembered({ item }: { item: TAssistantRemembered }) {
                             {tr('Forget', 'Забыть')}
                         </Anchor>
                     </Group>
-                </Group>
+                </div>
             )}
         </Box>
-    )
-}
-
-/** «Посмотрел: …», пока пишет — «Смотрю: …». */
-export function AssistantLooked({ current, items }: { current?: null | string; items: string[] }) {
-    if (!items.length && !current) return null
-    return (
-        <Stack gap={4}>
-            {items.length > 0 && (
-                <Group align="flex-start" gap={6} wrap="nowrap">
-                    <TbEye
-                        color="var(--mantine-color-dimmed)"
-                        size={14}
-                        style={{ flexShrink: 0, marginTop: 2 }}
-                    />
-                    <Text c="dimmed" fz="xs">
-                        {tr('Looked at:', 'Посмотрел:')} {items.join(' · ')}
-                    </Text>
-                </Group>
-            )}
-            {current && (
-                <Box>
-                    <Box className={classes.step}>
-                        <Loader color="cyan" size={12} type="oval" />
-                        <Text c="dimmed" fz="xs">
-                            {tr('Looking at', 'Смотрю:')} {current}…
-                        </Text>
-                    </Box>
-                </Box>
-            )}
-        </Stack>
-    )
-}
-
-function Interim({ items }: { items: string[] }) {
-    if (!items.length) return null
-    return (
-        <Stack gap={2}>
-            {items.map((item, index) => (
-                <Text c="dimmed" fs="italic" fz="xs" key={index} lineClamp={2}>
-                    {item}
-                </Text>
-            ))}
-        </Stack>
     )
 }
 
@@ -330,7 +343,7 @@ function MetaLine({ extra }: { extra: TAssistantMessage['extra'] }) {
     if (!extra.model) return null
     const cost = costText(extra)
     return (
-        <Group gap={6} wrap="nowrap">
+        <Group className={classes.in} gap={6} wrap="nowrap">
             <AssistantProviderIcon provider={extra.model.provider} size={16} />
             <Text c="dimmed" fz={11.5}>
                 {[
@@ -357,72 +370,80 @@ export function AssistantMessageView({
 }) {
     if (message.role === 'user') {
         return (
-            <Stack align="flex-end" gap={4}>
+            <Stack align="flex-end" className={classes.in} gap={4}>
                 {message.extra.context && (
                     <Badge color="gray" radius="sm" size="sm" tt="none" variant="light">
                         {message.extra.context.label}
                     </Badge>
                 )}
                 <Box className={classes.userBubble} maw="85%">
-                    <Text fz="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-                        {message.content}
-                    </Text>
+                    {message.content}
                 </Box>
             </Stack>
         )
     }
     const extra = message.extra
     return (
-        <Stack gap="sm">
-            {extra.looked && extra.looked.length > 0 && <AssistantLooked items={extra.looked} />}
-            <Interim items={extra.interim ?? []} />
-            {message.content && (
-                <AssistantMarkdown onNavigate={onNavigate} text={message.content} />
-            )}
-            {extra.stopped && (
-                <Text c="dimmed" fs="italic" fz="xs">
-                    {tr('Stopped.', 'Остановлено.')}
-                </Text>
-            )}
-            {extra.error && !extra.stopped && (
-                <Paper className={classes.error} p="sm" radius="md" withBorder>
-                    <Group gap="sm" justify="space-between" wrap="nowrap">
-                        <Group align="flex-start" gap={8} wrap="nowrap">
-                            <TbAlertTriangle
-                                color="var(--mantine-color-red-4)"
-                                size={18}
-                                style={{ flexShrink: 0 }}
-                            />
-                            <Text fz="sm">{extra.error}</Text>
-                        </Group>
-                        {onRetry && (
-                            <Button
-                                color="gray"
-                                leftSection={<TbRefresh size={14} />}
-                                onClick={onRetry}
-                                size="xs"
-                                variant="default"
-                            >
-                                {tr('Retry', 'Повторить')}
-                            </Button>
-                        )}
-                    </Group>
-                </Paper>
-            )}
-            {extra.advice?.map((advice) => (
-                <AssistantAdviceCard
-                    advice={advice}
-                    key={`${advice.check}${advice.nodeUuid}`}
+        <Group align="flex-start" gap={12} wrap="nowrap">
+            <AssistantAvatar />
+            <Stack gap={10} pt={5} style={{ flex: 1, minWidth: 0 }}>
+                <AssistantTrail
+                    collapsed
+                    items={trailOf(extra)}
+                    looking={false}
                     onNavigate={onNavigate}
                 />
-            ))}
-            {extra.remembered?.map((item) => (
-                <AssistantRemembered item={item} key={item.uuid} />
-            ))}
-            <MetaLine extra={extra} />
-        </Stack>
+                {message.content && (
+                    <AssistantMarkdown onNavigate={onNavigate} text={message.content} />
+                )}
+                {extra.stopped && (
+                    <Text c="dimmed" fs="italic" fz="xs">
+                        {tr('Stopped.', 'Остановлено.')}
+                    </Text>
+                )}
+                {extra.error && !extra.stopped && (
+                    <Paper className={classes.error} p="sm" radius="md" withBorder>
+                        <Group gap="sm" justify="space-between" wrap="nowrap">
+                            <Group align="flex-start" gap={8} wrap="nowrap">
+                                <TbAlertTriangle
+                                    color="var(--mantine-color-red-4)"
+                                    size={18}
+                                    style={{ flexShrink: 0 }}
+                                />
+                                <Text fz="sm">{extra.error}</Text>
+                            </Group>
+                            {onRetry && (
+                                <Button
+                                    color="gray"
+                                    leftSection={<TbRefresh size={14} />}
+                                    onClick={onRetry}
+                                    size="xs"
+                                    variant="default"
+                                >
+                                    {tr('Retry', 'Повторить')}
+                                </Button>
+                            )}
+                        </Group>
+                    </Paper>
+                )}
+                {extra.advice?.map((advice) => (
+                    <AssistantAdviceCard
+                        advice={advice}
+                        key={`${advice.check}${advice.nodeUuid}`}
+                        onNavigate={onNavigate}
+                    />
+                ))}
+                {extra.remembered?.map((item) => (
+                    <AssistantRemembered item={item} key={item.uuid} />
+                ))}
+                <MetaLine extra={extra} />
+            </Stack>
+        </Group>
     )
 }
+
+/** Сколько знаков ответа уже пришло, чтобы свернуть ход: короткий текст бывает репликой перед новым шагом. */
+const ANSWER_STARTED = 160
 
 export function AssistantLiveView({
     live,
@@ -431,26 +452,36 @@ export function AssistantLiveView({
     live: IAssistantLive
     onNavigate?: () => void
 }) {
+    // Короткий текст печатается строкой хода: чаще всего это реплика перед новым шагом («уточню оплаты»), и так
+    // она не прыгает из ответа в ход. Длиннее — это уже ответ: ход сворачивается в одну строку.
+    const answering = live.text.length > ANSWER_STARTED
+    const saying = !answering && live.text.trim() ? tidyStreaming(live.text) : ''
+    const idle = !live.looking && !live.text.trim()
     return (
-        <Stack gap="sm">
-            <AssistantLooked current={live.text ? null : live.current} items={live.looked} />
-            <Interim items={live.interim} />
-            {live.text && <AssistantMarkdown onNavigate={onNavigate} text={live.text} />}
-            {live.advice.map((advice) => (
-                <AssistantAdviceCard
-                    advice={advice}
-                    key={`${advice.check}${advice.nodeUuid}`}
+        <Group align="flex-start" gap={12} wrap="nowrap">
+            <AssistantAvatar />
+            <Stack gap={10} pt={5} style={{ flex: 1, minWidth: 0 }}>
+                <AssistantTrail
+                    collapsed={answering}
+                    items={saying ? [...live.trail, { kind: 'say', text: saying }] : live.trail}
+                    looking={live.looking}
                     onNavigate={onNavigate}
                 />
-            ))}
-            {live.remembered.map((item) => (
-                <AssistantRemembered item={item} key={item.uuid} />
-            ))}
-            {live.model && (
-                <Text c="dimmed" fz={11.5}>
-                    {live.model.label} · {live.model.via}
-                </Text>
-            )}
-        </Stack>
+                {idle && <Thinking />}
+                {answering && (
+                    <AssistantMarkdown onNavigate={onNavigate} text={tidyStreaming(live.text)} />
+                )}
+                {live.advice.map((advice) => (
+                    <AssistantAdviceCard
+                        advice={advice}
+                        key={`${advice.check}${advice.nodeUuid}`}
+                        onNavigate={onNavigate}
+                    />
+                ))}
+                {live.remembered.map((item) => (
+                    <AssistantRemembered item={item} key={item.uuid} />
+                ))}
+            </Stack>
+        </Group>
     )
 }
