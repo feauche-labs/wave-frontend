@@ -18,7 +18,7 @@ import { notifications } from '@mantine/notifications'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { BsCheckerIcon, DpiCheckerIcon } from '@widgets/wave-integrations/integration-icons'
 import clsx from 'clsx'
-import { ReactNode, useState } from 'react'
+import { ReactNode, useContext, useState } from 'react'
 import { SiAnthropic, SiOpenrouter } from 'react-icons/si'
 import {
     TbAlertTriangle,
@@ -45,7 +45,12 @@ import {
 } from '@shared/api/hooks/wave/wave-assistant.hooks'
 import { ROUTES } from '@shared/constants'
 
-import { AssistantMarkdown, AssistantNodeLink, tidyStreaming } from './wave-assistant-markdown'
+import {
+    AssistantAnimate,
+    AssistantMarkdown,
+    AssistantNodeLink,
+    tidyStreaming
+} from './wave-assistant-markdown'
 import classes from './wave-assistant.module.css'
 import { costText, placesText, PROVIDER_COLOR } from './wave-assistant.texts'
 
@@ -112,6 +117,7 @@ function AssistantTrail({
     onNavigate?: () => void
 }) {
     const [open, setOpen] = useState(false)
+    const animate = useContext(AssistantAnimate)
     if (!items.length) return null
     const looks = items.filter((item) => item.kind === 'look').length
     if (collapsed && !open)
@@ -130,11 +136,11 @@ function AssistantTrail({
             <div className={classes.trail}>
                 {items.map((item, index) =>
                     item.kind === 'say' ? (
-                        <div className={clsx(classes.trailSay, classes.in)} key={index}>
+                        <div className={clsx(classes.trailSay, animate && classes.in)} key={index}>
                             <AssistantMarkdown compact onNavigate={onNavigate} text={item.text} />
                         </div>
                     ) : (
-                        <div className={clsx(classes.trailLook, classes.in)} key={index}>
+                        <div className={clsx(classes.trailLook, animate && classes.in)} key={index}>
                             {looking && index === items.length - 1 ? (
                                 <Loader color="cyan" size={11} />
                             ) : (
@@ -181,6 +187,7 @@ export function AssistantAdviceCard({
     onNavigate?: () => void
 }) {
     const navigate = useNavigate()
+    const animate = useContext(AssistantAnimate)
     const check = CHECKS[advice.check]
     const open = () => {
         onNavigate?.()
@@ -201,7 +208,7 @@ export function AssistantAdviceCard({
               )
             : null
     return (
-        <div className={clsx(classes.advice, classes.in)}>
+        <div className={clsx(classes.advice, animate && classes.in)}>
             <Group align="center" gap="sm" justify="space-between">
                 <Group align="flex-start" gap="sm" style={{ flex: '1 1 260px' }} wrap="nowrap">
                     <ThemeIcon color="dark" radius="md" size={34} variant="filled">
@@ -247,6 +254,7 @@ export function AssistantRemembered({ item }: { item: TAssistantRemembered }) {
     const [current, setCurrent] = useState(item.text)
     const [forgotten, setForgotten] = useState(false)
     const [busy, setBusy] = useState(false)
+    const animate = useContext(AssistantAnimate)
     if (forgotten)
         return (
             <Text c="dimmed" fz="xs" fs="italic">
@@ -280,7 +288,7 @@ export function AssistantRemembered({ item }: { item: TAssistantRemembered }) {
         }
     }
     return (
-        <Box className={clsx(classes.remembered, classes.in)}>
+        <Box className={clsx(classes.remembered, animate && classes.in)}>
             {editing ? (
                 <Stack gap={6}>
                     <Textarea
@@ -343,7 +351,7 @@ function MetaLine({ extra }: { extra: TAssistantMessage['extra'] }) {
     if (!extra.model) return null
     const cost = costText(extra)
     return (
-        <Group className={classes.in} gap={6} wrap="nowrap">
+        <Group gap={6} wrap="nowrap">
             <AssistantProviderIcon provider={extra.model.provider} size={16} />
             <Text c="dimmed" fz={11.5}>
                 {[
@@ -370,7 +378,7 @@ export function AssistantMessageView({
 }) {
     if (message.role === 'user') {
         return (
-            <Stack align="flex-end" className={classes.in} gap={4}>
+            <Stack align="flex-end" gap={4}>
                 {message.extra.context && (
                     <Badge color="gray" radius="sm" size="sm" tt="none" variant="light">
                         {message.extra.context.label}
@@ -458,30 +466,35 @@ export function AssistantLiveView({
     const saying = !answering && live.text.trim() ? tidyStreaming(live.text) : ''
     const idle = !live.looking && !live.text.trim()
     return (
-        <Group align="flex-start" gap={12} wrap="nowrap">
-            <AssistantAvatar />
-            <Stack gap={10} pt={5} style={{ flex: 1, minWidth: 0 }}>
-                <AssistantTrail
-                    collapsed={answering}
-                    items={saying ? [...live.trail, { kind: 'say', text: saying }] : live.trail}
-                    looking={live.looking}
-                    onNavigate={onNavigate}
-                />
-                {idle && <Thinking />}
-                {answering && (
-                    <AssistantMarkdown onNavigate={onNavigate} text={tidyStreaming(live.text)} />
-                )}
-                {live.advice.map((advice) => (
-                    <AssistantAdviceCard
-                        advice={advice}
-                        key={`${advice.check}${advice.nodeUuid}`}
+        <AssistantAnimate.Provider value>
+            <Group align="flex-start" gap={12} wrap="nowrap">
+                <AssistantAvatar />
+                <Stack gap={10} pt={5} style={{ flex: 1, minWidth: 0 }}>
+                    <AssistantTrail
+                        collapsed={answering}
+                        items={saying ? [...live.trail, { kind: 'say', text: saying }] : live.trail}
+                        looking={live.looking}
                         onNavigate={onNavigate}
                     />
-                ))}
-                {live.remembered.map((item) => (
-                    <AssistantRemembered item={item} key={item.uuid} />
-                ))}
-            </Stack>
-        </Group>
+                    {idle && <Thinking />}
+                    {answering && (
+                        <AssistantMarkdown
+                            onNavigate={onNavigate}
+                            text={tidyStreaming(live.text)}
+                        />
+                    )}
+                    {live.advice.map((advice) => (
+                        <AssistantAdviceCard
+                            advice={advice}
+                            key={`${advice.check}${advice.nodeUuid}`}
+                            onNavigate={onNavigate}
+                        />
+                    ))}
+                    {live.remembered.map((item) => (
+                        <AssistantRemembered item={item} key={item.uuid} />
+                    ))}
+                </Stack>
+            </Group>
+        </AssistantAnimate.Provider>
     )
 }

@@ -35,10 +35,6 @@
     line-height: 1.65;
     overflow-wrap: anywhere;
 
-    & > * {
-        animation: waveAssistantIn 220ms ease-out both;
-    }
-
     & p {
         margin: 0 0 10px;
     }
@@ -101,15 +97,16 @@
     }
 }
 
+/* Ответ, который печатается сейчас: новый блок появляется мягко (сохранённый ответ встаёт на его место без анимации). */
+.mdLive > * {
+    animation: waveAssistantIn 220ms ease-out both;
+}
+
 /* Реплика в ходе ответа — мельче и тише ответа. */
 .mdCompact {
     color: inherit;
     font-size: 13px;
     line-height: 1.5;
-
-    & > * {
-        animation: none;
-    }
 
     & p,
     & ul,

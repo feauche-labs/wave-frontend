@@ -1,7 +1,15 @@
 import { ActionIcon, Anchor, CopyButton, Tooltip } from '@mantine/core'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import clsx from 'clsx'
-import { createContext, CSSProperties, isValidElement, ReactNode, useContext, useMemo } from 'react'
+import {
+    ComponentProps,
+    createContext,
+    CSSProperties,
+    isValidElement,
+    ReactNode,
+    useContext,
+    useMemo
+} from 'react'
 import { IconType } from 'react-icons'
 import {
     TbAlertOctagon,
@@ -12,7 +20,7 @@ import {
     TbFlag,
     TbInfoCircle
 } from 'react-icons/tb'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { Components, ExtraProps, Options } from 'react-markdown'
 import { useNavigate } from 'react-router'
 import remarkGfm from 'remark-gfm'
 
@@ -177,6 +185,88 @@ export function tidyStreaming(text: string) {
     return out
 }
 
+/**
+ * Ответ печатается сейчас: новые блоки появляются мягко. У сохранённого — без анимации: он встаёт на место
+ * допечатанного, и повторное появление было бы миганием в конце ответа.
+ */
+export const AssistantAnimate = createContext(false)
+
+/** Что сделать при переходе по ссылке (закрыть беседу сбоку) — контекстом, чтобы элементы ответа не пересоздавались. */
+const NavigateContext = createContext<(() => void) | undefined>(undefined)
+
+function MdLink({ children, href }: ComponentProps<'a'> & ExtraProps) {
+    const onNavigate = useContext(NavigateContext)
+    const navigate = useNavigate()
+    const target = href ?? ''
+    const node = NODE_HREF.exec(target)?.[1]
+    if (node)
+        return (
+            <AssistantNodeLink onNavigate={onNavigate} uuid={node}>
+                {children}
+            </AssistantNodeLink>
+        )
+    if (target.startsWith('/dashboard/'))
+        return (
+            <Anchor
+                c="cyan.4"
+                href={target}
+                onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey) return
+                    event.preventDefault()
+                    onNavigate?.()
+                    if (!openWindow(target)) navigate(target)
+                }}
+            >
+                {children}
+            </Anchor>
+        )
+    if (/^https?:\/\//.test(target))
+        return (
+            <Anchor c="cyan.4" href={target} rel="noreferrer" target="_blank">
+                {children}
+            </Anchor>
+        )
+    return <span>{children}</span>
+}
+
+function MdQuote({ children, node }: ComponentProps<'blockquote'> & ExtraProps) {
+    const alert = ALERTS[String(node?.properties?.dataAlert ?? '')]
+    const style = {
+        '--callout': `var(--mantine-color-${alert?.color ?? 'cyan'}-4)`
+    } as CSSProperties
+    return (
+        <div className={classes.callout} style={style}>
+            {alert && (
+                <div className={classes.calloutTitle}>
+                    <alert.Icon size={14} />
+                    {alert.title()}
+                </div>
+            )}
+            {children}
+        </div>
+    )
+}
+
+function MdPre({ children }: ComponentProps<'pre'> & ExtraProps) {
+    const code = isValidElement<{ children?: ReactNode }>(children) ? children : null
+    return <CodeBlock code={String(code?.props.children ?? '').replace(/\n$/, '')} />
+}
+
+function MdTable({ children }: ComponentProps<'table'> & ExtraProps) {
+    return (
+        <div className={classes.tableWrap}>
+            <table>{children}</table>
+        </div>
+    )
+}
+
+/**
+ * Свои элементы ответа — постоянные (не создаются заново при каждой отрисовке): пока ответ печатается, таблица,
+ * цветные блоки и команды дописываются на месте, а не появляются заново с каждым куском текста (иначе мерцают).
+ */
+const MD_COMPONENTS: Components = { a: MdLink, blockquote: MdQuote, pre: MdPre, table: MdTable }
+const MD_PLUGINS: Options['remarkPlugins'] = [remarkGfm, remarkAlerts]
+
 /** compact — мелкий текст для реплик в ходе ответа. */
 export function AssistantMarkdown({
     compact,
@@ -187,80 +277,20 @@ export function AssistantMarkdown({
     onNavigate?: () => void
     text: string
 }) {
-    const navigate = useNavigate()
+    const live = useContext(AssistantAnimate)
     return (
-        <div className={clsx(classes.md, compact && classes.mdCompact)}>
-            <ReactMarkdown
-                components={{
-                    a: ({ children, href }) => {
-                        const target = href ?? ''
-                        const node = NODE_HREF.exec(target)?.[1]
-                        if (node)
-                            return (
-                                <AssistantNodeLink onNavigate={onNavigate} uuid={node}>
-                                    {children}
-                                </AssistantNodeLink>
-                            )
-                        if (target.startsWith('/dashboard/'))
-                            return (
-                                <Anchor
-                                    c="cyan.4"
-                                    href={target}
-                                    onClick={(event) => {
-                                        if (event.metaKey || event.ctrlKey || event.shiftKey) return
-                                        event.preventDefault()
-                                        onNavigate?.()
-                                        if (!openWindow(target)) navigate(target)
-                                    }}
-                                >
-                                    {children}
-                                </Anchor>
-                            )
-                        if (/^https?:\/\//.test(target))
-                            return (
-                                <Anchor c="cyan.4" href={target} rel="noreferrer" target="_blank">
-                                    {children}
-                                </Anchor>
-                            )
-                        return <span>{children}</span>
-                    },
-                    blockquote: ({ children, node }) => {
-                        const alert = ALERTS[String(node?.properties?.dataAlert ?? '')]
-                        const style = {
-                            '--callout': `var(--mantine-color-${alert?.color ?? 'cyan'}-4)`
-                        } as CSSProperties
-                        return (
-                            <div className={classes.callout} style={style}>
-                                {alert && (
-                                    <div className={classes.calloutTitle}>
-                                        <alert.Icon size={14} />
-                                        {alert.title()}
-                                    </div>
-                                )}
-                                {children}
-                            </div>
-                        )
-                    },
-                    pre: ({ children }) => {
-                        const code = isValidElement<{ children?: ReactNode }>(children)
-                            ? children
-                            : null
-                        return (
-                            <CodeBlock
-                                code={String(code?.props.children ?? '').replace(/\n$/, '')}
-                            />
-                        )
-                    },
-                    table: ({ children }) => (
-                        <div className={classes.tableWrap}>
-                            <table>{children}</table>
-                        </div>
-                    )
-                }}
-                remarkPlugins={[remarkGfm, remarkAlerts]}
+        <NavigateContext.Provider value={onNavigate}>
+            <div
+                className={clsx(
+                    classes.md,
+                    compact && classes.mdCompact,
+                    live && !compact && classes.mdLive
+                )}
             >
-                {text}
-            </ReactMarkdown>
-        </div>
+                <ReactMarkdown components={MD_COMPONENTS} remarkPlugins={MD_PLUGINS}>
+                    {text}
+                </ReactMarkdown>
+            </div>
+        </NavigateContext.Provider>
     )
 }
