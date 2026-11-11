@@ -2,7 +2,7 @@ import {
     REMNAWAVE_CLIENT_TYPE_BROWSER,
     REMNAWAVE_CLIENT_TYPE_HEADER
 } from '@remnawave/backend-contract'
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 
 import { logoutEvents } from '../../../emitters/emit-logout'
@@ -24,6 +24,10 @@ export const ASSISTANT_PROVIDER_KEYS = [
 ] as const
 const providerKey = z.enum(ASSISTANT_PROVIDER_KEYS)
 const modelRef = z.object({ provider: providerKey, model: z.string() })
+
+/** У кого панель узнаёт остаток денег — шлюзы; у OpenAI и Anthropic баланса по ключу нет. */
+export const hasBalance = (provider: string) =>
+    provider === 'zveno' || provider === 'openrouter' || provider === 'gptunnel'
 
 const providerSchema = z.object({
     key: providerKey,
@@ -223,18 +227,22 @@ export function useGetWaveAssistantModels(enabled = true) {
     })
 }
 
-export function useGetWaveAssistantBalance(provider: null | TAssistantProviderKey) {
-    return useQuery({
-        queryKey: [...WAVE_ASSISTANT_KEY, 'balance', provider],
-        enabled: !!provider,
-        queryFn: async () =>
-            (
-                await call(
-                    () => instance.get(`${BASE}/providers/${provider}/balance`),
-                    z.object({ balance: balanceSchema })
-                )
-            ).balance,
-        staleTime: 60_000
+/** Остаток денег у шлюзов — запрос на провайдера, кэш общий у чата и настроек. Не ответил — суммы нет. */
+export function useGetWaveAssistantBalances(providers: TAssistantProviderKey[]) {
+    return useQueries({
+        queries: providers.map((provider) => ({
+            queryKey: [...WAVE_ASSISTANT_KEY, 'balance', provider],
+            queryFn: async () =>
+                (
+                    await call(
+                        () => instance.get(`${BASE}/providers/${provider}/balance`),
+                        z.object({ balance: balanceSchema })
+                    )
+                ).balance,
+            staleTime: 60_000
+        })),
+        combine: (results) =>
+            new Map(providers.map((provider, index) => [provider, results[index]?.data ?? null]))
     })
 }
 
@@ -361,7 +369,13 @@ export const waveAssistant = {
             () => instance.post(`${BASE}/turns/${turnId}/stop`),
             z.object({ stopped: z.boolean() })
         ),
-    refreshConversations
+    refreshConversations,
+    /** Балансы заново: после ответа — сразу, при открытии меню моделей — если старше olderThanMs. */
+    refreshBalances: (olderThanMs = 0) =>
+        queryClient.invalidateQueries({
+            queryKey: [...WAVE_ASSISTANT_KEY, 'balance'],
+            predicate: (query) => Date.now() - query.state.dataUpdatedAt >= olderThanMs
+        })
 }
 
 /**

@@ -61,17 +61,51 @@ export function placesText(count: number): string {
     return `посмотрел ${count} ${word}`
 }
 
-export function balanceText(balance: {
+interface IBalanceLike {
     amount: number
     currency: 'RUB' | 'USD'
     kind: string
-}): string {
-    const amount = `${numberFormat(balance.amount, 2)} ${balance.currency === 'RUB' ? '₽' : '$'}`
+}
+
+/** Деньги — всегда с копейками и центами: «48,20 ₽», «4,20 $». */
+const moneyText = (balance: IBalanceLike) =>
+    `${new Intl.NumberFormat(isRu() ? 'ru-RU' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(balance.amount)} ${balance.currency === 'RUB' ? '₽' : '$'}`
+
+export function balanceText(balance: IBalanceLike): string {
+    const amount = moneyText(balance)
     if (balance.kind === 'remaining')
         return tr(`Key limit left: ${amount}`, `Осталось по лимиту ключа: ${amount}`)
     if (balance.kind === 'spent')
         return tr(`Spent: ${amount} (no key limit)`, `Потрачено: ${amount} (лимит ключа не задан)`)
     return tr(`Balance: ${amount}`, `Баланс: ${amount}`)
+}
+
+/** Коротко — для меню моделей в чате: просто сумма, а у OpenRouter — что это за сумма. */
+export function balanceShort(balance: IBalanceLike): string {
+    const amount = moneyText(balance)
+    if (balance.kind === 'remaining')
+        return tr(`${amount} left on the key`, `осталось по ключу ${amount}`)
+    if (balance.kind === 'spent') return tr(`spent ${amount}`, `потрачено ${amount}`)
+    return amount
+}
+
+/** Денег мало: меньше 100 ₽ или 1 $. Потраченное — не остаток, его не подсвечиваем. */
+export const balanceLow = (balance: IBalanceLike) =>
+    balance.kind !== 'spent' && balance.amount < (balance.currency === 'RUB' ? 100 : 1)
+
+/** Подсказка к сумме OpenRouter: по обычному ключу он не сообщает, сколько денег на счёте. */
+export function balanceHint(balance: IBalanceLike): string | undefined {
+    if (balance.kind === 'remaining')
+        return tr(
+            'What is left within the key limit. OpenRouter does not report the account balance for a regular key',
+            'Сколько осталось в пределах лимита ключа. Деньги на счёте OpenRouter по обычному ключу не сообщает'
+        )
+    if (balance.kind === 'spent')
+        return tr(
+            'The key has no limit, so this is how much it has spent. OpenRouter does not report the account balance for a regular key',
+            'У ключа нет лимита — это сколько он потратил. Деньги на счёте OpenRouter по обычному ключу не сообщает'
+        )
+    return undefined
 }
 
 export type TDayGroup = 'earlier' | 'today' | 'yesterday'

@@ -83,6 +83,9 @@ export function useAssistantChat(
             void queryClient.invalidateQueries({ queryKey: conversationKey(uuid) })
         }
         void waveAssistant.refreshConversations()
+        // Ответ стоит денег: баланс — сразу и ещё раз чуть позже (провайдер может списать не мгновенно).
+        void waveAssistant.refreshBalances()
+        setTimeout(() => void waveAssistant.refreshBalances(), 4000)
         controller.current = null
         setLive(null)
     }, [])

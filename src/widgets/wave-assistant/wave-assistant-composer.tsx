@@ -17,13 +17,17 @@ import { TbArrowUp, TbCheck, TbChevronDown, TbPlayerStopFilled, TbSettings } fro
 import { useNavigate } from 'react-router'
 
 import {
+    hasBalance,
     TAssistantModelOption,
-    TAssistantModelRef
+    TAssistantModelRef,
+    useGetWaveAssistantBalances,
+    waveAssistant
 } from '@shared/api/hooks/wave/wave-assistant.hooks'
 import { ROUTES } from '@shared/constants'
 
 import { AssistantProviderIcon } from './wave-assistant-message'
 import classes from './wave-assistant.module.css'
+import { balanceHint, balanceLow, balanceShort } from './wave-assistant.texts'
 
 const QUESTION_MAX = 100_000
 
@@ -45,8 +49,18 @@ export function AssistantModelChip({
         (item) => item.provider === value?.provider && item.model === value?.model
     )
     const groups = [...new Set(options.map((item) => item.via))]
+    const balances = useGetWaveAssistantBalances(
+        [...new Set(options.map((item) => item.provider))].filter(hasBalance)
+    )
     return (
-        <Menu position="top-start" shadow="md" width={330} withinPortal zIndex={POPOVER_Z}>
+        <Menu
+            onOpen={() => void waveAssistant.refreshBalances(30_000)}
+            position="top-start"
+            shadow="md"
+            width={330}
+            withinPortal
+            zIndex={POPOVER_Z}
+        >
             <Menu.Target>
                 <Button
                     color="gray"
@@ -70,41 +84,63 @@ export function AssistantModelChip({
                 </Button>
             </Menu.Target>
             <Menu.Dropdown mah={420} style={{ overflowY: 'auto' }}>
-                {groups.map((via) => (
-                    <Box key={via}>
-                        <Menu.Label>{via}</Menu.Label>
-                        {options
-                            .filter((item) => item.via === via)
-                            .map((item) => (
-                                <Menu.Item
-                                    key={`${item.provider}:${item.model}`}
-                                    leftSection={
-                                        <AssistantProviderIcon provider={item.provider} size={18} />
-                                    }
-                                    onClick={() =>
-                                        onChange({ provider: item.provider, model: item.model })
-                                    }
-                                    rightSection={
-                                        item.provider === value?.provider &&
-                                        item.model === value?.model ? (
-                                            <TbCheck
-                                                color="var(--mantine-color-cyan-4)"
-                                                size={16}
-                                            />
-                                        ) : null
-                                    }
-                                >
-                                    <Text fz="sm">{item.label}</Text>
-                                    {item.price && (
-                                        <Text c="dimmed" fz={11}>
-                                            {tr('per million tokens:', 'за миллион токенов:')}{' '}
-                                            {item.price}
+                {groups.map((via) => {
+                    const provider = options.find((item) => item.via === via)?.provider
+                    const balance = provider ? balances.get(provider) : null
+                    return (
+                        <Box key={via}>
+                            <Menu.Label>
+                                <Group gap="xs" justify="space-between" wrap="nowrap">
+                                    <span>{via}</span>
+                                    {balance && (
+                                        <Text
+                                            c={balanceLow(balance) ? 'orange.4' : 'dimmed'}
+                                            fz="xs"
+                                            span
+                                            style={{ whiteSpace: 'nowrap' }}
+                                            title={balanceHint(balance)}
+                                        >
+                                            {balanceShort(balance)}
                                         </Text>
                                     )}
-                                </Menu.Item>
-                            ))}
-                    </Box>
-                ))}
+                                </Group>
+                            </Menu.Label>
+                            {options
+                                .filter((item) => item.via === via)
+                                .map((item) => (
+                                    <Menu.Item
+                                        key={`${item.provider}:${item.model}`}
+                                        leftSection={
+                                            <AssistantProviderIcon
+                                                provider={item.provider}
+                                                size={18}
+                                            />
+                                        }
+                                        onClick={() =>
+                                            onChange({ provider: item.provider, model: item.model })
+                                        }
+                                        rightSection={
+                                            item.provider === value?.provider &&
+                                            item.model === value?.model ? (
+                                                <TbCheck
+                                                    color="var(--mantine-color-cyan-4)"
+                                                    size={16}
+                                                />
+                                            ) : null
+                                        }
+                                    >
+                                        <Text fz="sm">{item.label}</Text>
+                                        {item.price && (
+                                            <Text c="dimmed" fz={11}>
+                                                {tr('per million tokens:', 'за миллион токенов:')}{' '}
+                                                {item.price}
+                                            </Text>
+                                        )}
+                                    </Menu.Item>
+                                ))}
+                        </Box>
+                    )
+                })}
                 <Menu.Divider />
                 <Menu.Item
                     c="dimmed"

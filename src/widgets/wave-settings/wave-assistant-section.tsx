@@ -14,6 +14,8 @@ import { AssistantConnectModal } from '@widgets/wave-assistant/wave-assistant-co
 import { AssistantProviderIcon } from '@widgets/wave-assistant/wave-assistant-message'
 import classes from '@widgets/wave-assistant/wave-assistant.module.css'
 import {
+    balanceHint,
+    balanceLow,
     balanceText,
     builtinKnowledge,
     providerNote
@@ -32,10 +34,12 @@ import {
 import { useNavigate } from 'react-router'
 
 import {
+    hasBalance,
+    TAssistantBalance,
     TAssistantProvider,
     TAssistantProviderKey,
     TAssistantStatus,
-    useGetWaveAssistantBalance,
+    useGetWaveAssistantBalances,
     useGetWaveAssistantModels,
     useGetWaveAssistantStatus,
     waveAssistant
@@ -62,6 +66,11 @@ function ProvidersCard({
     onOpen: (key: TAssistantProviderKey) => void
     status: TAssistantStatus
 }) {
+    const balances = useGetWaveAssistantBalances(
+        status.providers
+            .filter((provider) => provider.connected && hasBalance(provider.key))
+            .map((provider) => provider.key)
+    )
     return (
         <SettingsCardShared.Container>
             <SettingsCardShared.Header
@@ -108,6 +117,7 @@ function ProvidersCard({
                                             ? connectedLine(provider)
                                             : providerNote(provider.key)}
                                     </Text>
+                                    <ProviderBalance balance={balances.get(provider.key) ?? null} />
                                 </Stack>
                             </Group>
                             <Button
@@ -129,13 +139,20 @@ function ProvidersCard({
     )
 }
 
+/** Остаток денег у шлюза — под строкой подключения; мало денег — оранжевым. */
+function ProviderBalance({ balance }: { balance: null | TAssistantBalance }) {
+    if (!balance) return null
+    return (
+        <Text c={balanceLow(balance) ? 'orange.4' : 'dimmed'} fz="xs" title={balanceHint(balance)}>
+            {balanceText(balance)}
+        </Text>
+    )
+}
+
 function ModelCard({ status }: { status: TAssistantStatus }) {
     const models = useGetWaveAssistantModels(status.connected)
     const current = status.defaultModel
     const provider = status.providers.find((item) => item.key === current?.provider) ?? null
-    const balance = useGetWaveAssistantBalance(
-        provider?.typed && provider.connected ? provider.key : null
-    )
     const [saving, setSaving] = useState(false)
     const groups = [...new Set((models.data ?? []).map((item) => item.via))]
     return (
@@ -201,11 +218,6 @@ function ModelCard({ status }: { status: TAssistantStatus }) {
                             )}{' '}
                             <TbExternalLink size={12} style={{ verticalAlign: -1 }} />
                         </Anchor>
-                    )}
-                    {balance.data && (
-                        <Text c="dimmed" fz="xs">
-                            {provider?.name}: {balanceText(balance.data)}
-                        </Text>
                     )}
                 </Stack>
             </SettingsCardShared.Content>
