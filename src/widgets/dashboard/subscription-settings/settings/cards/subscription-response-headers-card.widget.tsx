@@ -1,18 +1,39 @@
-import { ActionIcon, Alert, Button, Card, Group, Stack, Textarea, TextInput } from '@mantine/core'
+import {
+    ActionIcon,
+    Alert,
+    Box,
+    Button,
+    Card,
+    Group,
+    rem,
+    Skeleton,
+    Stack,
+    Switch,
+    Textarea,
+    TextInput,
+    Tooltip
+} from '@mantine/core'
 import { useForm, schemaResolver } from '@mantine/form'
 import { UpdateSubscriptionSettingsCommand } from '@remnawave/backend-contract'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { tr } from '@widgets/wave-billing/wave-billing.texts'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PiChatsCircle, PiInfo, PiPlus, PiTrash } from 'react-icons/pi'
 
 import { HelpActionIconShared } from '@shared/_modals/universal/help-drawer/help-action-icon.shared'
 import { queryClient } from '@shared/api'
 import { QueryKeys, useUpdateSubscriptionSettings } from '@shared/api/hooks'
+import {
+    useGetWaveDisabledResponseHeaders,
+    waveDisabledResponseHeaders
+} from '@shared/api/hooks/wave/wave-response-headers.hooks'
 import { TemplateInfoPopoverShared } from '@shared/ui/popovers/template-info-popover/template-info-popover.shared'
 import { SettingsCardShared } from '@shared/ui/settings-card'
 import { handleFormErrors, sortResponseHeadersByPriority } from '@shared/utils/misc'
 
 interface HeaderItem {
+    /** Wave: выключенный заголовок остаётся в списке, но с подпиской не отдаётся. */
+    enabled: boolean
     key: string
     value: string
 }
@@ -24,17 +45,34 @@ interface IProps {
 const HEADER_NAME_REGEX = /^[!#$%&'*+\-.0-9A-Z^_`a-z|~]+$/
 const HEADER_VALUE_REGEX = /^$|^[\x21-\x7E]([\x20-\x7E]*[\x21-\x7E])?$/
 
+/** Включённые — из настроек Ремны, выключенные — из настроек Wave; одно имя в обоих местах считаем включённым. */
+function mergeHeaders(
+    enabled: null | Record<string, string> | undefined,
+    disabled: Record<string, string> | undefined
+): HeaderItem[] {
+    const active = enabled && typeof enabled === 'object' ? enabled : {}
+    const items: HeaderItem[] = Object.entries(active).map(([key, value]) => ({
+        key,
+        value,
+        enabled: true
+    }))
+    for (const [key, value] of Object.entries(disabled ?? {})) {
+        if (!(key in active)) items.push({ key, value, enabled: false })
+    }
+    return sortResponseHeadersByPriority(items)
+}
+
 export const SubscriptionResponseHeadersCardWidget = (props: IProps) => {
     const { subscriptionSettings } = props
     const { t } = useTranslation()
 
-    const [headers, setHeaders] = useState<HeaderItem[]>([])
+    const disabledQuery = useGetWaveDisabledResponseHeaders()
+    // Сервер Wave не ответил — показываем хотя бы включённые, сохранение тогда скажет, в чём дело.
+    const disabledReady = disabledQuery.isSuccess || disabledQuery.isError
 
-    const updateHeaders = useCallback((newHeaders: HeaderItem[]) => {
-        setHeaders(newHeaders)
-    }, [])
-
-    const [localHeaders, setLocalHeaders] = useState<HeaderItem[]>(headers)
+    const [localHeaders, setLocalHeaders] = useState<HeaderItem[]>([])
+    const [savingDisabled, setSavingDisabled] = useState(false)
+    const [initialized, setInitialized] = useState(false)
 
     const form = useForm<UpdateSubscriptionSettingsCommand.RequestBody>({
         name: 'subscription-user-remarks-card-form',
@@ -60,21 +98,32 @@ export const SubscriptionResponseHeadersCardWidget = (props: IProps) => {
         }
     })
 
-    const handleSubmit = form.onSubmit((values) => {
-        const headersFiltered = headers
+    // Список собираем один раз, когда пришли выключенные; дальше правки владельца не перетираем.
+    if (!initialized && disabledReady) {
+        setInitialized(true)
+        setLocalHeaders(
+            mergeHeaders(subscriptionSettings.customResponseHeaders, disabledQuery.data)
+        )
+    }
+
+    const handleSubmit = form.onSubmit(async (values) => {
+        const headersFiltered = localHeaders
             .map((header) => ({
                 key: header.key.trim(),
-                value: header.value.trim()
+                value: header.value.trim(),
+                enabled: header.enabled
             }))
             .filter((header) => header.key !== '')
 
+        // Имена сервер хранит строчными — повтор ищем без учёта регистра, остаётся последний.
         const seen = new Set<string>()
         const uniqueHeaders: HeaderItem[] = []
         for (let i = headersFiltered.length - 1; i >= 0; i--) {
             const header = headersFiltered[i]
-            if (!seen.has(header.key)) {
+            const name = header.key.toLowerCase()
+            if (!seen.has(name)) {
                 uniqueHeaders.unshift(header)
-                seen.add(header.key)
+                seen.add(name)
             }
         }
 
@@ -100,9 +149,30 @@ export const SubscriptionResponseHeadersCardWidget = (props: IProps) => {
         }
 
         const responseHeaders: Record<string, string> = {}
+        const disabledHeaders: Record<string, string> = {}
         uniqueHeaders.forEach((header) => {
-            responseHeaders[header.key] = header.value
+            if (header.enabled) responseHeaders[header.key] = header.value
+            else disabledHeaders[header.key.toLowerCase()] = header.value
         })
+
+        // Сначала выключенные: если потом не сохранятся включённые, заголовок не пропадёт — останется включённым.
+        setSavingDisabled(true)
+        try {
+            await waveDisabledResponseHeaders.save(disabledHeaders)
+        } catch (error) {
+            form.setFieldError(
+                'customResponseHeaders',
+                error instanceof Error && error.message
+                    ? error.message
+                    : tr(
+                          'Could not save disabled headers.',
+                          'Не удалось сохранить выключенные заголовки.'
+                      )
+            )
+            return
+        } finally {
+            setSavingDisabled(false)
+        }
 
         mutate({
             variables: {
@@ -112,52 +182,8 @@ export const SubscriptionResponseHeadersCardWidget = (props: IProps) => {
         })
     })
 
-    useEffect(() => {
-        if (
-            subscriptionSettings.customResponseHeaders &&
-            typeof subscriptionSettings.customResponseHeaders === 'object' &&
-            subscriptionSettings.customResponseHeaders !== null
-        ) {
-            const headerItems = Object.entries(subscriptionSettings.customResponseHeaders).map(
-                ([key, value]) => ({ key, value })
-            )
-            setHeaders(sortResponseHeadersByPriority(headerItems))
-        } else {
-            setHeaders([])
-        }
-    }, [subscriptionSettings])
-
-    const isInitializedRef = useRef(false)
-
-    useEffect(() => {
-        if (!isInitializedRef.current && headers.length > 0) {
-            if (!(headers.length === 1 && headers[0].key === '' && headers[0].value === '')) {
-                setLocalHeaders(headers)
-            }
-            isInitializedRef.current = true
-        }
-    }, [headers])
-
-    const timeoutRef = useRef<NodeJS.Timeout | null>(null)
-
-    useEffect(() => {
-        if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current)
-        }
-
-        timeoutRef.current = setTimeout(() => {
-            updateHeaders(localHeaders)
-        }, 100)
-
-        return () => {
-            if (timeoutRef.current) {
-                clearTimeout(timeoutRef.current)
-            }
-        }
-    }, [localHeaders, updateHeaders])
-
     const addLocalHeader = useCallback(() => {
-        setLocalHeaders((prev) => [...prev, { key: '', value: '' }])
+        setLocalHeaders((prev) => [...prev, { key: '', value: '', enabled: true }])
     }, [])
 
     const removeLocalHeader = useCallback((index: number) => {
@@ -168,18 +194,10 @@ export const SubscriptionResponseHeadersCardWidget = (props: IProps) => {
         })
     }, [])
 
-    const updateLocalHeaderKey = useCallback((index: number, key: string) => {
+    const updateLocalHeader = useCallback((index: number, patch: Partial<HeaderItem>) => {
         setLocalHeaders((prev) => {
             const newHeaders = [...prev]
-            newHeaders[index] = { ...newHeaders[index], key }
-            return newHeaders
-        })
-    }, [])
-
-    const updateLocalHeaderValue = useCallback((index: number, value: string) => {
-        setLocalHeaders((prev) => {
-            const newHeaders = [...prev]
-            newHeaders[index] = { ...newHeaders[index], value }
+            newHeaders[index] = { ...newHeaders[index], ...patch }
             return newHeaders
         })
     }, [])
@@ -200,22 +218,61 @@ export const SubscriptionResponseHeadersCardWidget = (props: IProps) => {
                 <SettingsCardShared.Content>
                     <Stack gap="md">
                         <Card.Section p="lg">
+                            {!initialized && (
+                                <Stack gap="xs">
+                                    {[0, 1, 2].map((row) => (
+                                        <Skeleton h={36} key={row} radius="md" />
+                                    ))}
+                                </Stack>
+                            )}
                             {localHeaders.map((header, index) => (
                                 <Group align="flex-start" gap="sm" key={index} mb="xs">
-                                    <ActionIcon
-                                        color="red"
-                                        onClick={() => removeLocalHeader(index)}
-                                        size="input-sm"
-                                        variant="soft"
+                                    <Tooltip
+                                        label={
+                                            header.enabled
+                                                ? tr(
+                                                      'On: the header is sent with the subscription',
+                                                      'Включён: заголовок отдаётся с подпиской'
+                                                  )
+                                                : tr(
+                                                      'Off: the header is kept but not sent with the subscription',
+                                                      'Выключен: заголовок сохранён, но с подпиской не отдаётся'
+                                                  )
+                                        }
+                                        withArrow
                                     >
-                                        <PiTrash size="16px" />
-                                    </ActionIcon>
+                                        <Box
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                height: rem(36)
+                                            }}
+                                        >
+                                            <Switch
+                                                aria-label={tr(
+                                                    'Send with the subscription',
+                                                    'Отдавать с подпиской'
+                                                )}
+                                                checked={header.enabled}
+                                                color="teal"
+                                                onChange={(e) =>
+                                                    updateLocalHeader(index, {
+                                                        enabled: e.currentTarget.checked
+                                                    })
+                                                }
+                                                size="md"
+                                            />
+                                        </Box>
+                                    </Tooltip>
                                     <TextInput
                                         onChange={(e) =>
-                                            updateLocalHeaderKey(index, e.target.value)
+                                            updateLocalHeader(index, { key: e.target.value })
                                         }
                                         placeholder={t('headers-manager.widget.key')}
-                                        style={{ flex: '0 0 35%' }}
+                                        style={{
+                                            flex: '0 0 35%',
+                                            opacity: header.enabled ? 1 : 0.45
+                                        }}
                                         value={header.key}
                                     />
                                     <Textarea
@@ -224,12 +281,20 @@ export const SubscriptionResponseHeadersCardWidget = (props: IProps) => {
                                         maxRows={6}
                                         minRows={1}
                                         onChange={(e) =>
-                                            updateLocalHeaderValue(index, e.target.value)
+                                            updateLocalHeader(index, { value: e.target.value })
                                         }
                                         placeholder={t('headers-manager.widget.value')}
-                                        style={{ flex: '1' }}
+                                        style={{ flex: '1', opacity: header.enabled ? 1 : 0.45 }}
                                         value={header.value}
                                     />
+                                    <ActionIcon
+                                        color="red"
+                                        onClick={() => removeLocalHeader(index)}
+                                        size="input-sm"
+                                        variant="soft"
+                                    >
+                                        <PiTrash size="16px" />
+                                    </ActionIcon>
                                 </Group>
                             ))}
                         </Card.Section>
@@ -262,7 +327,8 @@ export const SubscriptionResponseHeadersCardWidget = (props: IProps) => {
                         </Button>
                         <Button
                             color="teal"
-                            loading={isPending}
+                            disabled={!initialized}
+                            loading={isPending || savingDisabled}
                             size="md"
                             type="submit"
                             variant="soft"

@@ -321,7 +321,7 @@
     "sni-description-line-2": "Если не указан, будет использовано значение из инбаунда конфига.",
     "host-visibility": "Видимость хоста",
     "server-description-header": "Описание сервера",
-    "server-description-placeholder": "Не больше 30 символов",
+    "server-description-placeholder": "Не больше 50 символов",
     "group-security": "Безопасность",
     "group-transport": "Транспорт",
     "group-subscription": "Подписка",

@@ -321,7 +321,7 @@
     "sni-description-line-2": "If not specified, the value from config's inbound will be used.",
     "host-visibility": "Host visibility",
     "server-description-header": "Server description",
-    "server-description-placeholder": "Maximum 30 characters",
+    "server-description-placeholder": "Maximum 50 characters",
     "group-security": "Security",
     "group-transport": "Transport",
     "group-subscription": "Subscription",

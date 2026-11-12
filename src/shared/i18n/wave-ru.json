@@ -1687,6 +1687,7 @@
   "Back to editing": "Вернуться к правке",
   "The changes in the window will be lost.": "Правки в окне пропадут.",
   "Changed own sites": "Изменены свои сайты",
+  "Changed disabled subscription response headers": "Изменены выключенные заголовки ответа подписки",
   "Domains: certificate or domain term ends soon, site does not open": "Домены: сертификат или срок домена скоро кончится, сайт не открывается",
   "audit: Added domains": "Домены добавлены",
   "audit: Changed domain check": "Изменена проверка домена",

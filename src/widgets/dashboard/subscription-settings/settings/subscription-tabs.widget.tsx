@@ -69,9 +69,12 @@ export const SubscriptionSettingsTabsWidget = ({ subscriptionSettings }: Subscri
             </Tabs.Panel>
 
             <Tabs.Panel pt="xl" value={TABS.additionalResponseHeaders}>
-                <SubscriptionResponseHeadersCardWidget
-                    subscriptionSettings={subscriptionSettings}
-                />
+                {/* Wave: вкладку не держим спрятанной — при каждом входе видно сохранённое, а не несохранённые тумблеры. */}
+                {activeTab === TABS.additionalResponseHeaders && (
+                    <SubscriptionResponseHeadersCardWidget
+                        subscriptionSettings={subscriptionSettings}
+                    />
+                )}
             </Tabs.Panel>
         </Tabs>
     )
