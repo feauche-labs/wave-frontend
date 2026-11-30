@@ -24,10 +24,13 @@ import {
     TbMessageChatbot,
     TbGauge,
     TbHexagon,
+    TbHierarchy3,
     TbLayoutDashboard,
     TbPackage,
     TbPlugConnected,
     TbRadar2,
+    TbReportAnalytics,
+    TbShieldCheck,
     TbRoute,
     TbRoute2,
     TbStar,
@@ -131,6 +134,13 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                         href: ROUTES.DASHBOARD.MANAGEMENT.NODE_SCENARIOS,
                         icon: TbRoute2,
                         id: 'node-scenarios'
+                    },
+                    // Wave: схема связей
+                    {
+                        name: wt('Connection scheme'),
+                        href: ROUTES.DASHBOARD.MANAGEMENT.NODE_TOPOLOGY,
+                        icon: TbHierarchy3,
+                        id: 'node-topology'
                     },
                     {
                         name: `${t('constants.node-plugins')} β`,
@@ -267,10 +277,22 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                         id: 'wave-logs'
                     },
                     {
+                        name: 'Limiter',
+                        href: ROUTES.DASHBOARD.TOOLS.LIMITER,
+                        icon: TbShieldCheck,
+                        id: 'wave-limiter'
+                    },
+                    {
                         name: t('constants.hwid-inspector'),
                         href: ROUTES.DASHBOARD.TOOLS.HWID_INSPECTOR,
                         icon: TbDeviceAnalytics,
                         id: 'hwid-inspector'
+                    },
+                    {
+                        name: t('constants.srh-inspector'),
+                        href: ROUTES.DASHBOARD.TOOLS.SRH_INSPECTOR,
+                        icon: TbReportAnalytics,
+                        id: 'srh-inspector'
                     },
                     {
                         name: t('constants.tb-reports'),

@@ -16,6 +16,7 @@ import { OpenEntityPage } from '@pages/dashboard/open-entity'
 import { QuickOpenPage } from '@pages/dashboard/quick-open'
 import { ResponseRulesPageConnector } from '@pages/dashboard/response-rules/connectors/response-rules.page.connector'
 import { SessionsExplorerPageConnector } from '@pages/dashboard/sessions-explorer/ui/connectors/sessions-explorer.page.connector'
+import { SrhInspectorPageConnector } from '@pages/dashboard/srh-inspector/ui/connectors'
 import { StatisticNodesConnector } from '@pages/dashboard/statistic-nodes/connectors'
 import { SubpageConfigBasePageConnector } from '@pages/dashboard/subpage-config/ui/connectors/subpage-config-base-page.connector'
 import { SubpageConfigEditorPageConnector } from '@pages/dashboard/subpage-config/ui/connectors/subpage-config-editor-page.connector'
@@ -39,9 +40,12 @@ import { WaveDnsPage } from '@pages/dashboard/wave-integrations/wave-dns.page'
 import { WaveDomainsPage } from '@pages/dashboard/wave-integrations/wave-domains.page'
 import { WaveDpiPage } from '@pages/dashboard/wave-integrations/wave-dpi.page'
 import { WaveKnowledgePage } from '@pages/dashboard/wave-knowledge/wave-knowledge.page'
+import { WaveLimiterSettingsPage } from '@pages/dashboard/wave-limiter/wave-limiter-settings.page'
+import { WaveLimiterPage } from '@pages/dashboard/wave-limiter/wave-limiter.page'
 import { WaveLogsPage } from '@pages/dashboard/wave-logs/wave-logs.page'
 import { WaveScenariosPage } from '@pages/dashboard/wave-scenarios/wave-scenarios.page'
 import { WaveSettingsPage } from '@pages/dashboard/wave-settings/wave-settings.page'
+import { WaveTopologyPage } from '@pages/dashboard/wave-topology/wave-topology.page'
 import { NotFoundPageComponent } from '@pages/errors/4xx-error'
 import { ErrorPageComponent } from '@pages/errors/5xx-error'
 import {
@@ -159,6 +163,11 @@ const router = createBrowserRouter(
                             element={<WaveScenariosPage />}
                             path={ROUTES.DASHBOARD.MANAGEMENT.NODE_SCENARIOS}
                         />
+                        {/* Wave: схема связей нод, профилей, сквадов, inbound и хостов. */}
+                        <Route
+                            element={<WaveTopologyPage />}
+                            path={ROUTES.DASHBOARD.MANAGEMENT.NODE_TOPOLOGY}
+                        />
 
                         {/* Wave: свои настройки (разделы слева) вместо страницы Remnawave. */}
                         <Route
@@ -181,6 +190,10 @@ const router = createBrowserRouter(
                             element={<HwidInspectorPageConnector />}
                             path={ROUTES.DASHBOARD.TOOLS.HWID_INSPECTOR}
                         />
+                        <Route
+                            element={<SrhInspectorPageConnector />}
+                            path={ROUTES.DASHBOARD.TOOLS.SRH_INSPECTOR}
+                        />
 
                         <Route
                             element={<TorrentBlockerReportsPageConnector />}
@@ -195,6 +208,15 @@ const router = createBrowserRouter(
                             path={ROUTES.DASHBOARD.TOOLS.HTTP_STATS}
                         />
                         <Route element={<WaveLogsPage />} path={ROUTES.DASHBOARD.TOOLS.LOGS} />
+                        {/* Wave: Limiter — ограничитель устройств */}
+                        <Route
+                            element={<WaveLimiterPage />}
+                            path={ROUTES.DASHBOARD.TOOLS.LIMITER}
+                        />
+                        <Route
+                            element={<WaveLimiterSettingsPage />}
+                            path={ROUTES.DASHBOARD.TOOLS.LIMITER_SETTINGS}
+                        />
                         <Route
                             element={<QuickOpenPage />}
                             path={ROUTES.DASHBOARD.TOOLS.QUICK_OPEN}

@@ -30,6 +30,8 @@ export const ROUTES = {
             NODE_EVENT_BY_UUID: '/dashboard/management/events/:uuid',
             // Wave: сценарии — что панель делает сама по событиям нод
             NODE_SCENARIOS: '/dashboard/management/scenarios',
+            // Wave: схема связей нода → профиль → сквад → inbound → хост
+            NODE_TOPOLOGY: '/dashboard/management/topology',
             SUBSCRIPTION_SETTINGS: '/dashboard/management/subscription-settings',
             RESPONSE_RULES: '/dashboard/management/response-rules',
             CONFIG_PROFILES: '/dashboard/management/config-profiles',
@@ -45,6 +47,10 @@ export const ROUTES = {
         TOOLS: {
             ROOT: '/dashboard/tools',
             HWID_INSPECTOR: '/dashboard/tools/hwid-inspector',
+            SRH_INSPECTOR: '/dashboard/tools/srh-inspector',
+            // Wave: Limiter — ограничитель устройств
+            LIMITER: '/dashboard/tools/limiter',
+            LIMITER_SETTINGS: '/dashboard/tools/limiter/settings',
             TORRENT_BLOCKER_REPORTS: '/dashboard/tools/torrent-blocker-reports',
             SESSIONS_EXPLORER: '/dashboard/tools/sessions-explorer',
             HTTP_STATS: '/dashboard/tools/http-stats',

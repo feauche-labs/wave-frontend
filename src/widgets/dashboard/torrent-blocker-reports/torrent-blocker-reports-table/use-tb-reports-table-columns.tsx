@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next'
 import { CountryFlag } from '@shared/ui/get-country-flag'
 import { formatTimeUtil } from '@shared/utils/time-utils'
 import { wt } from '@shared/i18n/wave-translate'
+// Wave: вероятное устройство по IP
+import { WaveTorrentDeviceCell } from '@widgets/wave-torrent-device/wave-torrent-device'
 
 export const useTbReportsTableColumns = (nodes?: GetNodesCommand.Response['response']) => {
     const { t, i18n } = useTranslation()
@@ -103,6 +105,19 @@ export const useTbReportsTableColumns = (nodes?: GetNodesCommand.Response['respo
                 enableSorting: false,
                 enableColumnFilterModes: false,
                 enableColumnFilter: true,
+                mantineTableBodyCellProps: {
+                    align: 'center'
+                }
+            },
+            // Wave: вероятное устройство по IP отчёта
+            {
+                id: 'waveDevice',
+                header: wt('Device'),
+                Cell: ({ row }) => <WaveTorrentDeviceCell report={row.original.report} />,
+                size: 260,
+                enableSorting: false,
+                enableColumnFilter: false,
+                enableColumnFilterModes: false,
                 mantineTableBodyCellProps: {
                     align: 'center'
                 }

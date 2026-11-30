@@ -4,6 +4,7 @@ import { AuthentificationSettingsCardWidget } from '@widgets/remnawave-settings/
 import { BackendToolsCardWidget } from '@widgets/remnawave-settings/backend-tools-card/backend-tools-card.widget'
 import { BrandingSettingsCardWidget } from '@widgets/remnawave-settings/branding-settings-card/branding-settings-card.widget'
 import { ExperimentalSettingsCardWidget } from '@widgets/remnawave-settings/experimental-settings-card/experimental-settings-card.widget'
+import { WaveAppearanceCardWidget } from '@widgets/wave-settings/wave-appearance-card.widget'
 import { WaveAssistantSection } from '@widgets/wave-settings/wave-assistant-section'
 import { WaveBackupsSection } from '@widgets/wave-settings/wave-backups-card.widget'
 import { WaveMonitoringSection } from '@widgets/wave-settings/wave-monitoring-card.widget'
@@ -74,9 +75,14 @@ export function WaveSettingsPage() {
         {
             key: 'look',
             label: wt('Appearance'),
-            description: wt('Panel name and logo on the login page'),
+            description: wt('Panel colours, name and logo on the login page'),
             Icon: TbPalette,
-            content: <BrandingSettingsCardWidget brandingSettings={settings.brandingSettings} />
+            content: (
+                <WaveSettingsGrid>
+                    <WaveAppearanceCardWidget />
+                    <BrandingSettingsCardWidget brandingSettings={settings.brandingSettings} />
+                </WaveSettingsGrid>
+            )
         },
         {
             key: 'access',

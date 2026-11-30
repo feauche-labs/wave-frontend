@@ -18,6 +18,7 @@
     "infra-billing": "Infra Billing",
     "hwid-inspector": "HWID Inspector",
     "tools": "Tools",
+    "srh-inspector": "SRH Inspector",
     "response-rules": "Response Rules",
     "remnawave-settings": "Wave Settings",
     "node-plugins": "Plugins",
@@ -1020,6 +1021,13 @@
     "request-ip": "Request IP",
     "response-type": "Response type",
     "rule-name": "Rule name"
+  },
+  "srh-inspector-metrics": {
+    "widget": {
+      "requests": "Requests",
+      "hourly-request-statistics": "Hourly request statistics",
+      "no-hourly-data-available": "No hourly data available"
+    }
   },
   "linked-hosts-drawer": {
     "widget": {

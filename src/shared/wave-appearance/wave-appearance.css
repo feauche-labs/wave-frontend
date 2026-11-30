@@ -1,0 +1,39 @@
+/*
+ * Wave: свои цвета панели (wave-appearance.ts). Каждый цвет включается отдельно:
+ * сменили только акцент — фон и карточки остаются как в теме.
+ */
+
+:root[data-wave-background='custom'] {
+    --mantine-color-body: var(--wave-background);
+}
+
+:root[data-wave-background='custom'] body,
+:root[data-wave-background='custom'] #root,
+:root[data-wave-background='custom'] .mantine-AppShell-main {
+    background-color: var(--wave-background) !important;
+}
+
+/* Меню и верхняя строка — одним цветом с карточками; градиент меню снимаем. */
+:root[data-wave-surface='custom'] .mantine-AppShell-navbar {
+    background: var(--wave-surface);
+}
+
+:root[data-wave-surface='custom'] .mantine-AppShell-header {
+    background-color: var(--wave-surface);
+    border-bottom: 1px solid color-mix(in srgb, var(--mantine-color-text) 12%, transparent);
+}
+
+:root[data-wave-surface='custom'] .mantine-Card-root,
+:root[data-wave-surface='custom'] .mantine-Paper-root {
+    background-color: var(--wave-surface);
+}
+
+/* Полоса прокрутки — в цвет акцента (в теме она бирюзовая). */
+:root[data-wave-accent='custom'] * {
+    scrollbar-color: var(--wave-accent) rgba(22, 27, 35, 0.6);
+}
+
+:root[data-wave-accent='custom'] ::-webkit-scrollbar-thumb,
+:root[data-wave-accent='custom'] ::-webkit-scrollbar-thumb:hover {
+    background: var(--wave-accent);
+}

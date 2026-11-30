@@ -10,6 +10,8 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SettingsCardShared } from '@shared/ui/settings-card'
 import { formatTimeUtil } from '@shared/utils/time-utils/format-time.util'
 import { wt } from '@shared/i18n/wave-translate'
+// Wave: вероятное устройство по IP
+import { WaveTorrentDeviceDetails } from '@widgets/wave-torrent-device/wave-torrent-device'
 
 interface IProps {
     report: GetTorrentBlockerReportsCommand.Response['response']['records'][number]
@@ -96,6 +98,8 @@ export const UserTorrentBlockerReportItem = (props: IProps) => {
                             <TbExternalLink size={18} />
                         </ActionIcon>
                     </Group>
+
+                    <WaveTorrentDeviceDetails report={report.report} /> {/* Wave */}
 
                     <CopyableFieldShared
                         label={t('user-torrent-blocker-report-item.processed-at')}

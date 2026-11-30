@@ -51,6 +51,7 @@ export * from './snippets/snippets.query.hooks'
 export * from './subpage-configs/subpage-configs.mutation.hooks'
 
 export * from './subpage-configs/subpage-configs.query.hooks'
+export * from './subscription-request-history/subscription-request-history.query.hooks'
 
 export * from './subscription-settings/subscription-settings.mutation.hooks'
 export * from './subscription-settings/subscription-settings.query.hooks'

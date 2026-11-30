@@ -29,6 +29,8 @@ import { AuthProvider } from '@shared/hocs/auth-provider'
 import { IsMobileProvider } from '@shared/hocs/is-mobile-provider'
 import { LoadingScreen } from '@shared/ui'
 import { ConnectionStatusOverlay } from '@shared/ui/connection-status-overlay'
+// Wave: свои цвета панели (акцент, фон, карточки) — из настроек «Внешний вид»
+import { useWaveTheme } from '@shared/wave-appearance/wave-appearance'
 
 import i18n from './app/i18n/i18n'
 import { Router } from './app/router/router'
@@ -42,6 +44,7 @@ initConnectionWatchdog()
 
 export function App() {
     const isDev = __NODE_ENV__ === 'development'
+    const waveTheme = useWaveTheme(theme) // Wave
 
     useEffect(() => {
         const root = document.getElementById('root')
@@ -67,7 +70,7 @@ export function App() {
                             <MantineProvider
                                 cssVariablesResolver={v8CssVariablesResolver}
                                 defaultColorScheme="dark"
-                                theme={theme}
+                                theme={waveTheme}
                                 deduplicateInlineStyles
                             >
                                 <ModalsProvider>
