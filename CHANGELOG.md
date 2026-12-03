@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/feauche-labs/wave-frontend/compare/v1.1.1...v1.2.0) (2026-12-03)
+
+
+### Добавлено
+
+* переключатель «Расширенное оформление» для уведомлений в Telegram и его образец ([7fbf58d](https://github.com/feauche-labs/wave-frontend/commit/7fbf58d7f818d7edcbda73226e083768fbd265e9))
+
+
+### Исправлено
+
+* окно «Добавить ноду» даёт оригинальный образ ноды Remnawave ([e1ad5e0](https://github.com/feauche-labs/wave-frontend/commit/e1ad5e073ad52cc11fcc6a27a73527fe7804f0ef))
+
 ## [1.1.1](https://github.com/feauche-labs/wave-frontend/compare/v1.1.0...v1.1.1) (2026-12-03)
 
 
