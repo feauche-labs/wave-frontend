@@ -38,6 +38,7 @@ interface IForm {
     enabled: boolean
     overrides: Record<TWaveTelegramCategory, { chat: string; topic: string }>
     proxy: string
+    rich: boolean
     send: Record<TWaveTelegramCategory, boolean>
     token: string
     topic: string
@@ -84,6 +85,7 @@ function fromItems(items: TWaveEnvItems): IForm {
         overrides,
         disabledEvents,
         proxy: '',
+        rich: waveEnvBool(items, 'WAVE_TELEGRAM_RICH'),
         apiRoot: waveEnvValue(items, 'TELEGRAM_BOT_API_ROOT')
     }
 }
@@ -151,6 +153,7 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
 
         const values: Record<string, string> = {
             IS_TELEGRAM_NOTIFICATIONS_ENABLED: String(form.enabled),
+            WAVE_TELEGRAM_RICH: String(form.rich),
             WAVE_TELEGRAM_DEFAULT_CHAT: main,
             TELEGRAM_BOT_API_ROOT: form.apiRoot.trim() || 'https://api.telegram.org',
             WAVE_NOTIFICATIONS_EVENTS: JSON.stringify(
@@ -181,7 +184,9 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
                     chat: target?.chat ?? '',
                     topic: target?.topic || undefined,
                     token: form.token || undefined,
-                    proxy: form.proxy || undefined
+                    proxy: form.proxy || undefined,
+                    // Включено расширенное оформление — придёт его образец (даже до сохранения).
+                    rich: form.rich || undefined
                 }
             },
             {
@@ -337,7 +342,27 @@ export function WaveTelegramCardWidget({ items }: { items: TWaveEnvItems }) {
                         }
                     />
                     <WaveCheckRow
-                        description={wt('Goes to the main chat — check that everything works')}
+                        description={wt(
+                            'Headings and tables. Send a sample first — old Telegram apps do not show them'
+                        )}
+                        title={wt('Rich formatting')}
+                        toggle={
+                            <Switch
+                                aria-label={wt('Rich formatting')}
+                                checked={form.rich}
+                                color="teal.8"
+                                disabled={off}
+                                onChange={(e) => set({ rich: e.currentTarget.checked })}
+                                size="md"
+                            />
+                        }
+                    />
+                    <WaveCheckRow
+                        description={wt(
+                            form.rich
+                                ? 'A sample of rich formatting goes to the main chat'
+                                : 'Goes to the main chat — check that everything works'
+                        )}
                         title={wt('Test message')}
                         value={
                             <WaveFill>

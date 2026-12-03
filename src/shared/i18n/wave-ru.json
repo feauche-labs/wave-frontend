@@ -2087,5 +2087,8 @@
   "audit: Reset a Limiter setting": "Сброс настройки Limiter",
   "audit: Limiter action with a subscription": "Действие Limiter с подпиской",
   "audit: Changed Limiter Telegram and MaxMind settings": "Изменение Telegram и ключа MaxMind в Limiter",
-  "audit: Removed Limiter Telegram and MaxMind settings": "Удаление своего бота и ключа MaxMind в Limiter"
+  "audit: Removed Limiter Telegram and MaxMind settings": "Удаление своего бота и ключа MaxMind в Limiter",
+  "Rich formatting": "Расширенное оформление",
+  "A sample of rich formatting goes to the main chat": "Придёт образец расширенного оформления в основной чат",
+  "Headings and tables. Send a sample first — old Telegram apps do not show them": "Заголовки и таблицы. Сначала пришлите образец — старый Telegram их не показывает"
 }

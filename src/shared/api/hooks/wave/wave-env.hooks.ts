@@ -43,6 +43,7 @@ export const useTestWaveTelegram = createMutationHook({
     bodySchema: z.object({
         chat: z.string(),
         proxy: z.string().optional(),
+        rich: z.boolean().optional(),
         token: z.string().optional(),
         topic: z.string().optional()
     }),
