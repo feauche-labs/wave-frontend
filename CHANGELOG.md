@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/feauche-labs/wave-frontend/compare/v1.2.0...v1.3.1) (2026-12-03)
+
+
+### Обслуживание
+
+* номер выпуска как у логики панели ([493c1e8](https://github.com/feauche-labs/wave-frontend/commit/493c1e8294d15416efd6a627c749c53e741d517d))
+* номер выпуска как у логики панели ([7cd97a8](https://github.com/feauche-labs/wave-frontend/commit/7cd97a8672a73713c8bdfaab8068709aa5660e8c))
+
 ## [1.2.0](https://github.com/feauche-labs/wave-frontend/compare/v1.1.1...v1.2.0) (2026-12-03)
 
 
