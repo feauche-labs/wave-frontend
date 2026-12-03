@@ -22,7 +22,7 @@ export const CopyDockerComposeWidget = ({ port }: IProps) => {
   remnanode:
     container_name: remnanode
     hostname: remnanode
-    image: ghcr.io/feauche-labs/wave-node:stable
+    image: remnawave/node:latest
     network_mode: host
     restart: always
     cap_add:
