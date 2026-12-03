@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/feauche-labs/wave-frontend/compare/v1.1.0...v1.1.1) (2026-12-03)
+
+
+### Исправлено
+
+* первая настройка не предлагает сменить логин и пароль сразу после регистрации; выпуск повторяет npm ci при сбое связи ([91203f8](https://github.com/feauche-labs/wave-frontend/commit/91203f88dcb68327fd0581e5554c8e6b18d125b6))
+
 ## [1.1.0](https://github.com/feauche-labs/wave-frontend/compare/v1.0.0...v1.1.0) (2026-11-30)
 
 
