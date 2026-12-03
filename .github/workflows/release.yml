@@ -46,8 +46,16 @@ jobs:
           node-version: '24'
           cache: npm
       - name: Build
+        # npm ci с повтором: хранилище пакетов npm иногда не отвечает (EIDLETIMEOUT) — это не ошибка кода.
         run: |
-          npm ci
+          npm config set fetch-retries 5
+          npm config set fetch-retry-maxtimeout 120000
+          for attempt in 1 2 3; do
+            npm ci && break
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "npm ci не прошёл (попытка $attempt) — повтор через 30 секунд"
+            sleep 30
+          done
           npm run start:build
       - name: Attach archive to release
         # Имя архива — как у Remnawave: Dockerfile бэкенда распаковывает именно его.

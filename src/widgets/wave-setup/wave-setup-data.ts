@@ -40,7 +40,33 @@ export const isSetupDone = async (): Promise<boolean> => {
     }
 }
 
-export const markSetupDone = () => instance.put('/api/wave/setup/done').catch(() => undefined)
+export const markSetupDone = () => {
+    // Первая настройка пройдена — отметка «только что зарегистрировались» больше не нужна
+    // (после восстановления копии снова откроется полная настройка с шагом входа).
+    try {
+        sessionStorage.removeItem('wave-just-registered')
+    } catch {
+        // нет хранилища — нечего убирать
+    }
+    return instance.put('/api/wave/setup/done').catch(() => undefined)
+}
+
+/** Администратора только что создали в этом окне — шаг «Вход в панель» в первой настройке не нужен. */
+const JUST_REGISTERED_KEY = 'wave-just-registered'
+export const markJustRegistered = () => {
+    try {
+        sessionStorage.setItem(JUST_REGISTERED_KEY, '1')
+    } catch {
+        // без хранилища шаг просто останется
+    }
+}
+export const wasJustRegistered = (): boolean => {
+    try {
+        return sessionStorage.getItem(JUST_REGISTERED_KEY) === '1'
+    } catch {
+        return false
+    }
+}
 
 /** Значения для шагов: из настроек панели, копий и оформления страницы входа. */
 export async function loadSetupValues(): Promise<IWaveSetupValues> {

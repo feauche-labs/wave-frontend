@@ -12,14 +12,15 @@ import { useForm, schemaResolver } from '@mantine/form'
 import { useClipboard } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { RegisterCommand } from '@remnawave/backend-contract'
+import { markJustRegistered } from '@widgets/wave-setup/wave-setup-data'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PiShuffleDuotone, PiSignpostDuotone } from 'react-icons/pi'
 
 import { useRegister } from '@shared/api/hooks'
 import { useAuth } from '@shared/hooks/use-auth'
-import { handleFormErrors } from '@shared/utils/misc'
 import { wt } from '@shared/i18n/wave-translate'
+import { handleFormErrors } from '@shared/utils/misc'
 
 export const RegisterFormFeature = () => {
     const { t } = useTranslation()
@@ -47,7 +48,11 @@ export const RegisterFormFeature = () => {
 
     const { mutate: register, isPending: isLoading } = useRegister({
         mutationFns: {
-            onSuccess: () => setIsAuthenticated(true),
+            onSuccess: () => {
+                // Wave: первая настройка не будет предлагать сменить только что заданные логин и пароль.
+                markJustRegistered()
+                setIsAuthenticated(true)
+            },
             onError: (error) => {
                 handleFormErrors(form, error)
             }

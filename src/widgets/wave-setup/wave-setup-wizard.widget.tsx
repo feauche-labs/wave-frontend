@@ -27,7 +27,8 @@ import {
     isSetupDone,
     loadSetupValues,
     markSetupDone,
-    WEEKDAY_NAMES
+    WEEKDAY_NAMES,
+    wasJustRegistered
 } from './wave-setup-data'
 import {
     IWaveSetupStepProps,
@@ -151,6 +152,10 @@ function WizardContent() {
     const { close } = useWaveSetupStore()
     const { apply } = useApplyWaveEnv()
 
+    // Администратора только что создали при регистрации — менять логин и пароль сразу же незачем.
+    const [steps] = useState(() =>
+        wasJustRegistered() ? STEPS.filter((item) => item.key !== 'login') : STEPS
+    )
     const [active, setActive] = useState(0)
     const [reached, setReached] = useState(0)
     const [skipped, setSkipped] = useState<Set<string>>(new Set())
@@ -239,7 +244,7 @@ function WizardContent() {
     }
 
     const next = async (skip: boolean) => {
-        const step = STEPS[active]
+        const step = steps[active]
         if (!skip) {
             setBusy(true)
             const ok = await saveStep(step.key)
@@ -294,7 +299,7 @@ function WizardContent() {
                     })
                 } catch (error) {
                     fail(errorText(error))
-                    goTo(STEPS.findIndex((item) => item.key === 'login'))
+                    goTo(steps.findIndex((item) => item.key === 'login'))
                     return
                 }
             }
@@ -304,8 +309,8 @@ function WizardContent() {
         }
     }
 
-    const step = STEPS[active]
-    const isLast = active === STEPS.length - 1
+    const step = steps[active]
+    const isLast = active === steps.length - 1
     const Body = step.Body
 
     return (
@@ -333,7 +338,7 @@ function WizardContent() {
                         color="teal"
                         radius="xl"
                         size="sm"
-                        value={((active + 1) / STEPS.length) * 100}
+                        value={((active + 1) / steps.length) * 100}
                     />
                 ) : (
                     <Stepper
@@ -345,7 +350,7 @@ function WizardContent() {
                         orientation="vertical"
                         size="sm"
                     >
-                        {STEPS.map((item, index) => (
+                        {steps.map((item, index) => (
                             <Stepper.Step
                                 allowStepSelect={index <= reached}
                                 completedIcon={
@@ -375,7 +380,7 @@ function WizardContent() {
             <main className={classes.main}>
                 <Stack gap={4}>
                     <Text c="dimmed" size="xs" tt="uppercase">
-                        {wt('Step')} {active + 1} {wt('of')} {STEPS.length}
+                        {wt('Step')} {active + 1} {wt('of')} {steps.length}
                     </Text>
                     <Title order={3}>{wt(step.title)}</Title>
                     <Text c="dimmed" size="sm">
