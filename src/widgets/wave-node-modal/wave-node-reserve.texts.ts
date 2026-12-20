@@ -1,6 +1,6 @@
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
 
-import { TWaveReserveCheck } from '@shared/api/hooks/wave/wave-node-reserve.hooks'
+import { TWaveReserveCheck, TWaveServerCheck } from '@shared/api/hooks/wave/wave-node-reserve.hooks'
 
 /** «сегодня в 14:20», «вчера в 09:07», «2 нояб. в 10:00». */
 export function whenLabel(iso: string, now = Date.now()): string {
@@ -65,6 +65,10 @@ export function reserveError(error: unknown): string {
         check_failed: tr(
             'Check-Host gave no result — try again in a couple of minutes.',
             'Check-Host не дал итога — попробуйте ещё раз через пару минут.'
+        ),
+        other_server: tr(
+            'Right before switching, the check showed that this address leads to a different server. Open the switch again — it will offer «Switch anyway».',
+            'Прямо перед переключением проверка показала, что адрес ведёт на другой сервер. Откройте переключение ещё раз — там будет «Всё равно переключить».'
         )
     }
     return texts[code] ?? (code || tr('Something went wrong.', 'Что-то пошло не так.'))
@@ -139,3 +143,98 @@ export function checkState(check: null | TWaveReserveCheck): {
             }
     }
 }
+
+/**
+ * Тот же ли сервер на резервном адресе: цвет, слово и пояснение. Панель спрашивает ноду её каналом управления по этому
+ * адресу и по рабочему и сравнивает сертификат ноды и время запуска сервера.
+ */
+export function serverState(server: null | TWaveServerCheck): {
+    color: string
+    label: string
+    text: string
+} {
+    if (!server)
+        return {
+            color: 'dimmed',
+            label: tr('Server not checked', 'Сервер не проверялся'),
+            text: tr(
+                'Press «Check»: the panel will make sure this address leads to the same server.',
+                'Нажмите «Проверить»: панель убедится, что адрес ведёт на этот же сервер.'
+            )
+        }
+    switch (server.verdict) {
+        case 'same':
+            return {
+                color: 'teal.4',
+                label: tr('The same server', 'Тот же сервер'),
+                text:
+                    server.reason === 'baseline'
+                        ? tr(
+                              'The working address did not answer the panel — the node was matched with how it looked at the previous check.',
+                              'Рабочий адрес не ответил панели — ноду сверили с тем, какой она была при прошлой проверке.'
+                          )
+                        : tr(
+                              'The panel asked the node via this address and via the working one — it is the same server.',
+                              'Панель спросила ноду по этому адресу и по рабочему — это один и тот же сервер.'
+                          )
+            }
+        case 'other':
+            return {
+                color: 'red.4',
+                label: tr('A different server', 'Другой сервер'),
+                text:
+                    server.reason === 'foreign_tls'
+                        ? tr(
+                              'Something else answers on this address: the server did not accept the panel key — it is not this node.',
+                              'На этом адресе отвечает не ваша нода: сервер не принял ключ панели.'
+                          )
+                        : server.reason === 'same_key_other_server'
+                          ? tr(
+                                'The node key is the same, but it is another server — the key seems to be copied to two servers.',
+                                'Ключ ноды тот же, но это другой сервер — похоже, ключ скопирован на два сервера.'
+                            )
+                          : server.otherNode
+                            ? tr(
+                                  `This address leads to the node «${server.otherNode}», not to this one.`,
+                                  `Этот адрес ведёт на ноду «${server.otherNode}», а не на эту.`
+                              )
+                            : tr(
+                                  'This address leads to another node of this panel.',
+                                  'Этот адрес ведёт на другую ноду этой панели.'
+                              )
+            }
+        case 'not_here':
+            return {
+                color: 'red.4',
+                label: tr('Not this server', 'Не этот сервер'),
+                text: tr(
+                    'Via the working address the node answers the panel, via this one it does not. The address seems to belong to another server, or the node port is closed on it.',
+                    'По рабочему адресу нода отвечает панели, а по этому — нет. Похоже, адрес принадлежит другому серверу или порт ноды на нём закрыт.'
+                )
+            }
+        default:
+            return {
+                color: 'yellow.4',
+                label: tr('Server not confirmed', 'Сервер не подтверждён'),
+                text:
+                    server.reason === 'rebooted'
+                        ? tr(
+                              'The node key matches, but the server seems to have restarted since the previous check — it cannot be confirmed.',
+                              'Ключ ноды совпадает, но сервер, похоже, перезагружался после прошлой проверки — подтвердить нельзя.'
+                          )
+                        : server.reason === 'no_baseline'
+                          ? tr(
+                                'The working address did not answer the panel, and there is nothing to compare with yet.',
+                                'Рабочий адрес не ответил панели, а сравнить пока не с чем.'
+                            )
+                          : tr(
+                                'The panel could not reach the node either via this address or via the working one.',
+                                'Панель не достучалась до ноды ни по этому адресу, ни по рабочему.'
+                            )
+            }
+    }
+}
+
+/** Ручное переключение на такой адрес — только кнопкой «Всё равно переключить». */
+export const needsForce = (server: null | TWaveServerCheck) =>
+    !!server && (server.verdict === 'other' || server.verdict === 'not_here')

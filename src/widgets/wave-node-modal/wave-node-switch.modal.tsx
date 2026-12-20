@@ -3,12 +3,14 @@ import { GetNodeCommand } from '@remnawave/backend-contract'
 import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { useEffect, useState } from 'react'
 import {
+    TbAlertTriangle,
     TbArrowsExchange,
     TbCheck,
     TbCpu,
     TbInfoCircle,
     TbRoute,
     TbServer,
+    TbShieldCheck,
     TbWorld,
     TbX
 } from 'react-icons/tb'
@@ -18,14 +20,14 @@ import { nodesQueryKeys } from '@shared/api/hooks'
 import { TWaveSwitchPlan, waveNodeReserve } from '@shared/api/hooks/wave/wave-node-reserve.hooks'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
-import { reserveError } from './wave-node-reserve.texts'
+import { needsForce, reserveError, serverState } from './wave-node-reserve.texts'
 
 type TNode = GetNodeCommand.Response['response']
 type TPhase = 'done' | 'plan' | 'running'
 
 /**
- * Wave: переключить ноду на резервный адрес. Сначала — что поменяется, потом — итог по шагам.
- * Не сменился адрес ноды — хосты не трогаются.
+ * Wave: переключить ноду на резервный адрес. Сначала — что поменяется и тот ли это сервер, потом — итог по шагам.
+ * Не сменился адрес ноды — хосты не трогаются. Проверка показала другой сервер — кнопка «Всё равно переключить».
  */
 export function WaveNodeSwitchModal({
     node,
@@ -92,10 +94,10 @@ function SwitchBody({
         }
     }, [node.uuid, to])
 
-    const run = async () => {
+    const run = async (force = false) => {
         setPhase('running')
         try {
-            const result = await waveNodeReserve.switchTo(node.uuid, to)
+            const result = await waveNodeReserve.switchTo(node.uuid, to, force)
             setPlan(result)
             if (result.steps[0]?.ok) onSwitched?.(result.to)
             await queryClient.invalidateQueries({
@@ -134,6 +136,8 @@ function SwitchBody({
 
     const done = phase === 'done'
     const failed = done && plan.steps.some((step) => step.ok === false)
+    const server = plan.server ? serverState(plan.server) : null
+    const force = needsForce(plan.server)
 
     return (
         <Stack gap="md">
@@ -153,6 +157,37 @@ function SwitchBody({
                           `«${node.name}» переедет с ${plan.from} на ${plan.to}. Нода переподключится по новому адресу, хосты со старым адресом получат новый.`
                       )}
             </Text>
+
+            {server && plan.server && !done && (
+                <Alert
+                    color={
+                        plan.server.verdict === 'same'
+                            ? 'teal'
+                            : plan.server.verdict === 'unknown'
+                              ? 'yellow'
+                              : 'red'
+                    }
+                    icon={
+                        plan.server.verdict === 'same' ? (
+                            <TbShieldCheck size={18} />
+                        ) : (
+                            <TbAlertTriangle size={18} />
+                        )
+                    }
+                    p="xs"
+                    title={server.label}
+                    variant="light"
+                >
+                    {server.text}
+                    {force &&
+                        ` ${tr(
+                            'Switching may leave users without connection. Switch only if you are sure the address belongs to this server.',
+                            'Переключение может оставить пользователей без связи. Переключайте, только если уверены, что адрес принадлежит этому серверу.'
+                        )}`}
+                    {plan.server.verdict === 'unknown' &&
+                        ` ${tr('You can switch — decide yourself.', 'Переключить можно — решайте сами.')}`}
+                </Alert>
+            )}
 
             <Stack gap={6}>
                 {plan.steps.map((step, index) => {
@@ -301,14 +336,16 @@ function SwitchBody({
                             {tr('Cancel', 'Отмена')}
                         </Button>
                         <Button
-                            color="cyan"
+                            color={force ? 'red' : 'cyan'}
                             disabled={!!plan.blocked}
                             leftSection={<TbArrowsExchange size={16} />}
                             loading={phase === 'running'}
-                            onClick={run}
+                            onClick={() => void run(force)}
                             variant="soft"
                         >
-                            {tr('Switch', 'Переключить')}
+                            {force
+                                ? tr('Switch anyway', 'Всё равно переключить')
+                                : tr('Switch', 'Переключить')}
                         </Button>
                     </>
                 )}

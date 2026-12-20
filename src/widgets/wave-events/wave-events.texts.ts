@@ -361,7 +361,13 @@ export function stepText(
                     d.by === 'auto'
                         ? tr('by a scenario', 'сценарием')
                         : `${tr('manually', 'вручную')}${d.user ? ` · ${d.user}` : ''}`
-                }${d.dns ? ` · DNS: ${num(d.dns)}` : ''}${d.bs ? ` · ${tr('bridges', 'мосты')}: ${num(d.bs)}` : ''}`
+                }${d.dns ? ` · DNS: ${num(d.dns)}` : ''}${d.bs ? ` · ${tr('bridges', 'мосты')}: ${num(d.bs)}` : ''}${
+                    d.server === 'unknown'
+                        ? ` · ${tr('server not confirmed', 'сервер не подтверждён')}`
+                        : d.server === 'other' || d.server === 'not_here'
+                          ? ` · ${tr('the check showed a different server', 'проверка показала другой сервер')}`
+                          : ''
+                }`
             }
         case 'reserve_failed':
             return {

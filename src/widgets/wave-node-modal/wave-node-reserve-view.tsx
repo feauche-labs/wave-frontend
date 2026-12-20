@@ -20,10 +20,14 @@ import { tr } from '@widgets/wave-billing/wave-billing.texts'
 import { FormEvent, ReactNode, useState } from 'react'
 import { TbArrowsExchange, TbGripVertical, TbPlus, TbRefresh, TbTrash } from 'react-icons/tb'
 
-import { TWaveReserve, TWaveReserveCheck } from '@shared/api/hooks/wave/wave-node-reserve.hooks'
+import {
+    TWaveReserve,
+    TWaveReserveCheck,
+    TWaveServerCheck
+} from '@shared/api/hooks/wave/wave-node-reserve.hooks'
 import { useIsMobile } from '@shared/hooks'
 
-import { checkState, whenLabel } from './wave-node-reserve.texts'
+import { checkState, serverState, whenLabel } from './wave-node-reserve.texts'
 
 /**
  * Wave: вкладка «Резервные IP» — вид без запросов (данные и действия приходят снаружи): рабочий адрес и резервные,
@@ -71,6 +75,8 @@ interface IRow {
     check: null | TWaveReserveCheck
     ip: string
     primary: boolean
+    /** Тот же ли сервер на адресе (у рабочего не бывает); undefined — строку не показываем. */
+    server?: null | TWaveServerCheck
     /** Отвечал, но проверка старше суток. */
     stale: boolean
     wasPrimaryUntil: null | string
@@ -152,7 +158,25 @@ function SortableItem({
     )
 }
 
-function CheckCell({ check }: { check: null | TWaveReserveCheck }) {
+/** Строка «Тот же сервер» под проверкой адреса — с пояснением при наведении. */
+function ServerLine({ server }: { server: null | TWaveServerCheck }) {
+    const state = serverState(server)
+    return (
+        <Tooltip label={state.text} multiline w={280} withArrow>
+            <Text c={state.color} fz={11.5} mt={2} style={{ cursor: 'default' }} w="fit-content">
+                {state.label}
+            </Text>
+        </Tooltip>
+    )
+}
+
+function CheckCell({
+    check,
+    server
+}: {
+    check: null | TWaveReserveCheck
+    server?: null | TWaveServerCheck
+}) {
     const state = checkState(check)
     return (
         <>
@@ -181,6 +205,7 @@ function CheckCell({ check }: { check: null | TWaveReserveCheck }) {
                     )}
                 </Text>
             )}
+            {server !== undefined && <ServerLine server={server} />}
         </>
     )
 }
@@ -339,7 +364,7 @@ function RowCard({
                 <RowActions actions={actions} addressIsIp={addressIsIp} row={row} />
             </Group>
             <div>
-                <CheckCell check={row.check} />
+                <CheckCell check={row.check} server={row.server} />
                 <WhenCell inline row={row} />
             </div>
         </Stack>
@@ -367,7 +392,7 @@ function RowCells({
                 <AddressCell row={row} />
             </Table.Td>
             <Table.Td>
-                <CheckCell check={row.check} />
+                <CheckCell check={row.check} server={row.server} />
             </Table.Td>
             <Table.Td fz="xs">
                 <WhenCell row={row} />
@@ -423,6 +448,7 @@ export function WaveNodeReserveView({
         check: item.check,
         ip: item.ip,
         primary: false,
+        server: item.server,
         stale: !!item.check?.ok && !switchable(item.check),
         wasPrimaryUntil: item.wasPrimaryUntil
     })
@@ -461,8 +487,8 @@ export function WaveNodeReserveView({
                         </Group>
                         <Text c="dimmed" fz={12.5} lh={1.45}>
                             {tr(
-                                `It is a scenario step «Looks like a block → Reserve IP»: the address does not open from Russia but opens from other countries — the panel moves the node to the first responding reserve address, in the order of the list. At most once in ${scenario?.everyHours ?? 24} h. None responds — nothing is changed, and the node event says so.`,
-                                `Это шаг сценария «Похоже на блокировку → Резервный IP»: из России адрес не открывается, а из других стран открывается — панель переведёт ноду на первый отвечающий резервный адрес по порядку списка. Не чаще раза в ${scenario?.everyHours ?? 24} ч. Ни один не отвечает — ничего не трогает и пишет об этом в событие ноды.`
+                                `It is a scenario step «Looks like a block → Reserve IP»: the address does not open from Russia but opens from other countries — the panel moves the node to the first responding reserve address, in the order of the list. An address that leads to a different server is skipped. At most once in ${scenario?.everyHours ?? 24} h. None responds — nothing is changed, and the node event says so.`,
+                                `Это шаг сценария «Похоже на блокировку → Резервный IP»: из России адрес не открывается, а из других стран открывается — панель переведёт ноду на первый отвечающий резервный адрес по порядку списка. Адрес, ведущий на другой сервер, пропускается. Не чаще раза в ${scenario?.everyHours ?? 24} ч. Ни один не отвечает — ничего не трогает и пишет об этом в событие ноды.`
                             )}
                         </Text>
                         {scenario?.on && !data.addressIsIp && (

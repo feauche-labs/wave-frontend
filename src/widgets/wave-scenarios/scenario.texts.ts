@@ -496,7 +496,12 @@ export function runStepText(
                         ? `${tr('hosts', 'хосты')}: ${num(d.hosts)}`
                         : null,
                     Number(d.dns) ? `DNS: ${num(d.dns)}` : null,
-                    Number(d.bs) ? `${tr('bridges', 'мосты')}: ${num(d.bs)}` : null
+                    Number(d.bs) ? `${tr('bridges', 'мосты')}: ${num(d.bs)}` : null,
+                    d.server === 'same'
+                        ? tr('the same server', 'тот же сервер')
+                        : d.server === 'unknown'
+                          ? tr('server not confirmed', 'сервер не подтверждён')
+                          : null
                 ]
                     .filter(Boolean)
                     .join(' · ')
@@ -515,6 +520,14 @@ export function runStepText(
                 text: tr(
                     `no reserve IP opens from everywhere — checked ${num(d.tried)}`,
                     `ни один резервный IP не открывается отовсюду — проверено ${num(d.tried)}`
+                )
+            }
+        case 'reserve:other_server':
+            return {
+                ...base,
+                text: tr(
+                    `the responding reserve IPs lead to a different server — not switched (checked ${num(d.tried)})`,
+                    `отвечающие резервные IP ведут на другой сервер — не переключили (проверено ${num(d.tried)})`
                 )
             }
         case 'reserve:not_switched':

@@ -31,6 +31,18 @@ const checkSchema = z.object({
     error: z.string().nullable()
 })
 
+/**
+ * Тот же ли сервер на резервном адресе: same — тот же; other — другой сервер; not_here — по рабочему адресу нода
+ * отвечает, а по этому нет; unknown — сравнить не удалось.
+ */
+const serverSchema = z.object({
+    at: z.string(),
+    verdict: z.enum(['same', 'other', 'not_here', 'unknown']),
+    reason: z.string().nullable(),
+    /** Другая нода панели, чей сертификат ответил на адресе. */
+    otherNode: z.string().nullable()
+})
+
 const reserveSchema = z.object({
     address: z.string(),
     port: z.number().nullable(),
@@ -39,6 +51,7 @@ const reserveSchema = z.object({
         z.object({
             ip: z.string(),
             check: checkSchema.nullable(),
+            server: serverSchema.nullable().default(null),
             wasPrimaryUntil: z.string().nullable()
         })
     ),
@@ -111,12 +124,15 @@ const planSchema = z.object({
     bs: z
         .object({ connected: z.boolean(), note: z.string().nullable() })
         .default({ connected: false, note: null }),
+    /** Тот же ли сервер на новом адресе — проверено при открытии окна. */
+    server: serverSchema.nullable().default(null),
     steps: z.array(stepSchema)
 })
 
 export type TWaveReserve = z.infer<typeof reserveSchema>
 export type TWaveReserveItem = TWaveReserve['items'][number]
 export type TWaveReserveCheck = z.infer<typeof checkSchema>
+export type TWaveServerCheck = z.infer<typeof serverSchema>
 export type TWaveSwitchPlan = z.infer<typeof planSchema>
 export type TWaveNodeCheck = z.infer<typeof nodeCheckSchema>
 export type TWaveCheckPoint = z.infer<typeof pointSchema>
@@ -258,9 +274,10 @@ export const waveNodeReserve = {
             () => instance.get(`/api/wave/nodes/${uuid}/reserve/plan`, { params: { to } }),
             planSchema
         ),
-    switchTo: async (uuid: string, to: string) => {
+    /** force — «Всё равно переключить»: проверка показала другой сервер. */
+    switchTo: async (uuid: string, to: string, force = false) => {
         const result = await call(
-            () => instance.post(`/api/wave/nodes/${uuid}/reserve/switch`, { to }),
+            () => instance.post(`/api/wave/nodes/${uuid}/reserve/switch`, { to, force }),
             z.object({ plan: planSchema, reserve: reserveSchema })
         )
         queryClient.setQueryData(waveNodeReserveKey(uuid), result.reserve)
