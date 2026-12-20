@@ -82,7 +82,7 @@ export const LIMITER_DEFAULTS: ILimiterSettings = {
     ignoredIps: [],
     lastScanAt: null,
     lastError: null,
-    engineVersion: '5.1.0'
+    engineVersion: '5.3.1'
 }
 
 export interface ILimiterUserState {
