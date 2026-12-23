@@ -954,6 +954,7 @@
   "User subscription UUID already exists": "Такой UUID подписки уже занят",
   "User traffic reset successfully": "Трафик пользователя сброшен",
   "User updated successfully": "Пользователь сохранён",
+  "Change username": "Изменить имя",
   "User username already exists": "Пользователь с таким именем уже есть",
   "User with specified params not found": "Пользователь с такими данными не найден",
   "Username": "Имя пользователя",

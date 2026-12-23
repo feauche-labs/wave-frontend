@@ -28,6 +28,7 @@ import {
     TbDevices,
     TbFlame,
     TbJson,
+    TbPencil,
     TbQrcode,
     TbRadar,
     TbServerCog,
@@ -145,7 +146,24 @@ export const UserIdentificationCard = memo((props: IProps) => {
                             withCopy
                         />
 
-                        <Group gap="xs">
+                        <Group gap="xs" wrap="nowrap">
+                            {/* Wave: переименование пользователя */}
+                            <Tooltip label={wt('Change username')}>
+                                <ActionIcon
+                                    aria-label={wt('Change username')}
+                                    color="gray"
+                                    onClick={() =>
+                                        showModal('users_renameUserModal', {
+                                            userId: user.id,
+                                            username: user.username
+                                        })
+                                    }
+                                    size={28}
+                                    variant="soft"
+                                >
+                                    <TbPencil size={16} />
+                                </ActionIcon>
+                            </Tooltip>
                             <UserStatusBadge
                                 h={28}
                                 key="view-user-status-badge"

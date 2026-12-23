@@ -270,7 +270,7 @@
       "pick-value": "Pick value",
       "traffic-reset-strategy": "Traffic reset strategy",
       "traffic-reset-strategy-description": "How often the user's traffic usage statistics should be reset",
-      "username-cannot-be-changed-later": "Username cannot be changed later",
+      "username-cannot-be-changed-later": "3 to 36 characters: letters, digits, “_” and “-”. You can change it later in the user card",
       "create-user": "Create user",
       "1-month": "+1 month",
       "3-months": "+3 months",

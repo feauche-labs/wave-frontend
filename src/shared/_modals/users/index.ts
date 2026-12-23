@@ -2,6 +2,7 @@ export { DetailedUserInfoDrawer } from './detailed-user-info-drawer/detailed-use
 export { ViewUserModal } from './view-user-modal/view-user.modal'
 export { UserAccessibleNodesModal } from './user-accessible-nodes-modal/user-accessible-nodes.modal.widget'
 export { CreateUserModal } from './create-user-modal/create-user.modal'
+export { RenameUserModal } from './rename-user-modal/rename-user.modal'
 export { UserUsageModal } from './user-usage-modal/user-usage.modal'
 export { UserTorrentBlockerReportsModal } from './user-torrent-blocker-reports/user-torrent-blocker-reports.drawer'
 export { SubscriptionQrCodeModal } from './subscription-qr-code-modal/subscription-qr-code.modal'
