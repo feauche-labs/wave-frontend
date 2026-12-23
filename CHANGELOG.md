@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.0](https://github.com/feauche-labs/wave-frontend/compare/v1.3.1...v1.4.0) (2026-12-23)
+
+
+### Добавлено
+
+* «Тот же сервер» у резервных IP и кнопка «Всё равно переключить» ([da2844b](https://github.com/feauche-labs/wave-frontend/commit/da2844b45920a843dc92acb0c9bab3bfaa9c90eb))
+* смена имени пользователя в карточке — с предупреждением и подтверждением ([d887085](https://github.com/feauche-labs/wave-frontend/commit/d887085b823022f71f7d5afe25f78163e6a8acd1))
+
+
+### Исправлено
+
+* версия движка Limiter 5.3.1 ([03c5045](https://github.com/feauche-labs/wave-frontend/commit/03c5045f166b717bd8c6c96771b1bdcb13c31319))
+
 ## [1.3.1](https://github.com/feauche-labs/wave-frontend/compare/v1.2.0...v1.3.1) (2026-12-03)
 
 
